@@ -1,5 +1,5 @@
 import * as anchor from "@coral-xyz/anchor";
-import { Program, Idl } from "@coral-xyz/anchor";
+import { Program, type Idl } from "@coral-xyz/anchor";
 import {
   Keypair,
   LAMPORTS_PER_SOL,
@@ -10,7 +10,12 @@ import {
 } from "@solana/web3.js";
 import { expect } from "chai";
 import * as crypto from "crypto";
-import idlJson from "../idl/gov_credential_vault.json";
+import * as fs from "fs";
+import * as path from "path";
+
+const idlJson = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "../idl/gov_credential_vault.json"), "utf8")
+) as Idl;
 
 const PROGRAM_ID = new PublicKey("3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko");
 
