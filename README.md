@@ -110,5 +110,6 @@ Ejecutar en el SQL Editor de Supabase:
 - **URL Demo en Producción (Vercel):** `[TODO: agregar URL de Vercel]`
 - **Program ID en Solana Devnet:** [`3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko`](https://explorer.solana.com/address/3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko?cluster=devnet)
 - **TX Upgrade Contrato Alineado (Devnet):** [`3VbSQbxjxTx2ZQGvbhdTxXLRvKLjESqmupmUDvgwbkS9c35z17E2VCPkEuujAk3F8GRSjje5Ch3Jx5qfdbbDrPHm`](https://explorer.solana.com/tx/3VbSQbxjxTx2ZQGvbhdTxXLRvKLjESqmupmUDvgwbkS9c35z17E2VCPkEuujAk3F8GRSjje5Ch3Jx5qfdbbDrPHm?cluster=devnet)
-- **TX Demo Emisión / Revocación (Devnet):** `[TODO: pegar signature de prueba en Devnet]`
+- **TX Registro Emisor Demo MinEdu (Devnet):** [`iWcKJsqXj7BfA8CWbwj96BY2pfk69uhjzmm6b4UDhSg81b8t3GTC1ocXyAEnUDVbqDfmLiF1LVxPLBDCXihhYL6`](https://explorer.solana.com/tx/iWcKJsqXj7BfA8CWbwj96BY2pfk69uhjzmm6b4UDhSg81b8t3GTC1ocXyAEnUDVbqDfmLiF1LVxPLBDCXihhYL6?cluster=devnet) *(PDA [`632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv`](https://explorer.solana.com/address/632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv?cluster=devnet))*
+- **TX Demo Revocación (Suite Devnet 7/7):** [`4Bkt6LzaRczhECgJxfJDZpearZC21nragWK3HvMqfiu3wSazErqY8TvcY1CHVSr1AAHdCvsUy6cmcJubRzJebUbD`](https://explorer.solana.com/tx/4Bkt6LzaRczhECgJxfJDZpearZC21nragWK3HvMqfiu3wSazErqY8TvcY1CHVSr1AAHdCvsUy6cmcJubRzJebUbD?cluster=devnet)
 - **Video Demo (2-3 min):** `[TODO: agregar enlace de video]`
