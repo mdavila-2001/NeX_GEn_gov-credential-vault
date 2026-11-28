@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-gov_credential_vault = "11111111111111111111111111111111"
+gov_credential_vault = "3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko"
 
 [programs.devnet]
-gov_credential_vault = "11111111111111111111111111111111"
+gov_credential_vault = "3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko"
 
 [registry]
 url = "https://api.apr.dev"

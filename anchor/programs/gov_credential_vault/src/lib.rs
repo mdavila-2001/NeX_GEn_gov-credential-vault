@@ -8,8 +8,7 @@ pub mod state;
 use instructions::*;
 use state::{CredentialType, InstitutionCategory};
 
-// Placeholder until `anchor keys sync` or Solana Playground deploy in commit 5.
-declare_id!("11111111111111111111111111111111");
+declare_id!("3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko");
 
 #[program]
 pub mod gov_credential_vault {
