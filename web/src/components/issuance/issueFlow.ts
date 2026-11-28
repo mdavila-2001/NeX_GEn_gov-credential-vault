@@ -72,6 +72,9 @@ export function describeIssueError(err: unknown): string {
   if (err instanceof VaultError) return VAULT_MESSAGES[err.code] ?? `Error del programa (${err.code}).`;
   const msg = err instanceof Error ? err.message : "";
   if (/reject|denied|cancel/i.test(msg)) return "Cancelaste la firma en la wallet. No se registró nada.";
+  if (/ya existe|conflict|409/i.test(msg)) {
+    return "Ya existe un archivo cifrado para este documento en el servidor (409).";
+  }
   if (/TODO/.test(msg)) return "El módulo de cifrado aún no está disponible en esta rama.";
   return "No se pudo completar la emisión. Inténtalo de nuevo.";
 }

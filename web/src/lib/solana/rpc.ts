@@ -17,10 +17,56 @@ import { PROGRAM_ID, RPC_URL } from "./config";
 import { buildIssueCredentialInstruction } from "./instructions/issue";
 import { buildRevokeCredentialInstruction } from "./instructions/revoke";
 import { deriveCredentialPda, deriveIssuerPda } from "./pda";
-import type { CredentialRepository, IssueCredentialParams, RevokeCredentialParams, TxResult } from "./repository";
+import {
+  VaultError,
+  type CredentialRepository,
+  type IssueCredentialParams,
+  type RevokeCredentialParams,
+  type TxResult,
+  type VaultErrorCode,
+} from "./repository";
 import { sendInstruction } from "./transaction";
 
 const toBytes = (data: Base64EncodedDataResponse) => new Uint8Array(getBase64Encoder().encode(data[0]));
+
+const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
+  6000: "IssuerInactive",
+  6001: "AlreadyRevoked",
+  6002: "UriTooLong",
+  6003: "NameTooLong",
+  6004: "Unauthorized",
+};
+
+/**
+ * Translates raw Solana / Anchor RPC simulation or send errors into semantic `VaultError` codes
+ * so Devnet flows match mock error messages across `/emitir` and `/panel`.
+ */
+export function mapRpcErrorToVaultError(err: unknown): unknown {
+  if (err instanceof VaultError) return err;
+
+  const rawText =
+    err instanceof Error
+      ? `${err.message} ${JSON.stringify((err as { cause?: unknown; logs?: unknown }).logs ?? (err as { cause?: unknown }).cause ?? "")}`
+      : JSON.stringify(err ?? "");
+
+  if (/already in use/i.test(rawText)) {
+    return new VaultError("AlreadyIssued", "Credencial ya registrada en Solana");
+  }
+  if (/AccountNotInitialized|0xbc4|3012/.test(rawText)) {
+    return new VaultError("IssuerNotRegistered", "Institución no registrada en Solana");
+  }
+
+  for (const [numStr, code] of Object.entries(ANCHOR_ERROR_BY_CODE)) {
+    const codeNum = Number(numStr);
+    const hex = `0x${codeNum.toString(16)}`;
+    const pattern = new RegExp(`Custom\\(${codeNum}\\)|"Custom":${codeNum}|\\b${hex}\\b|Error Code: ${code}\\b`, "i");
+    if (pattern.test(rawText)) {
+      return new VaultError(code, `Error on-chain: ${code}`);
+    }
+  }
+
+  return err;
+}
 
 export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address = PROGRAM_ID): CredentialRepository {
   const rpc = createSolanaRpc(rpcUrl);
@@ -70,17 +116,25 @@ export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address
     },
 
     async issueCredential(params: IssueCredentialParams): Promise<TxResult> {
-      const ix = await buildIssueCredentialInstruction({ authority: params.signer, ...params });
-      const signature = await sendInstruction(params.signer, ix);
-      const { address } = await deriveCredentialPda(params.docHash, programId);
-      return { signature, credentialAddress: address };
+      try {
+        const ix = await buildIssueCredentialInstruction({ authority: params.signer, ...params });
+        const signature = await sendInstruction(params.signer, ix);
+        const { address } = await deriveCredentialPda(params.docHash, programId);
+        return { signature, credentialAddress: address };
+      } catch (err) {
+        throw mapRpcErrorToVaultError(err);
+      }
     },
 
     async revokeCredential(params: RevokeCredentialParams): Promise<TxResult> {
-      const ix = await buildRevokeCredentialInstruction({ issuer: params.signer, docHash: params.docHash });
-      const signature = await sendInstruction(params.signer, ix);
-      const { address } = await deriveCredentialPda(params.docHash, programId);
-      return { signature, credentialAddress: address };
+      try {
+        const ix = await buildRevokeCredentialInstruction({ issuer: params.signer, docHash: params.docHash });
+        const signature = await sendInstruction(params.signer, ix);
+        const { address } = await deriveCredentialPda(params.docHash, programId);
+        return { signature, credentialAddress: address };
+      } catch (err) {
+        throw mapRpcErrorToVaultError(err);
+      }
     },
   };
 }

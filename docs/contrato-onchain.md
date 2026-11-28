@@ -93,7 +93,7 @@ Efecto: `status = Revoked`, `revoked_at = now`. Emite `CredentialRevoked`.
 `IssuerInactive`, `AlreadyRevoked`, `UriTooLong`, `NameTooLong`, `Unauthorized`.
 
 ### 1.6 Program ID
-Hoy `declare_id!` usa el placeholder `1111…1111`. Fernando: `anchor keys sync` y publicar el ID en `web/.env.local` → `NEXT_PUBLIC_PROGRAM_ID`.
+Desplegado en Solana Devnet: `3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko` (declarado en `anchor/programs/gov_credential_vault/src/lib.rs`, `anchor/Anchor.toml` y `web/.env.example` → `NEXT_PUBLIC_PROGRAM_ID`). Si no se configura `NEXT_PUBLIC_PROGRAM_ID`, el frontend entra en modo mock local (`NEXT_PUBLIC_USE_MOCKS`).
 
 ---
 

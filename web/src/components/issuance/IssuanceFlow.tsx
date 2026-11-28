@@ -15,7 +15,8 @@ import styles from "./issuance.module.css";
 
 type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null };
 
-const MAX_PDF_BYTES = 20 * 1024 * 1024;
+// Reserva 1 KiB para cabecera 0x01 + IV + GCM tag y respetar el límite de 10 MiB del servidor.
+const MAX_PDF_BYTES = 10 * 1024 * 1024 - 1024;
 
 export function IssuanceFlow() {
   const { signer, isMock } = useVaultSigner();
@@ -106,7 +107,7 @@ export function IssuanceFlow() {
       return;
     }
     if (f && f.size > MAX_PDF_BYTES) {
-      setError("El PDF supera el máximo de 20 MB.");
+      setError("El PDF supera el máximo permitido de 10 MB.");
       setFile(null);
       if (fileInput.current) fileInput.current.value = "";
       return;
