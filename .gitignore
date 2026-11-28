@@ -1,0 +1,19 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
+dist/
+target/
+test-ledger/
+.anchor/
+
+# Variables de entorno y llaves privadas (CRÍTICO)
+.env
+.env.*
+!.env.example
+**/*.json.key
+id.json
+
+# Sistema
+.DS_Store
+*.log
