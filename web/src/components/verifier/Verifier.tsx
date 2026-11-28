@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { hashFile } from "@/lib/crypto";
+import { getVaultApi } from "@/lib/api/client";
+import { getCredentialRepository } from "@/lib/solana";
+import { logOutcome, isPdf, verifyDocHash, type VerificationOutcome } from "./verify";
+import { VerificationResultCard } from "./VerificationResultCard";
+import styles from "./verifier.module.css";
+
+type State =
+  | { phase: "idle"; notice?: string }
+  | { phase: "hashing"; fileName: string }
+  | { phase: "querying"; fileName: string }
+  | { phase: "done"; fileName: string; outcome: VerificationOutcome }
+  | { phase: "error"; fileName: string; message: string };
+
+const BUSY_LABEL = {
+  hashing: "Calculando huella del documento…",
+  querying: "Consultando Solana…",
+} as const;
+
+export function Verifier() {
+  const [state, setState] = useState<State>({ phase: "idle" });
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const runId = useRef(0);
+
+  const verify = useCallback(async (file: File) => {
+    if (!isPdf(file)) {
+      setState({ phase: "idle", notice: `«${file.name}» no es un PDF. Selecciona un archivo .pdf.` });
+      return;
+    }
+    const id = ++runId.current;
+    const current = () => id === runId.current;
+    setState({ phase: "hashing", fileName: file.name });
+    try {
+      const docHash = await hashFile(file);
+      if (!current()) return;
+      setState({ phase: "querying", fileName: file.name });
+      const api = getVaultApi();
+      const outcome = await verifyDocHash(docHash, { repo: getCredentialRepository(), api });
+      if (!current()) return;
+      setState({ phase: "done", fileName: file.name, outcome });
+      logOutcome(outcome, api);
+    } catch (e) {
+      if (!current()) return;
+      console.error(e);
+      setState({
+        phase: "error",
+        fileName: file.name,
+        message: "No pudimos consultar Solana. Revisa tu conexión e inténtalo de nuevo.",
+      });
+    }
+  }, []);
+
+  const reset = () => {
+    runId.current++;
+    setState({ phase: "idle" });
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (file) void verify(file);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      inputRef.current?.click();
+    }
+  };
+
+  const busy = state.phase === "hashing" || state.phase === "querying";
+  const showDropzone = state.phase === "idle" || state.phase === "error";
+
+  return (
+    <main className={styles.main}>
+      <header className={styles.header}>
+        <h1>Verificar documento</h1>
+        <p>
+          Arrastra el PDF de la credencial para comprobar si es auténtico y sigue vigente. No necesitas wallet ni
+          cuenta.
+        </p>
+      </header>
+
+      {showDropzone && (
+        <div
+          className={`${styles.dropzone} ${dragging ? styles.dragging : ""}`}
+          role="button"
+          tabIndex={0}
+          aria-label="Seleccionar o arrastrar un PDF para verificar"
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={onKeyDown}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+        >
+          <span className={styles.dropIcon} aria-hidden="true">
+            ⬆
+          </span>
+          <strong>Arrastra un PDF aquí</strong>
+          <span className={styles.dropHint}>o pulsa para seleccionarlo (sólo archivos .pdf)</span>
+        </div>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="application/pdf,.pdf"
+        className={styles.fileInput}
+        tabIndex={-1}
+        aria-hidden="true"
+        data-testid="file-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) void verify(file);
+          e.target.value = "";
+        }}
+      />
+
+      <div aria-live="polite" className={styles.live} data-testid="live-region">
+        {state.phase === "idle" && state.notice && (
+          <p className={styles.notice} role="alert">
+            {state.notice}
+          </p>
+        )}
+        {busy && (
+          <p className={styles.busy}>
+            <span className={styles.spinner} aria-hidden="true" />
+            <span>
+              {BUSY_LABEL[state.phase]} <span className={styles.fileName}>{state.fileName}</span>
+            </span>
+          </p>
+        )}
+        {state.phase === "error" && (
+          <p className={styles.errorBox}>
+            <strong>{state.message}</strong> <span className={styles.fileName}>{state.fileName}</span>
+          </p>
+        )}
+        {state.phase === "done" && <VerificationResultCard outcome={state.outcome} fileName={state.fileName} />}
+      </div>
+
+      {state.phase === "done" && (
+        <button type="button" className={styles.secondary} onClick={reset}>
+          Verificar otro archivo
+        </button>
+      )}
+
+      <p className={styles.privacy}>
+        🔒 Tu PDF <strong>no sale de este dispositivo</strong>: su huella digital (SHA-256) se calcula en el
+        navegador y sólo esa huella se compara con el registro público en Solana.
+      </p>
+    </main>
+  );
+}
