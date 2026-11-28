@@ -27,6 +27,20 @@ export const verificationLogSchema = z.object({
   verification_result: verificationResultSchema,
 });
 
+export const MAX_VOICE_TEXT_CHARS = 600;
+
+export const voiceReadSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, "text requerido")
+    .max(MAX_VOICE_TEXT_CHARS, `text supera los ${MAX_VOICE_TEXT_CHARS} caracteres`),
+  voice_id: z
+    .string()
+    .regex(/^[A-Za-z0-9]{10,40}$/, "voice_id inválido")
+    .optional(),
+});
+
 export function validateEncryptedBlob(bytes: Uint8Array): { ok: true } | { ok: false; error: string } {
   if (bytes.byteLength < MIN_ENCRYPTED_BLOB_BYTES) {
     return { ok: false, error: "Archivo .enc truncado o demasiado corto" };
