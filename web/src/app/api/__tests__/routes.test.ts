@@ -82,6 +82,12 @@ vi.mock("next/server", async (importOriginal) => {
   };
 });
 
+vi.mock("@/lib/solana/config", () => ({
+  PROGRAM_ID: "3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko",
+  RPC_URL: "https://api.devnet.solana.com",
+  USE_MOCKS: true,
+}));
+
 vi.mock("@/lib/supabase/server", () => ({
   CREDENTIALS_BUCKET: "credentials",
   getSupabaseAdmin: () => ({

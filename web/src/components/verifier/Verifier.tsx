@@ -34,10 +34,22 @@ export function Verifier() {
     const id = ++runId.current;
     const current = () => id === runId.current;
     setState({ phase: "hashing", fileName: file.name });
+    let docHash: Uint8Array;
     try {
-      const docHash = await hashFile(file);
+      docHash = await hashFile(file);
+    } catch (e) {
       if (!current()) return;
-      setState({ phase: "querying", fileName: file.name });
+      console.error(e);
+      setState({
+        phase: "error",
+        fileName: file.name,
+        message: "No se pudo leer o calcular la huella del PDF en este navegador.",
+      });
+      return;
+    }
+    if (!current()) return;
+    setState({ phase: "querying", fileName: file.name });
+    try {
       const api = getVaultApi();
       const outcome = await verifyDocHash(docHash, { repo: getCredentialRepository(), api });
       if (!current()) return;

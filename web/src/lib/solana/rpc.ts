@@ -37,6 +37,16 @@ const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
   6004: "Unauthorized",
 };
 
+function safeStringify(value: unknown): string {
+  try {
+    return JSON.stringify(value, (_, v) =>
+      typeof v === "bigint" ? v.toString() : v instanceof Error ? v.message : v,
+    );
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Translates raw Solana / Anchor RPC simulation or send errors into semantic `VaultError` codes
  * so Devnet flows match mock error messages across `/emitir` and `/panel`.
@@ -44,10 +54,11 @@ const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
 export function mapRpcErrorToVaultError(err: unknown): unknown {
   if (err instanceof VaultError) return err;
 
-  const rawText =
+  const extra =
     err instanceof Error
-      ? `${err.message} ${JSON.stringify((err as { cause?: unknown; logs?: unknown }).logs ?? (err as { cause?: unknown }).cause ?? "")}`
-      : JSON.stringify(err ?? "");
+      ? safeStringify((err as { logs?: unknown; cause?: unknown }).logs ?? (err as { cause?: unknown }).cause ?? "")
+      : safeStringify(err ?? "");
+  const rawText = err instanceof Error ? `${err.message} ${extra}` : extra;
 
   if (/already in use/i.test(rawText)) {
     return new VaultError("AlreadyIssued", "Credencial ya registrada en Solana");
@@ -109,10 +120,12 @@ export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address
           ],
         })
         .send();
-      return accounts.map(({ pubkey, account }) => ({
-        address: pubkey,
-        account: decodeCredentialAccount(toBytes(account.data)),
-      }));
+      return accounts
+        .map(({ pubkey, account }) => ({
+          address: pubkey,
+          account: decodeCredentialAccount(toBytes(account.data)),
+        }))
+        .sort((a, b) => Number(b.account.issuedAt - a.account.issuedAt));
     },
 
     async issueCredential(params: IssueCredentialParams): Promise<TxResult> {

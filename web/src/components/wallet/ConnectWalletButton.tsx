@@ -2,7 +2,7 @@
 
 import { useSelectedWalletAccount } from "@solana/react";
 import { useConnect, useDisconnect, type UiWallet } from "@wallet-standard/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { USE_MOCKS } from "@/lib/solana";
 import styles from "./wallet.module.css";
 
@@ -13,12 +13,15 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
   const [, setSelected] = useSelectedWalletAccount();
   return (
     <button
+      role="menuitem"
       className={styles.option}
       disabled={isConnecting}
       onClick={async () => {
         try {
           const accounts = await connect();
           if (accounts[0]) setSelected(accounts[0]);
+        } catch {
+          // El usuario canceló o la extensión rechazó la conexión.
         } finally {
           onDone();
         }
@@ -31,20 +34,37 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
   );
 }
 
-function DisconnectButton({ wallet }: { wallet: UiWallet }) {
+function StandardDisconnectButton({ wallet, address }: { wallet: UiWallet; address: string }) {
   const [isDisconnecting, disconnect] = useDisconnect(wallet);
-  const [account, setSelected] = useSelectedWalletAccount();
+  const [, setSelected] = useSelectedWalletAccount();
   return (
     <button
       className={styles.button}
       disabled={isDisconnecting}
       title="Desconectar"
       onClick={async () => {
-        await disconnect();
-        setSelected(undefined);
+        try {
+          await disconnect();
+        } catch {
+          // Algunos adaptadores no completan standard:disconnect; limpiamos la selección local igual.
+        } finally {
+          setSelected(undefined);
+        }
       }}
     >
-      {account ? short(account.address) : "…"} ✕
+      {short(address)} ✕
+    </button>
+  );
+}
+
+function DisconnectButton({ wallet, address }: { wallet: UiWallet; address: string }) {
+  const [, setSelected] = useSelectedWalletAccount();
+  if (wallet.features.includes("standard:disconnect")) {
+    return <StandardDisconnectButton wallet={wallet} address={address} />;
+  }
+  return (
+    <button className={styles.button} title="Desconectar" onClick={() => setSelected(undefined)}>
+      {short(address)} ✕
     </button>
   );
 }
@@ -52,15 +72,36 @@ function DisconnectButton({ wallet }: { wallet: UiWallet }) {
 export function ConnectWalletButton() {
   const [account, , wallets] = useSelectedWalletAccount();
   const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   if (account) {
     const wallet = wallets.find((w) => w.accounts.some((a) => a.address === account.address));
-    return wallet ? <DisconnectButton wallet={wallet} /> : <span className={styles.button}>{short(account.address)}</span>;
+    return wallet ? (
+      <DisconnectButton wallet={wallet} address={account.address} />
+    ) : (
+      <span className={styles.button}>{short(account.address)}</span>
+    );
   }
 
   return (
-    <div className={styles.wrapper}>
-      <button className={styles.button} onClick={() => setOpen((o) => !o)}>
+    <div className={styles.wrapper} ref={wrapperRef}>
+      <button className={styles.button} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         Conectar wallet{USE_MOCKS ? " (mock activo)" : ""}
       </button>
       {open && (

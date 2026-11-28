@@ -80,7 +80,13 @@ export async function openVault(link: VaultLink, deps: OpenVaultDeps): Promise<V
     return fail("wrong-key");
   }
 
-  if (deps.toHex(await deps.hash(pdf)) !== link.docHashHex) return fail("hash-mismatch");
+  let matchesHash = false;
+  try {
+    matchesHash = deps.toHex(await deps.hash(pdf)) === link.docHashHex;
+  } catch {
+    return fail("hash-mismatch");
+  }
+  if (!matchesHash) return fail("hash-mismatch");
 
   // El nombre del emisor es informativo: si falla, se muestra la dirección.
   let issuerName: string | null = null;

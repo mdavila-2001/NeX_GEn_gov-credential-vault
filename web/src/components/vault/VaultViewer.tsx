@@ -64,17 +64,18 @@ export function VaultViewer() {
   const hash = useSyncExternalStore(subscribeHash, getHash, getServerHash);
   const [pasted, setPasted] = useState<VaultLink | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const link = pasted ?? (hash ? safeParse(hash) : null);
   const docHashHex = link?.docHashHex;
   const keyB64u = link?.keyB64u;
-  const linkKey = docHashHex && keyB64u ? `${docHashHex}:${keyB64u}` : null;
+  const linkKey = docHashHex && keyB64u ? `${docHashHex}:${keyB64u}:${retryCount}` : null;
 
   useEffect(() => {
     if (!docHashHex || !keyB64u) return;
     let cancelled = false;
     let url: string | null = null;
-    const key = `${docHashHex}:${keyB64u}`;
+    const key = `${docHashHex}:${keyB64u}:${retryCount}`;
 
     openVault(
       { docHashHex, keyB64u },
@@ -88,19 +89,23 @@ export function VaultViewer() {
         toHex,
         fromHex,
       },
-    ).then((result) => {
-      if (cancelled) return;
-      if (result.ok) {
-        url = URL.createObjectURL(new Blob([result.pdf as BlobPart], { type: "application/pdf" }));
-      }
-      setOutcome({ key, result, pdfUrl: url });
-    });
+    )
+      .then((result) => {
+        if (cancelled) return;
+        if (result.ok) {
+          url = URL.createObjectURL(new Blob([result.pdf as BlobPart], { type: "application/pdf" }));
+        }
+        setOutcome({ key, result, pdfUrl: url });
+      })
+      .catch(() => {
+        if (!cancelled) setOutcome({ key, result: { ok: false, kind: "network" }, pdfUrl: null });
+      });
 
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [docHashHex, keyB64u]);
+  }, [docHashHex, keyB64u, retryCount]);
 
   const forget = useCallback(() => {
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -143,6 +148,11 @@ export function VaultViewer() {
         <h2>{err.title}</h2>
         <p>{err.body}</p>
         <div className={styles.actions}>
+          {current.result.kind === "network" && (
+            <button type="button" className={styles.primary} onClick={() => setRetryCount((c) => c + 1)}>
+              Reintentar
+            </button>
+          )}
           <button type="button" className={styles.secondary} onClick={forget}>
             Olvidar enlace y empezar de nuevo
           </button>

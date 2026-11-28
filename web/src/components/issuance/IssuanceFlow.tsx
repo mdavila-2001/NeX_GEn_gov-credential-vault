@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { TransactionSendingSigner } from "@solana/kit";
 import { useVaultSigner } from "@/components/wallet/WalletProvider";
 import { getCredentialRepository } from "@/lib/solana";
 import {
@@ -20,6 +21,18 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024 - 1024;
 
 export function IssuanceFlow() {
   const { signer, isMock } = useVaultSigner();
+  if (!signer) {
+    return (
+      <div className={styles.notice} role="status">
+        <h2>Conecta tu wallet institucional</h2>
+        <p>Para emitir credenciales necesitas conectar la wallet de tu institución con el botón de la parte superior.</p>
+      </div>
+    );
+  }
+  return <IssuanceFlowInner key={signer.address} signer={signer} isMock={isMock} />;
+}
+
+function IssuanceFlowInner({ signer, isMock }: { signer: TransactionSendingSigner; isMock: boolean }) {
   const [issuerState, setIssuerState] = useState<IssuerState>({ status: "loading" });
   const [credentialType, setCredentialType] = useState<CredentialType>(CredentialType.AcademicDegree);
   const [file, setFile] = useState<File | null>(null);
@@ -28,9 +41,8 @@ export function IssuanceFlow() {
   const [result, setResult] = useState<IssueResult | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const address = signer?.address;
+  const address = signer.address;
   useEffect(() => {
-    if (!address) return;
     let cancelled = false;
     getCredentialRepository()
       .getIssuer(address)
@@ -41,14 +53,6 @@ export function IssuanceFlow() {
     };
   }, [address]);
 
-  if (!signer) {
-    return (
-      <div className={styles.notice} role="status">
-        <h2>Conecta tu wallet institucional</h2>
-        <p>Para emitir credenciales necesitas conectar la wallet de tu institución con el botón de la parte superior.</p>
-      </div>
-    );
-  }
   if (issuerState.status === "loading") {
     return <p className={styles.muted} role="status">Comprobando la institución…</p>;
   }

@@ -39,5 +39,11 @@ describe("mapRpcErrorToVaultError", () => {
 
     const cancel = new Error("User rejected the request.");
     expect(mapRpcErrorToVaultError(cancel)).toBe(cancel);
+
+    const bigIntCauseErr = new Error("Simulation failed", { cause: { slot: 123n, code: "0x1770" } });
+    expect(mapRpcErrorToVaultError(bigIntCauseErr)).toMatchObject({
+      name: "VaultError",
+      code: "IssuerInactive",
+    });
   });
 });

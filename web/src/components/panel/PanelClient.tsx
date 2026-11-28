@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { TransactionSendingSigner } from "@solana/kit";
 import { getVaultApi } from "@/lib/api/client";
 import { explorerUrl, getCredentialRepository } from "@/lib/solana";
 import {
@@ -67,7 +68,19 @@ function StatusBadge({ record }: { record: CredentialRecord }) {
 
 export function PanelClient() {
   const { signer, isMock } = useVaultSigner();
-  const address = signer?.address;
+  if (!signer) {
+    return (
+      <section className={styles.empty} aria-live="polite">
+        <h2>Conecta tu wallet institucional</h2>
+        <p>Para ver y administrar las credenciales emitidas, conecta la wallet de tu institución con el botón de la esquina superior.</p>
+      </section>
+    );
+  }
+  return <PanelClientInner key={signer.address} signer={signer} isMock={isMock} />;
+}
+
+function PanelClientInner({ signer, isMock }: { signer: TransactionSendingSigner; isMock: boolean }) {
+  const address = signer.address;
 
   const [records, setRecords] = useState<CredentialRecord[]>([]);
   const [issuer, setIssuer] = useState<IssuerAccount | null>(null);
@@ -125,7 +138,7 @@ export function PanelClient() {
   };
 
   const confirmRevoke = async () => {
-    if (!target || !signer) return;
+    if (!target) return;
     setRevoking(true);
     setRevokeError(null);
     try {
@@ -141,15 +154,6 @@ export function PanelClient() {
       setRevoking(false);
     }
   };
-
-  if (!signer) {
-    return (
-      <section className={styles.empty} aria-live="polite">
-        <h2>Conecta tu wallet institucional</h2>
-        <p>Para ver y administrar las credenciales emitidas, conecta la wallet de tu institución con el botón de la esquina superior.</p>
-      </section>
-    );
-  }
 
   const issuerName = profile?.legal_name ?? issuer?.name ?? "Institución sin registrar";
   const hasFilters = filters.status !== "all" || filters.type !== "all" || filters.query.trim() !== "";

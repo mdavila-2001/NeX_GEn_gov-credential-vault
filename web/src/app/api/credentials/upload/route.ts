@@ -1,6 +1,23 @@
+import { createSolanaRpc } from "@solana/kit";
 import { NextResponse, type NextRequest } from "next/server";
 import { docHashHexSchema, validateEncryptedBlob } from "@/lib/api/schemas";
+import { fromHex } from "@/lib/crypto";
+import { PROGRAM_ID, RPC_URL, USE_MOCKS } from "@/lib/solana/config";
+import { deriveCredentialPda } from "@/lib/solana/pda";
 import { CREDENTIALS_BUCKET, getSupabaseAdmin } from "@/lib/supabase/server";
+
+async function isCredentialAnchoredOnChain(docHashHex: string): Promise<boolean> {
+  if (USE_MOCKS) return true;
+  try {
+    const rpc = createSolanaRpc(RPC_URL);
+    const { address } = await deriveCredentialPda(fromHex(docHashHex), PROGRAM_ID);
+    const { value } = await rpc.getAccountInfo(address, { encoding: "base64" }).send();
+    return Boolean(value && value.owner === PROGRAM_ID);
+  } catch {
+    // Si falla la consulta RPC, mantenemos la protección estricta upsert=false.
+    return true;
+  }
+}
 
 export async function POST(request: NextRequest) {
   let formData: FormData;
@@ -34,11 +51,13 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = getSupabaseAdmin();
+    // Si el usuario canceló la firma en Solana antes de anclar el PDA, permitimos sobreescribir el .enc huérfano.
+    const anchored = await isCredentialAnchoredOnChain(parsedHash.data);
     const { error } = await supabase.storage
       .from(CREDENTIALS_BUCKET)
       .upload(objectPath, bytes, {
         contentType: "application/octet-stream",
-        upsert: false,
+        upsert: !anchored,
       });
 
     if (error) {

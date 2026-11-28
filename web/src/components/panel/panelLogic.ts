@@ -79,9 +79,12 @@ export function describeRevokeError(err: unknown): string {
       return "La institución no está registrada en el protocolo.";
     case "NotImplemented":
       return "Esta operación aún no está disponible en modo real (pendiente de integración con el programa).";
-    default:
-      return err instanceof Error && err.message
-        ? `No se pudo completar la operación: ${err.message}`
-        : "No se pudo completar la operación. Inténtalo de nuevo.";
+    default: {
+      const msg = err instanceof Error ? err.message : "";
+      if (/reject|denied|cancel/i.test(msg)) {
+        return "Cancelaste la firma en la wallet. No se revocó nada.";
+      }
+      return msg ? `No se pudo completar la operación: ${msg}` : "No se pudo completar la operación. Inténtalo de nuevo.";
+    }
   }
 }
