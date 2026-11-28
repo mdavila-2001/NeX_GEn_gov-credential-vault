@@ -113,7 +113,7 @@ Todas bajo `web/src/app/api/**`. JSON en `snake_case`. **Nunca** reciben el PDF 
 
 ## 3. Formatos del cliente (Capa 1 – Marcelo)
 
-- **`doc_hash`**: `SHA-256(bytes del PDF original)` → 32 bytes. En texto: hex minúsculas (64 chars).
+- **`doc_hash`**: `SHA-256(bytes del PDF original)` → 32 bytes. En texto: hex **siempre en minúsculas** (64 chars); `parseVaultFragment` rechaza mayúsculas.
 - **Archivo `.enc`**: `[0x01 versión][12 bytes IV][ciphertext AES-GCM-256 + tag 16B]`.
-- **Llave**: AES-GCM 256 generada en el navegador, exportada `raw` → base64url (43 chars).
+- **Llave**: AES-GCM 256 generada en el navegador, exportada `raw` → base64url **canónica sin padding de exactamente 43 caracteres** (se rechazan otras longitudes, caracteres fuera de `A-Za-z0-9_-` y codificaciones no canónicas).
 - **Enlace al ciudadano**: `/boveda#c=<doc_hash_hex>&k=<llave_base64url>` — el fragmento (`#…`) **nunca** se envía al servidor.
