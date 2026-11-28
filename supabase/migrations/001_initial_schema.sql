@@ -5,7 +5,7 @@ create extension if not exists pgcrypto;
 
 -- 1. Authorized Institutional Directory (MinEdu / SEDUCA, Universities, SEGIP)
 create table if not exists public.issuers (
-  wallet_address text primary key,
+  wallet_address text primary key check (wallet_address ~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'),
   legal_name text not null check (char_length(legal_name) between 1 and 64),
   institution_category text not null check (institution_category in ('MinEdu', 'University', 'Segip')),
   is_verified boolean not null default false,
@@ -62,4 +62,7 @@ values (
   10485760, -- 10 MiB max encrypted PDF blob
   array['application/octet-stream']
 )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
