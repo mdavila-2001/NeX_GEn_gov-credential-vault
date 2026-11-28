@@ -19,11 +19,26 @@ export const credentialTypeSchema = z.enum([
   "PropertyTitle",
 ]);
 
+const CREDENTIAL_TYPE_LABEL_MAP: Record<string, z.infer<typeof credentialTypeSchema> | null> = {
+  "Título académico": "AcademicDegree",
+  "Diploma de bachiller": "BaccalaureateDiploma",
+  "Certificado SEGIP": "SegipCertificate",
+  "Título de propiedad": "PropertyTitle",
+  Credencial: null,
+};
+
+export const normalizedCredentialTypeSchema = z.preprocess((value) => {
+  if (typeof value === "string" && value in CREDENTIAL_TYPE_LABEL_MAP) {
+    return CREDENTIAL_TYPE_LABEL_MAP[value];
+  }
+  return value;
+}, credentialTypeSchema.nullable());
+
 export const verificationResultSchema = z.enum(["VALID", "TAMPERED", "REVOKED"]);
 
 export const verificationLogSchema = z.object({
   doc_hash_hex: docHashHexSchema,
-  credential_type: credentialTypeSchema.nullable(),
+  credential_type: normalizedCredentialTypeSchema,
   verification_result: verificationResultSchema,
 });
 

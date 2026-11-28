@@ -41,11 +41,13 @@ export async function GET(request: NextRequest) {
   await connection();
 
   const docHashParam = request.nextUrl.searchParams.get("doc_hash_hex");
+  let validatedHash: string | null = null;
   if (docHashParam !== null) {
     const parsedHash = docHashHexSchema.safeParse(docHashParam);
     if (!parsedHash.success) {
       return NextResponse.json({ error: "doc_hash_hex inválido" }, { status: 400 });
     }
+    validatedHash = parsedHash.data;
   }
 
   try {
@@ -56,8 +58,8 @@ export async function GET(request: NextRequest) {
       .order("verified_at", { ascending: false })
       .limit(50);
 
-    if (docHashParam) {
-      query = query.eq("doc_hash_hex", docHashParam);
+    if (validatedHash) {
+      query = query.eq("doc_hash_hex", validatedHash);
     }
 
     const { data, error } = await query;
