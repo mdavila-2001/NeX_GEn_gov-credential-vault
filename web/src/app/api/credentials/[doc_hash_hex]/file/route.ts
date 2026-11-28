@@ -28,6 +28,7 @@ export async function GET(
       headers: {
         "Content-Type": "application/octet-stream",
         "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (err) {

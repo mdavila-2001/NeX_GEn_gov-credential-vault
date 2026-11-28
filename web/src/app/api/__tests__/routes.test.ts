@@ -157,6 +157,7 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
     });
     expect(okRes.status).toBe(200);
     expect(okRes.headers.get("Content-Type")).toBe("application/octet-stream");
+    expect(okRes.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(new Uint8Array(await okRes.arrayBuffer())).toEqual(bytes);
 
     const missingRes = await fileGet(new NextRequest(`http://localhost:3000/api/credentials/${"b".repeat(64)}/file`), {
@@ -184,6 +185,21 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
     );
     expect(createRes.status).toBe(201);
 
+    const spanishLabelRes = await logsPost(
+      new NextRequest("http://localhost:3000/api/verification-logs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          doc_hash_hex: VALID_HASH,
+          credential_type: "Diploma de bachiller",
+          verification_result: "REVOKED",
+        }),
+      }),
+    );
+    expect(spanishLabelRes.status).toBe(201);
+    const savedSpanish = (await spanishLabelRes.json()) as Record<string, unknown>;
+    expect(savedSpanish.credential_type).toBe("BaccalaureateDiploma");
+
     const badRes = await logsPost(
       new NextRequest("http://localhost:3000/api/verification-logs", {
         method: "POST",
@@ -202,7 +218,7 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
     );
     expect(listRes.status).toBe(200);
     const items = (await listRes.json()) as Record<string, unknown>[];
-    expect(items.length).toBe(1);
+    expect(items.length).toBe(2);
     expect(items[0].verification_result).toBe("VALID");
   });
 
