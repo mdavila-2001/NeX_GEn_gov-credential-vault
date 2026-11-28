@@ -17,10 +17,15 @@ pub mod gov_credential_vault {
     /// Registers a governmental or academic institution as an authorized issuer.
     pub fn register_issuer(
         ctx: Context<RegisterIssuer>,
-        legal_name: String,
-        institution_category: InstitutionCategory,
+        category: InstitutionCategory,
+        name: String,
     ) -> Result<()> {
-        instructions::register_issuer::register_issuer_handler(ctx, legal_name, institution_category)
+        instructions::register_issuer::register_issuer_handler(ctx, category, name)
+    }
+
+    /// Activates or suspends an existing issuer account.
+    pub fn set_issuer_status(ctx: Context<SetIssuerStatus>, is_active: bool) -> Result<()> {
+        instructions::set_issuer_status::set_issuer_status_handler(ctx, is_active)
     }
 
     /// Issues an immutable credential with a 32-byte SHA-256 document hash (Zero-PII on-chain).

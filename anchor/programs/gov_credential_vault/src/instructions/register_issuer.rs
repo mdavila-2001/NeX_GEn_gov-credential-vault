@@ -4,7 +4,7 @@ use crate::events::IssuerRegistered;
 use crate::state::{InstitutionCategory, IssuerAccount};
 
 #[derive(Accounts)]
-#[instruction(legal_name: String, institution_category: InstitutionCategory)]
+#[instruction(category: InstitutionCategory, name: String)]
 pub struct RegisterIssuer<'info> {
     #[account(
         init,
@@ -23,27 +23,22 @@ pub struct RegisterIssuer<'info> {
 
 pub fn register_issuer_handler(
     ctx: Context<RegisterIssuer>,
-    legal_name: String,
-    institution_category: InstitutionCategory,
+    category: InstitutionCategory,
+    name: String,
 ) -> Result<()> {
-    require!(
-        !legal_name.is_empty() && legal_name.len() <= 64,
-        VaultError::InvalidName
-    );
+    require!(!name.is_empty() && name.len() <= 64, VaultError::NameTooLong);
 
     let issuer = &mut ctx.accounts.issuer;
     issuer.authority = ctx.accounts.authority.key();
-    issuer.institution_category = institution_category;
+    issuer.category = category;
+    issuer.name = name.clone();
     issuer.is_active = true;
-    issuer.legal_name = legal_name.clone();
     issuer.bump = ctx.bumps.issuer;
 
     emit!(IssuerRegistered {
         authority: ctx.accounts.authority.key(),
-        issuer_pda: issuer.key(),
-        legal_name,
-        institution_category,
-        registered_at: Clock::get()?.unix_timestamp,
+        category,
+        name,
     });
 
     Ok(())

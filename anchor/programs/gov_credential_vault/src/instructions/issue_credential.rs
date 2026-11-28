@@ -7,14 +7,6 @@ use crate::state::{CredentialAccount, CredentialStatus, CredentialType, IssuerAc
 #[instruction(doc_hash: [u8; 32], credential_type: CredentialType, encrypted_uri: String)]
 pub struct IssueCredential<'info> {
     #[account(
-        seeds = [b"issuer", authority.key().as_ref()],
-        bump = issuer.bump,
-        has_one = authority @ VaultError::UnauthorizedIssuer,
-        constraint = issuer.is_active @ VaultError::IssuerInactive,
-    )]
-    pub issuer: Account<'info, IssuerAccount>,
-
-    #[account(
         init,
         payer = authority,
         space = 8 + CredentialAccount::INIT_SPACE,
@@ -22,6 +14,14 @@ pub struct IssueCredential<'info> {
         bump
     )]
     pub credential: Account<'info, CredentialAccount>,
+
+    #[account(
+        seeds = [b"issuer", authority.key().as_ref()],
+        bump = issuer_account.bump,
+        has_one = authority @ VaultError::Unauthorized,
+        constraint = issuer_account.is_active @ VaultError::IssuerInactive,
+    )]
+    pub issuer_account: Account<'info, IssuerAccount>,
 
     #[account(mut)]
     pub authority: Signer<'info>,
@@ -37,27 +37,25 @@ pub fn issue_credential_handler(
 ) -> Result<()> {
     require!(
         !encrypted_uri.is_empty() && encrypted_uri.len() <= 128,
-        VaultError::InvalidUri
+        VaultError::UriTooLong
     );
 
     let credential = &mut ctx.accounts.credential;
     let clock = Clock::get()?;
 
-    credential.issuer = ctx.accounts.issuer.key();
     credential.doc_hash = doc_hash;
+    credential.issuer = ctx.accounts.authority.key();
     credential.credential_type = credential_type;
+    credential.encrypted_uri = encrypted_uri;
     credential.status = CredentialStatus::Active;
-    credential.encrypted_uri = encrypted_uri.clone();
     credential.issued_at = clock.unix_timestamp;
-    credential.revoked_at = None;
+    credential.revoked_at = 0;
     credential.bump = ctx.bumps.credential;
 
     emit!(CredentialIssued {
-        issuer: ctx.accounts.issuer.key(),
-        credential_pda: credential.key(),
         doc_hash,
+        issuer: ctx.accounts.authority.key(),
         credential_type,
-        encrypted_uri,
         issued_at: clock.unix_timestamp,
     });
 
