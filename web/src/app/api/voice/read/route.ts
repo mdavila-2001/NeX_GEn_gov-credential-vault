@@ -61,6 +61,7 @@ export async function POST(request: NextRequest) {
             similarity_boost: 0.75,
           },
         }),
+        signal: AbortSignal.timeout(10_000),
       },
     );
 
