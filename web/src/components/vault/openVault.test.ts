@@ -1,0 +1,100 @@
+import { describe, expect, it, vi } from "vitest";
+import { CredentialStatus, CredentialType, type CredentialRecord } from "@/types/credential";
+import { credentialFileName, extractFragment, openVault, type OpenVaultDeps } from "./openVault";
+
+const HASH = "ab".repeat(32);
+const link = { docHashHex: HASH, keyB64u: "k".repeat(43) };
+const pdf = new Uint8Array([1, 2, 3]);
+
+function record(status = CredentialStatus.Active): CredentialRecord {
+  return {
+    address: "Addr" as never,
+    account: {
+      docHash: new Uint8Array(32),
+      issuer: "Issuer" as never,
+      credentialType: CredentialType.AcademicDegree,
+      encryptedUri: "x",
+      status,
+      issuedAt: 1n,
+      revokedAt: 0n,
+      bump: 1,
+    },
+  };
+}
+
+function deps(over: Partial<OpenVaultDeps> = {}): OpenVaultDeps {
+  return {
+    getCredential: vi.fn(async () => record()),
+    getIssuerProfile: vi.fn(async () => ({
+      wallet_address: "Issuer",
+      legal_name: "Universidad X",
+      institution_category: "University",
+      is_verified: true,
+    })),
+    downloadEncrypted: vi.fn(async () => new Uint8Array([9])),
+    importKey: vi.fn(async () => ({}) as CryptoKey),
+    decrypt: vi.fn(async () => pdf),
+    hash: vi.fn(async () => new Uint8Array(32)),
+    toHex: vi.fn(() => HASH),
+    fromHex: vi.fn(() => new Uint8Array(32)),
+    ...over,
+  };
+}
+
+describe("openVault", () => {
+  it("abre una credencial activa", async () => {
+    const r = await openVault(link, deps());
+    expect(r).toMatchObject({ ok: true, issuerName: "Universidad X", revoked: false });
+  });
+
+  it("marca revocada pero entrega el PDF", async () => {
+    const r = await openVault(link, deps({ getCredential: async () => record(CredentialStatus.Revoked) }));
+    expect(r).toMatchObject({ ok: true, revoked: true });
+  });
+
+  it("credencial inexistente", async () => {
+    const d = deps({ getCredential: async () => null });
+    expect(await openVault(link, d)).toEqual({ ok: false, kind: "not-registered" });
+    expect(d.downloadEncrypted).not.toHaveBeenCalled();
+  });
+
+  it("archivo no encontrado vs error de red", async () => {
+    const nf = deps({ downloadEncrypted: async () => Promise.reject(Object.assign(new Error("x"), { status: 404 })) });
+    expect(await openVault(link, nf)).toEqual({ ok: false, kind: "file-not-found" });
+    const net = deps({ downloadEncrypted: async () => Promise.reject(new Error("boom")) });
+    expect(await openVault(link, net)).toEqual({ ok: false, kind: "network" });
+  });
+
+  it("error de RPC", async () => {
+    const d = deps({ getCredential: async () => Promise.reject(new Error("rpc")) });
+    expect(await openVault(link, d)).toEqual({ ok: false, kind: "network" });
+  });
+
+  it("llave inválida y llave incorrecta", async () => {
+    const bad = deps({ importKey: async () => Promise.reject(new Error("fmt")) });
+    expect(await openVault(link, bad)).toEqual({ ok: false, kind: "invalid-key" });
+    const wrong = deps({ decrypt: async () => Promise.reject(new Error("OperationError")) });
+    expect(await openVault(link, wrong)).toEqual({ ok: false, kind: "wrong-key" });
+  });
+
+  it("hash no coincide", async () => {
+    const d = deps({ toHex: () => "00".repeat(32) });
+    expect(await openVault(link, d)).toEqual({ ok: false, kind: "hash-mismatch" });
+  });
+
+  it("tolera fallo al obtener el perfil del emisor", async () => {
+    const d = deps({ getIssuerProfile: async () => Promise.reject(new Error("x")) });
+    expect(await openVault(link, d)).toMatchObject({ ok: true, issuerName: null });
+  });
+});
+
+describe("helpers", () => {
+  it("extractFragment", () => {
+    expect(extractFragment("https://x.y/boveda#c=1&k=2")).toBe("c=1&k=2");
+    expect(extractFragment(" #c=1&k=2 ")).toBe("c=1&k=2");
+    expect(extractFragment("c=1&k=2")).toBe("c=1&k=2");
+  });
+  it("credentialFileName", () => {
+    expect(credentialFileName(HASH)).toBe("credencial-abababab.pdf");
+  });
+});
