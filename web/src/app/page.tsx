@@ -1,69 +1,47 @@
-import Image from "next/image";
+import Link from "next/link";
 import styles from "./page.module.css";
+
+const SECTIONS = [
+  {
+    href: "/verificar",
+    title: "Verificar un documento",
+    body: "Arrastra el PDF recibido. Se calcula su huella SHA-256 en tu navegador y se consulta Solana. No necesitas wallet.",
+  },
+  {
+    href: "/emitir",
+    title: "Emitir credencial",
+    body: "Para instituciones autorizadas: cifra el documento en el navegador y registra su huella on-chain.",
+  },
+  {
+    href: "/panel",
+    title: "Panel institucional",
+    body: "Consulta las credenciales emitidas por tu institución y revoca las que correspondan.",
+  },
+  {
+    href: "/boveda",
+    title: "Mi bóveda",
+    body: "Abre el enlace que te entregó la institución para descifrar y descargar tu documento original.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className={styles.main}>
+      <section className={styles.hero}>
+        <h1>Documentos oficiales verificables sin exponer datos personales</h1>
+        <p>
+          La huella matemática del documento y el sello de la institución viven en Solana. El archivo original se
+          cifra en tu dispositivo y nunca viaja legible por internet.
+        </p>
+      </section>
+      <section className={styles.grid}>
+        {SECTIONS.map((s) => (
+          <Link key={s.href} href={s.href} className={styles.card}>
+            <h2>{s.title}</h2>
+            <p>{s.body}</p>
+          </Link>
+        ))}
+      </section>
+    </main>
   );
 }
