@@ -1,16 +1,37 @@
 /**
  * Constructor de la instrucción `revoke_credential`.
- * DUEÑO: sesión D (Panel + revocación). Contrato: docs/contrato-onchain.md §1.3.
+ * Contrato: docs/contrato-onchain.md §1.3.
+ *
+ * Cuentas (orden del struct `#[derive(Accounts)]`):
+ *   0. credential — writable (PDA `["credential", doc_hash]`)
+ *   1. issuer     — signer   (wallet authority emisora)
+ * Datos: sólo el discriminador (sin argumentos).
  */
-import type { Instruction, TransactionSigner } from "@solana/kit";
-import { VaultError } from "../repository";
+import {
+  AccountRole,
+  type AccountMeta,
+  type AccountSignerMeta,
+  type Instruction,
+  type TransactionSigner,
+} from "@solana/kit";
+import { REVOKE_CREDENTIAL_DISCRIMINATOR } from "../codecs";
+import { PROGRAM_ID } from "../config";
+import { deriveCredentialPda } from "../pda";
 
 export interface BuildRevokeCredentialInput {
   issuer: TransactionSigner;
   docHash: Uint8Array;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function buildRevokeCredentialInstruction(input: BuildRevokeCredentialInput): Promise<Instruction> {
-  throw new VaultError("NotImplemented", "buildRevokeCredentialInstruction: pendiente (sesión D)");
+  const { address: credential } = await deriveCredentialPda(input.docHash);
+  const accounts: (AccountMeta | AccountSignerMeta)[] = [
+    { address: credential, role: AccountRole.WRITABLE },
+    { address: input.issuer.address, role: AccountRole.READONLY_SIGNER, signer: input.issuer },
+  ];
+  return {
+    programAddress: PROGRAM_ID,
+    accounts,
+    data: new Uint8Array(REVOKE_CREDENTIAL_DISCRIMINATOR),
+  };
 }
