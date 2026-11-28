@@ -2,6 +2,7 @@
   "name": "gov-credential-vault-anchor",
   "version": "0.1.0",
   "private": true,
+  "type": "commonjs",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
