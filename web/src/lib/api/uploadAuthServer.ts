@@ -7,7 +7,6 @@ import {
   verifySignature,
   type Address,
 } from "@solana/kit";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { uploadAuthSchema } from "./schemas";
 import { UPLOAD_AUTH_MAX_SKEW_SECS, buildUploadAuthMessage } from "./uploadAuth";
 
@@ -48,15 +47,4 @@ export async function verifyUploadAuth(
   const message = buildUploadAuthMessage(docHashHex, wallet, issuedAt);
   if (!(await hasValidSignature(wallet, signature, message))) return unauthorized("Firma inválida");
   return { ok: true, wallet };
-}
-
-/** Sólo instituciones del directorio oficial (`issuers.is_verified = true`) pueden subir archivos. */
-export async function isVerifiedIssuer(supabase: SupabaseClient, wallet: Address): Promise<boolean> {
-  const { data, error } = await supabase
-    .from("issuers")
-    .select("wallet_address, is_verified")
-    .eq("wallet_address", wallet)
-    .maybeSingle<{ wallet_address: string; is_verified: boolean }>();
-  if (error) throw new Error(`Consulta de emisor falló: ${error.message}`);
-  return data?.is_verified === true;
 }

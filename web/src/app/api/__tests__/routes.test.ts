@@ -1,8 +1,10 @@
 import { generateKeyPair, getAddressFromPublicKey, getBase58Decoder, signBytes } from "@solana/kit";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { verificationLogRateLimiter } from "@/app/api/verification-logs/limiter";
 import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
 import { buildUploadAuthMessage } from "@/lib/api/uploadAuth";
+import type { ServerVerdict } from "@/lib/api/verificationVerdict";
 
 const { storageUploadMock, storageDownloadMock, mockFrom, storageMap, logsStore, issuersSeed } = vi.hoisted(() => {
   const storageMap = new Map<string, Uint8Array>();
@@ -89,6 +91,14 @@ vi.mock("@/lib/solana/config", () => ({
   PROGRAM_ID: "3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko",
   RPC_URL: "https://api.devnet.solana.com",
   USE_MOCKS: true,
+}));
+
+const { computeVerdictMock } = vi.hoisted(() => ({
+  computeVerdictMock: vi.fn<(docHashHex: string) => Promise<ServerVerdict>>(),
+}));
+
+vi.mock("@/app/api/verification-logs/verdict", () => ({
+  computeServerVerdict: (docHashHex: string) => computeVerdictMock(docHashHex),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -215,6 +225,10 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
   });
 
   it("POST & GET /api/verification-logs validates with Zod (201, 400, 200)", async () => {
+    verificationLogRateLimiter.reset();
+    computeVerdictMock
+      .mockResolvedValueOnce({ result: "VALID", credentialType: "AcademicDegree" })
+      .mockResolvedValueOnce({ result: "REVOKED", credentialType: "BaccalaureateDiploma" });
     const createRes = await logsPost(
       new NextRequest("http://localhost:3000/api/verification-logs", {
         method: "POST",
@@ -351,5 +365,73 @@ describe("POST /api/credentials/upload: autorización y cuotas (A-02 / A-03)", (
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("secret detail");
     expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[api:upload]"));
+  });
+});
+
+describe("POST /api/verification-logs: integridad de la auditoría (M-03)", () => {
+  const postLog = (body: unknown, ip = "203.0.113.9") =>
+    logsPost(
+      new NextRequest("http://localhost:3000/api/verification-logs", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": ip },
+        body: JSON.stringify(body),
+      }),
+    );
+  const claim = (verification_result: string, credential_type: string | null = "AcademicDegree") => ({
+    doc_hash_hex: VALID_HASH,
+    credential_type,
+    verification_result,
+  });
+
+  beforeEach(() => {
+    logsStore.length = 0;
+    verificationLogRateLimiter.reset();
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("Given un cliente que declara VALID para una huella inexistente, When se registra, Then 409 y no se guarda", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "TAMPERED", credentialType: null });
+    const res = await postLog(claim("VALID"));
+    expect(res.status).toBe(409);
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given un tipo de credencial falseado, When el resultado coincide, Then se guarda el tipo leído on-chain", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "VALID", credentialType: "SegipCertificate" });
+    const res = await postLog(claim("VALID", "PropertyTitle"));
+    expect(res.status).toBe(201);
+    expect(logsStore[0]).toMatchObject({ credential_type: "SegipCertificate", verification_result: "VALID" });
+    expect(computeVerdictMock).toHaveBeenCalledWith(VALID_HASH);
+  });
+
+  it("Given una credencial de un emisor no verificado, When se registra, Then 422 y no se guarda", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "UNVERIFIED_ISSUER" });
+    const res = await postLog(claim("VALID"));
+    expect(res.status).toBe(422);
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given que Solana no responde, When se registra, Then 503 genérico, log en servidor y nada guardado", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    computeVerdictMock.mockRejectedValueOnce(new Error("fetch failed: api.devnet.solana.com"));
+    const res = await postLog(claim("TAMPERED", null));
+    expect(res.status).toBe(503);
+    expect(JSON.stringify(await res.json())).not.toContain("devnet");
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[api:verification-logs]"));
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given más de 30 registros por minuto desde una IP, When se excede, Then 429 sin consultar la cadena", async () => {
+    computeVerdictMock.mockResolvedValue({ result: "TAMPERED", credentialType: null });
+    for (let i = 0; i < 30; i++) expect((await postLog(claim("TAMPERED", null))).status).toBe(201);
+
+    const limited = await postLog(claim("TAMPERED", null));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBeTruthy();
+    expect(computeVerdictMock).toHaveBeenCalledTimes(30);
+
+    expect((await postLog(claim("TAMPERED", null), "198.51.100.3")).status).toBe(201);
   });
 });
