@@ -1,3 +1,4 @@
+import "../zodConfig";
 import { address, type Address } from "@solana/kit";
 import { z } from "zod";
 
