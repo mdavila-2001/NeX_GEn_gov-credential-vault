@@ -82,9 +82,25 @@ describe("openVault", () => {
     expect(await openVault(link, d)).toEqual({ ok: false, kind: "hash-mismatch" });
   });
 
-  it("tolera fallo al obtener el perfil del emisor", async () => {
+  it("tolera fallo al obtener el perfil del emisor, marcándolo como NO verificado", async () => {
     const d = deps({ getIssuerProfile: async () => Promise.reject(new Error("x")) });
-    expect(await openVault(link, d)).toMatchObject({ ok: true, issuerName: null });
+    expect(await openVault(link, d)).toMatchObject({ ok: true, issuerName: null, issuerVerified: false });
+  });
+
+  it("C-01: Given un emisor verificado, Then issuerVerified es true", async () => {
+    expect(await openVault(link, deps())).toMatchObject({ ok: true, issuerVerified: true });
+  });
+
+  it("C-01: Given un emisor con nombre oficial pero is_verified=false, Then issuerVerified es false", async () => {
+    const d = deps({
+      getIssuerProfile: async () => ({
+        wallet_address: "Issuer",
+        legal_name: "Ministerio de Educacion - Bolivia",
+        institution_category: "MinEdu",
+        is_verified: false,
+      }),
+    });
+    expect(await openVault(link, d)).toMatchObject({ ok: true, issuerVerified: false });
   });
 });
 

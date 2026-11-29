@@ -12,7 +12,7 @@ interface Props {
   onForget: () => void;
 }
 
-export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Props) {
+export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonly<Props>) {
   const { account, address } = result.record;
   const fmt = (s: bigint) =>
     new Date(Number(s) * 1000).toLocaleDateString("es", { year: "numeric", month: "long", day: "numeric" });
@@ -20,6 +20,16 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Props) 
 
   return (
     <div className={styles.stack}>
+      {!result.issuerVerified && (
+        <div className={styles.revoked} role="alert">
+          <strong>Emisor NO verificado</strong>
+          <span>
+            El documento coincide con su huella en Solana, pero la institución que lo registró no figura en el registro
+            oficial de emisores verificados (o no se pudo confirmar). No lo presentes como credencial válida.
+          </span>
+        </div>
+      )}
+
       {result.revoked && (
         <div className={styles.revoked} role="alert">
           <strong>Credencial REVOCADA</strong>

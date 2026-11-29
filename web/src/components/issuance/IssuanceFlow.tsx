@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { TransactionSendingSigner } from "@solana/kit";
 import { useVaultSigner } from "@/components/wallet/WalletProvider";
+import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
+import type { SignMessageFn } from "@/lib/api/uploadAuth";
+import { ENC_MIN_LENGTH } from "@/lib/crypto";
 import { getCredentialRepository } from "@/lib/solana";
 import {
   CREDENTIAL_TYPE_LABELS,
@@ -16,11 +19,11 @@ import styles from "./issuance.module.css";
 
 type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null };
 
-// Reserva 1 KiB para cabecera 0x01 + IV + GCM tag y respetar el límite de 10 MiB del servidor.
-const MAX_PDF_BYTES = 10 * 1024 * 1024 - 1024;
+/** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor (4 MiB). */
+const MAX_PDF_BYTES = MAX_ENCRYPTED_BLOB_BYTES - ENC_MIN_LENGTH;
 
 export function IssuanceFlow() {
-  const { signer, isMock } = useVaultSigner();
+  const { signer, isMock, signMessage } = useVaultSigner();
   if (!signer) {
     return (
       <div className={styles.notice} role="status">
@@ -29,10 +32,16 @@ export function IssuanceFlow() {
       </div>
     );
   }
-  return <IssuanceFlowInner key={signer.address} signer={signer} isMock={isMock} />;
+  return <IssuanceFlowInner key={signer.address} signer={signer} isMock={isMock} signMessage={signMessage} />;
 }
 
-function IssuanceFlowInner({ signer, isMock }: { signer: TransactionSendingSigner; isMock: boolean }) {
+interface InnerProps {
+  signer: TransactionSendingSigner;
+  isMock: boolean;
+  signMessage: SignMessageFn | null;
+}
+
+function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>) {
   const [issuerState, setIssuerState] = useState<IssuerState>({ status: "loading" });
   const [credentialType, setCredentialType] = useState<CredentialType>(CredentialType.AcademicDegree);
   const [file, setFile] = useState<File | null>(null);
@@ -94,7 +103,7 @@ function IssuanceFlowInner({ signer, isMock }: { signer: TransactionSendingSigne
     if (!file || !signer || busy) return;
     setError(null);
     try {
-      setResult(await runIssuance({ file, credentialType, signer, onStep: setStep }));
+      setResult(await runIssuance({ file, credentialType, signer, signMessage, onStep: setStep }));
     } catch (err) {
       setError(describeIssueError(err));
     } finally {
@@ -111,7 +120,7 @@ function IssuanceFlowInner({ signer, isMock }: { signer: TransactionSendingSigne
       return;
     }
     if (f && f.size > MAX_PDF_BYTES) {
-      setError("El PDF supera el máximo permitido de 10 MB.");
+      setError("El PDF supera el máximo permitido de 4 MB.");
       setFile(null);
       if (fileInput.current) fileInput.current.value = "";
       return;

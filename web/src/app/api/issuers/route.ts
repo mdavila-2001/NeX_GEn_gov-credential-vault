@@ -1,4 +1,5 @@
 import { connection, NextResponse } from "next/server";
+import { serverError } from "@/lib/api/http";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -11,13 +12,9 @@ export async function GET() {
       .select("wallet_address, legal_name, institution_category, is_verified")
       .order("legal_name", { ascending: true });
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
+    if (error) return serverError("issuers", error, "Error consultando emisores");
     return NextResponse.json(data ?? [], { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error consultando emisores";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("issuers", err, "Error consultando emisores");
   }
 }

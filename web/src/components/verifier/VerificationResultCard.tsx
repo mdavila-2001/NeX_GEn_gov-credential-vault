@@ -18,9 +18,18 @@ const HEADINGS = {
     text: "No existe ninguna credencial con esta huella. El documento fue modificado o nunca fue registrado.",
     cls: "tampered",
   },
+  UNVERIFIED_ISSUER: {
+    icon: "✖",
+    title: "EMISOR NO VERIFICADO",
+    text: "La huella está registrada en Solana, pero la institución que la emitió no figura en el registro oficial de emisores verificados (o no se pudo confirmar). No aceptes este documento como válido.",
+    cls: "tampered",
+  },
 } as const;
 
-export function VerificationResultCard({ outcome, fileName }: { outcome: VerificationOutcome; fileName: string }) {
+export function VerificationResultCard({
+  outcome,
+  fileName,
+}: Readonly<{ outcome: VerificationOutcome; fileName: string }>) {
   const h = HEADINGS[outcome.status];
   return (
     <section className={`${styles.result} ${styles[h.cls]}`} aria-labelledby="result-title" data-status={outcome.status}>

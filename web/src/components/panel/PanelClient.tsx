@@ -31,8 +31,17 @@ import styles from "./panel.module.css";
 
 const TYPE_OPTIONS = Object.values(CredentialType).filter((v): v is CredentialType => typeof v === "number");
 
-function CopyHash({ hex }: { hex: string }) {
+const COPIED_FEEDBACK_MS = 1500;
+
+function CopyHash({ hex }: Readonly<{ hex: string }>) {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   return (
     <span className={styles.hashCell}>
       <code title={hex}>{abbreviateHash(hex)}</code>
@@ -44,9 +53,9 @@ function CopyHash({ hex }: { hex: string }) {
           try {
             await navigator.clipboard.writeText(hex);
             setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          } catch {
-            /* portapapeles no disponible */
+          } catch (err) {
+            // Portapapeles bloqueado (permisos/contexto inseguro): el hash sigue visible en el `title` para copiarlo a mano.
+            console.warn("No se pudo copiar la huella:", err instanceof Error ? err.message : err);
           }
         }}
       >

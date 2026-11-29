@@ -6,7 +6,25 @@ import { explorerUrl } from "@/lib/solana";
 import type { IssueResult } from "./issueFlow";
 import styles from "./issuance.module.css";
 
-export function IssueSuccess({ result, onReset }: { result: IssueResult; onReset: () => void }) {
+/** Enlace al explorador: la transacción si se conoce su firma, si no la cuenta de la credencial. */
+function ExplorerEntry({ result }: Readonly<{ result: IssueResult }>) {
+  const target = result.signature
+    ? { label: "Transacción", href: explorerUrl("tx", result.signature) }
+    : result.credentialAddress && { label: "Registro", href: explorerUrl("address", result.credentialAddress) };
+  if (!target) return null;
+  return (
+    <>
+      <dt>{target.label}</dt>
+      <dd>
+        <a href={target.href} target="_blank" rel="noopener noreferrer">
+          Ver en el explorador de Solana
+        </a>
+      </dd>
+    </>
+  );
+}
+
+export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult; onReset: () => void }>) {
   const link = `${window.location.origin}/boveda#${result.fragment}`;
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
@@ -32,8 +50,12 @@ export function IssueSuccess({ result, onReset }: { result: IssueResult; onReset
 
   return (
     <section className={styles.success} aria-labelledby="success-title">
-      <h2 id="success-title">Credencial emitida</h2>
-      <p className={styles.muted}>La huella quedó registrada en Solana y el documento cifrado está guardado.</p>
+      <h2 id="success-title">{result.confirmed ? "Credencial emitida" : "Emisión enviada, pendiente de confirmación"}</h2>
+      <p className={styles.muted}>
+        {result.confirmed
+          ? "La huella quedó registrada en Solana y el documento cifrado está guardado."
+          : "La transacción se envió pero Solana aún no la confirmó. Guarda el enlace y revisa la transacción en el explorador antes de entregarlo."}
+      </p>
 
       <div className={styles.warning} role="alert">
         <strong>Guarda este enlace ahora.</strong> La llave de descifrado existe únicamente dentro de este enlace: no se
@@ -64,12 +86,7 @@ export function IssueSuccess({ result, onReset }: { result: IssueResult; onReset
         <dd>
           <code>{result.docHashHex}</code>
         </dd>
-        <dt>Transacción</dt>
-        <dd>
-          <a href={explorerUrl("tx", result.signature)} target="_blank" rel="noopener noreferrer">
-            Ver en el explorador de Solana
-          </a>
-        </dd>
+        <ExplorerEntry result={result} />
       </dl>
 
       <button type="button" className={styles.secondary} onClick={onReset}>

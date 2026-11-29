@@ -7,6 +7,7 @@
 import type { IssuerProfile, VerificationResult } from "@/types/credential";
 import { USE_MOCKS } from "../solana/config";
 import { getBlob, putBlob, readJson, writeJson } from "../mock-store";
+import type { UploadAuth } from "./uploadAuth";
 
 export interface VerificationLogInput {
   doc_hash_hex: string;
@@ -15,7 +16,8 @@ export interface VerificationLogInput {
 }
 
 export interface VaultApi {
-  uploadEncrypted(docHashHex: string, enc: Uint8Array): Promise<{ encrypted_uri: string }>;
+  /** `auth` es obligatorio contra la API real (firma de la wallet emisora); el mock lo ignora. */
+  uploadEncrypted(docHashHex: string, enc: Uint8Array, auth?: UploadAuth): Promise<{ encrypted_uri: string }>;
   downloadEncrypted(docHashHex: string): Promise<Uint8Array>;
   logVerification(input: VerificationLogInput): Promise<void>;
   getIssuerProfile(walletAddress: string): Promise<IssuerProfile | null>;
@@ -39,10 +41,15 @@ async function ensureOk(res: Response): Promise<Response> {
 
 export function createHttpApi(baseUrl = ""): VaultApi {
   return {
-    async uploadEncrypted(docHashHex, enc) {
+    async uploadEncrypted(docHashHex, enc, auth) {
       const form = new FormData();
       form.append("file", new Blob([enc as BlobPart], { type: "application/octet-stream" }), `${docHashHex}.enc`);
       form.append("doc_hash_hex", docHashHex);
+      if (auth) {
+        form.append("wallet", auth.wallet);
+        form.append("issued_at", String(auth.issuedAt));
+        form.append("signature", auth.signature);
+      }
       const res = await ensureOk(await fetch(`${baseUrl}/api/credentials/upload`, { method: "POST", body: form }));
       return (await res.json()) as { encrypted_uri: string };
     },

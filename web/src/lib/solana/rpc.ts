@@ -1,5 +1,6 @@
 import {
   createSolanaRpc,
+  getAddressEncoder,
   getBase58Decoder,
   getBase64Encoder,
   type Address,
@@ -16,6 +17,7 @@ import {
 import { PROGRAM_ID, RPC_URL } from "./config";
 import { buildIssueCredentialInstruction } from "./instructions/issue";
 import { buildRevokeCredentialInstruction } from "./instructions/revoke";
+import { compareByIssuedAtDesc } from "./ordering";
 import { deriveCredentialPda, deriveIssuerPda } from "./pda";
 import {
   VaultError,
@@ -25,9 +27,16 @@ import {
   type TxResult,
   type VaultErrorCode,
 } from "./repository";
-import { sendInstruction } from "./transaction";
+import { COMMITMENT, sendInstruction, type ConfirmOptions, type VaultRpc } from "./transaction";
+
+/** Tamaño exacto de `CredentialAccount` on-chain (8 + INIT_SPACE, ver state.rs). */
+export const CREDENTIAL_ACCOUNT_SIZE = 223n;
 
 const toBytes = (data: Base64EncodedDataResponse) => new Uint8Array(getBase64Encoder().encode(data[0]));
+
+/** Base58 de bytes arbitrarios; el decoder devuelve un `string` y aquí sólo se le asigna la marca de tipo. */
+const toBase58Bytes = (bytes: Uint8Array): Base58EncodedBytes =>
+  getBase58Decoder().decode(bytes) as Base58EncodedBytes;
 
 const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
   6000: "IssuerInactive",
@@ -37,62 +46,87 @@ const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
   6004: "Unauthorized",
 };
 
+/** `AccountNotInitialized` de Anchor (3012 = 0xbc4) con límites de palabra para no casar p. ej. "13012 compute units". */
+const ACCOUNT_NOT_INITIALIZED_RE = /\bAccountNotInitialized\b|\b0xbc4\b|\b3012\b/;
+const ACCOUNT_IN_USE_RE = /\balready in use\b/i;
+
+const anchorErrorPattern = (codeNum: number, code: VaultErrorCode) =>
+  new RegExp(
+    String.raw`Custom\(${codeNum}\)|"Custom":${codeNum}\b|\b0x${codeNum.toString(16)}\b|Error Code: ${code}\b`,
+    "i",
+  );
+
+const ANCHOR_ERROR_PATTERNS = Object.entries(ANCHOR_ERROR_BY_CODE).map(([num, code]) => ({
+  code,
+  pattern: anchorErrorPattern(Number(num), code),
+}));
+
+function jsonReplacer(_key: string, value: unknown): unknown {
+  if (typeof value === "bigint") return value.toString();
+  if (value instanceof Error) return value.message;
+  return value;
+}
+
 function safeStringify(value: unknown): string {
   try {
-    return JSON.stringify(value, (_, v) =>
-      typeof v === "bigint" ? v.toString() : v instanceof Error ? v.message : v,
-    );
+    return JSON.stringify(value, jsonReplacer) ?? "";
   } catch {
+    // Estructuras circulares: el texto del error sigue disponible vía `err.message`.
     return "";
   }
+}
+
+function errorText(err: unknown): string {
+  if (!(err instanceof Error)) return safeStringify(err ?? "");
+  const { logs, cause } = err as Error & { logs?: unknown };
+  return `${err.message} ${safeStringify(logs ?? cause ?? "")}`;
 }
 
 /**
  * Translates raw Solana / Anchor RPC simulation or send errors into semantic `VaultError` codes
  * so Devnet flows match mock error messages across `/emitir` and `/panel`.
+ * Los códigos personalizados del programa (6000–6004) tienen prioridad sobre los genéricos.
  */
 export function mapRpcErrorToVaultError(err: unknown): unknown {
   if (err instanceof VaultError) return err;
+  const rawText = errorText(err);
 
-  const extra =
-    err instanceof Error
-      ? safeStringify((err as { logs?: unknown; cause?: unknown }).logs ?? (err as { cause?: unknown }).cause ?? "")
-      : safeStringify(err ?? "");
-  const rawText = err instanceof Error ? `${err.message} ${extra}` : extra;
-
-  if (/already in use/i.test(rawText)) {
-    return new VaultError("AlreadyIssued", "Credencial ya registrada en Solana");
-  }
-  if (/AccountNotInitialized|0xbc4|3012/.test(rawText)) {
+  const custom = ANCHOR_ERROR_PATTERNS.find(({ pattern }) => pattern.test(rawText));
+  if (custom) return new VaultError(custom.code, `Error on-chain: ${custom.code}`);
+  if (ACCOUNT_IN_USE_RE.test(rawText)) return new VaultError("AlreadyIssued", "Credencial ya registrada en Solana");
+  if (ACCOUNT_NOT_INITIALIZED_RE.test(rawText)) {
     return new VaultError("IssuerNotRegistered", "Institución no registrada en Solana");
   }
-
-  for (const [numStr, code] of Object.entries(ANCHOR_ERROR_BY_CODE)) {
-    const codeNum = Number(numStr);
-    const hex = `0x${codeNum.toString(16)}`;
-    const pattern = new RegExp(`Custom\\(${codeNum}\\)|"Custom":${codeNum}|\\b${hex}\\b|Error Code: ${code}\\b`, "i");
-    if (pattern.test(rawText)) {
-      return new VaultError(code, `Error on-chain: ${code}`);
-    }
-  }
-
   return err;
 }
 
-export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address = PROGRAM_ID): CredentialRepository {
-  const rpc = createSolanaRpc(rpcUrl);
+export interface RpcRepositoryOptions {
+  rpcUrl?: string;
+  programId?: Address;
+  /** Cliente RPC inyectable (tests); por defecto `createSolanaRpc(rpcUrl)`. */
+  rpc?: VaultRpc;
+  confirm?: ConfirmOptions;
+}
+
+export function createRpcRepository(options: RpcRepositoryOptions = {}): CredentialRepository {
+  const programId = options.programId ?? PROGRAM_ID;
+  const rpc = options.rpc ?? createSolanaRpc(options.rpcUrl ?? RPC_URL);
 
   async function fetchOwned(addr: Address): Promise<Uint8Array | null> {
-    const { value } = await rpc.getAccountInfo(addr, { encoding: "base64" }).send();
-    if (!value || value.owner !== programId) return null;
+    const { value } = await rpc.getAccountInfo(addr, { encoding: "base64", commitment: COMMITMENT }).send();
+    if (value?.owner !== programId) return null;
     return toBytes(value.data);
+  }
+
+  async function credentialAddress(docHash: Uint8Array): Promise<Address> {
+    return (await deriveCredentialPda(docHash, programId)).address;
   }
 
   return {
     mode: "rpc",
 
     async getCredential(docHash) {
-      const { address } = await deriveCredentialPda(docHash, programId);
+      const address = await credentialAddress(docHash);
       const data = await fetchOwned(address);
       return data ? { address, account: decodeCredentialAccount(data) } : null;
     },
@@ -104,16 +138,17 @@ export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address
     },
 
     async listByIssuer(issuer): Promise<CredentialRecord[]> {
-      const disc = getBase58Decoder().decode(CREDENTIAL_ACCOUNT_DISCRIMINATOR) as Base58EncodedBytes;
       const accounts = await rpc
         .getProgramAccounts(programId, {
           encoding: "base64",
+          commitment: COMMITMENT,
           filters: [
-            { memcmp: { offset: 0n, bytes: disc, encoding: "base58" } },
+            { dataSize: CREDENTIAL_ACCOUNT_SIZE },
+            { memcmp: { offset: 0n, bytes: toBase58Bytes(CREDENTIAL_ACCOUNT_DISCRIMINATOR), encoding: "base58" } },
             {
               memcmp: {
                 offset: BigInt(CREDENTIAL_ISSUER_OFFSET),
-                bytes: issuer as unknown as Base58EncodedBytes,
+                bytes: toBase58Bytes(new Uint8Array(getAddressEncoder().encode(issuer))),
                 encoding: "base58",
               },
             },
@@ -121,19 +156,15 @@ export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address
         })
         .send();
       return accounts
-        .map(({ pubkey, account }) => ({
-          address: pubkey,
-          account: decodeCredentialAccount(toBytes(account.data)),
-        }))
-        .sort((a, b) => Number(b.account.issuedAt - a.account.issuedAt));
+        .map(({ pubkey, account }) => ({ address: pubkey, account: decodeCredentialAccount(toBytes(account.data)) }))
+        .sort(compareByIssuedAtDesc);
     },
 
     async issueCredential(params: IssueCredentialParams): Promise<TxResult> {
       try {
-        const ix = await buildIssueCredentialInstruction({ authority: params.signer, ...params });
-        const signature = await sendInstruction(params.signer, ix);
-        const { address } = await deriveCredentialPda(params.docHash, programId);
-        return { signature, credentialAddress: address };
+        const ix = await buildIssueCredentialInstruction({ authority: params.signer, ...params }, programId);
+        const signature = await sendInstruction(rpc, params.signer, ix, options.confirm);
+        return { signature, credentialAddress: await credentialAddress(params.docHash) };
       } catch (err) {
         throw mapRpcErrorToVaultError(err);
       }
@@ -141,10 +172,9 @@ export function createRpcRepository(rpcUrl: string = RPC_URL, programId: Address
 
     async revokeCredential(params: RevokeCredentialParams): Promise<TxResult> {
       try {
-        const ix = await buildRevokeCredentialInstruction({ issuer: params.signer, docHash: params.docHash });
-        const signature = await sendInstruction(params.signer, ix);
-        const { address } = await deriveCredentialPda(params.docHash, programId);
-        return { signature, credentialAddress: address };
+        const ix = await buildRevokeCredentialInstruction({ issuer: params.signer, docHash: params.docHash }, programId);
+        const signature = await sendInstruction(rpc, params.signer, ix, options.confirm);
+        return { signature, credentialAddress: await credentialAddress(params.docHash) };
       } catch (err) {
         throw mapRpcErrorToVaultError(err);
       }

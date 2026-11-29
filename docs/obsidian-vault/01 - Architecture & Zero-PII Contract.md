@@ -43,7 +43,7 @@ flowchart LR
 - **`.enc` Wire Format**:
   - Byte `0`: format version `0x01`
   - Bytes `1..12`: fresh CSPRNG 12-byte AES-GCM IV
-  - Bytes `13..`: AES-256-GCM ciphertext + 16-byte authentication tag (`MIN_ENCRYPTED_BLOB_BYTES = 29`, `MAX_ENCRYPTED_BLOB_BYTES = 10 MiB`)
+  - Bytes `13..`: AES-256-GCM ciphertext + 16-byte authentication tag (`MIN_ENCRYPTED_BLOB_BYTES = 29`, `MAX_ENCRYPTED_BLOB_BYTES = 4 MiB`, bounded by Vercel's 4.5 MB function body limit)
 - **Key Fragment**: `#c=<64-hex>&k=<43-char-canonical-base64url>` handled strictly via `location.hash`.
 
 ---
@@ -95,9 +95,9 @@ All database writes and private storage transfers run strictly server-side using
 
 | Route | Method | Validation / Purpose |
 |---|---|---|
-| `/api/credentials/upload` | `POST` | Validates 64-hex hash + `.enc` header (`0x01`, `29B..10 MiB`), uploads with `upsert: false` (`409` on collision) |
+| `/api/credentials/upload` | `POST` | Requires an Ed25519 wallet signature over the `doc_hash` (5-min window, `401`) from an `is_verified` issuer (`403`); validates 64-hex hash + `.enc` header (`0x01`, `29B..4 MiB`, `413`), uploads with `upsert: false` once anchored (`409` on collision) |
 | `/api/credentials/[doc_hash_hex]/file` | `GET` | Streams encrypted blob with `Cache-Control: private, no-store` & `X-Content-Type-Options: nosniff` |
-| `/api/verification-logs` | `POST` / `GET` | Records & queries anonymous audit rows (`VALID`, `TAMPERED`, `REVOKED`), normalizing Spanish UI labels |
+| `/api/verification-logs` | `POST` / `GET` | Records & queries anonymous audit rows (`VALID`, `TAMPERED`, `REVOKED`). `POST` recomputes the verdict server-side against Solana + the issuer directory and stores only chain-consistent rows with the on-chain credential type (`409` mismatch, `422` unverified issuer, `503` RPC down, `429` above 30/min per IP) |
 | `/api/issuers` | `GET` | Lists institutional directory (`snake_case`) |
 | `/api/issuers/[wallet_address]` | `GET` | Looks up institutional metadata (`404` if unknown) |
 | `/api/voice/read` *(optional)* | `POST` | Server-side ElevenLabs TTS (`eleven_multilingual_v2`), gated by `NEXT_PUBLIC_ENABLE_VOICE=true` + 10s timeout |
