@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // El modo mock es opt-in explícito (config.ts): los tests unitarios nunca tocan Devnet ni Supabase.
+    env: { NEXT_PUBLIC_USE_MOCKS: "true" },
     include: ["src/**/*.test.ts"],
   },
 });

@@ -1,6 +1,10 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { serverError } from "@/lib/api/http";
 import { docHashHexSchema, verificationLogSchema } from "@/lib/api/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
+
+const LOG_COLUMNS = "id, doc_hash_hex, credential_type, verification_result, verified_at";
 
 export async function POST(request: NextRequest) {
   let rawBody: unknown;
@@ -13,27 +17,18 @@ export async function POST(request: NextRequest) {
   const parsed = verificationLogSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Payload de auditoría inválido", details: parsed.error.flatten() },
+      { error: "Payload de auditoría inválido", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }
 
   try {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
-      .from("verification_logs")
-      .insert(parsed.data)
-      .select("id, doc_hash_hex, credential_type, verification_result, verified_at")
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
+    const { data, error } = await supabase.from("verification_logs").insert(parsed.data).select(LOG_COLUMNS).single();
+    if (error) return serverError("verification-logs", error, "Error registrando auditoría");
     return NextResponse.json(data, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error registrando auditoría";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("verification-logs", err, "Error registrando auditoría");
   }
 }
 
@@ -52,24 +47,13 @@ export async function GET(request: NextRequest) {
 
   try {
     const supabase = getSupabaseAdmin();
-    let query = supabase
-      .from("verification_logs")
-      .select("id, doc_hash_hex, credential_type, verification_result, verified_at")
-      .order("verified_at", { ascending: false })
-      .limit(50);
-
-    if (validatedHash) {
-      query = query.eq("doc_hash_hex", validatedHash);
-    }
+    let query = supabase.from("verification_logs").select(LOG_COLUMNS).order("verified_at", { ascending: false }).limit(50);
+    if (validatedHash) query = query.eq("doc_hash_hex", validatedHash);
 
     const { data, error } = await query;
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
+    if (error) return serverError("verification-logs", error, "Error consultando logs");
     return NextResponse.json(data ?? [], { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error consultando logs";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("verification-logs", err, "Error consultando logs");
   }
 }

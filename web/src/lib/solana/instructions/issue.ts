@@ -13,6 +13,7 @@ import {
   getU8Codec,
   getUtf8Codec,
   type AccountMeta,
+  type Address,
   type AccountSignerMeta,
   type Instruction,
   type TransactionSigner,
@@ -38,18 +39,21 @@ const argsCodec = getStructCodec([
 ]);
 
 /** data = discriminador(8) ‖ doc_hash(32) ‖ credential_type(u8) ‖ u32 LE len ‖ utf8. */
-export async function buildIssueCredentialInstruction(input: BuildIssueCredentialInput): Promise<Instruction<string, readonly (AccountMeta | AccountSignerMeta)[]>> {
+export async function buildIssueCredentialInstruction(
+  input: BuildIssueCredentialInput,
+  programId: Address = PROGRAM_ID,
+): Promise<Instruction<string, readonly (AccountMeta | AccountSignerMeta)[]>> {
   const { authority, docHash, credentialType, encryptedUri } = input;
   const [credential, issuer] = await Promise.all([
-    deriveCredentialPda(docHash),
-    deriveIssuerPda(authority.address),
+    deriveCredentialPda(docHash, programId),
+    deriveIssuerPda(authority.address, programId),
   ]);
   const args = new Uint8Array(argsCodec.encode({ docHash, credentialType, encryptedUri }));
   const data = new Uint8Array(8 + args.length);
   data.set(ISSUE_CREDENTIAL_DISCRIMINATOR, 0);
   data.set(args, 8);
   return {
-    programAddress: PROGRAM_ID,
+    programAddress: programId,
     accounts: [
       { address: credential.address, role: AccountRole.WRITABLE },
       { address: issuer.address, role: AccountRole.READONLY },

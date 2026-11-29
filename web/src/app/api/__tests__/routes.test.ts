@@ -1,9 +1,12 @@
+import { generateKeyPair, getAddressFromPublicKey, getBase58Decoder, signBytes } from "@solana/kit";
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
+import { buildUploadAuthMessage } from "@/lib/api/uploadAuth";
 
-const { storageUploadMock, storageDownloadMock, mockFrom, storageMap, logsStore } = vi.hoisted(() => {
+const { storageUploadMock, storageDownloadMock, mockFrom, storageMap, logsStore, issuersSeed } = vi.hoisted(() => {
   const storageMap = new Map<string, Uint8Array>();
-  const issuersSeed = [
+  const issuersSeed: { wallet_address: string; legal_name: string; institution_category: string; is_verified: boolean }[] = [
     {
       wallet_address: "J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV",
       legal_name: "Ministerio de Educación - Bolivia (Demo)",
@@ -110,46 +113,80 @@ import { GET as issuerByWalletGet } from "@/app/api/issuers/[wallet_address]/rou
 const VALID_HASH = "a".repeat(64);
 const VALID_WALLET = "J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV";
 
-function makeValidEncBlob(): Blob {
-  const bytes = new Uint8Array(40);
+function makeValidEncBlob(size = 40): Blob {
+  const bytes = new Uint8Array(size);
   bytes[0] = 0x01; // Version 1 header
   return new Blob([bytes], { type: "application/octet-stream" });
 }
 
+interface TestIssuer {
+  wallet: string;
+  sign(docHashHex: string, issuedAt: number): Promise<string>;
+}
+
+async function createIssuer(verified: boolean | null): Promise<TestIssuer> {
+  const keyPair = await generateKeyPair();
+  const wallet = await getAddressFromPublicKey(keyPair.publicKey);
+  if (verified !== null) {
+    issuersSeed.push({ wallet_address: wallet, legal_name: "Emisor test", institution_category: "University", is_verified: verified });
+  }
+  return {
+    wallet,
+    async sign(docHashHex, issuedAt) {
+      const sig = await signBytes(keyPair.privateKey, buildUploadAuthMessage(docHashHex, wallet, issuedAt));
+      return getBase58Decoder().decode(sig);
+    },
+  };
+}
+
+const nowSecs = () => Math.floor(Date.now() / 1000);
+
+async function uploadForm(opts: {
+  issuer?: TestIssuer;
+  docHashHex?: string;
+  signedHashHex?: string;
+  issuedAt?: number;
+  file?: Blob;
+}): Promise<FormData> {
+  const docHashHex = opts.docHashHex ?? VALID_HASH;
+  const form = new FormData();
+  form.append("doc_hash_hex", docHashHex);
+  form.append("file", opts.file ?? makeValidEncBlob(), `${docHashHex}.enc`);
+  if (opts.issuer) {
+    const issuedAt = opts.issuedAt ?? nowSecs();
+    form.append("wallet", opts.issuer.wallet);
+    form.append("issued_at", String(issuedAt));
+    form.append("signature", await opts.issuer.sign(opts.signedHashHex ?? docHashHex, issuedAt));
+  }
+  return form;
+}
+
+const postUpload = (body: FormData, headers?: HeadersInit) =>
+  uploadPost(new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body, headers }));
+
 describe("GovTech API Routes (Zod + Supabase)", () => {
+  const seedLength = issuersSeed.length;
+
   beforeEach(() => {
     storageMap.clear();
     logsStore.length = 0;
+    issuersSeed.length = seedLength;
     vi.clearAllMocks();
   });
 
-  it("POST /api/credentials/upload returns 201 for valid .enc blob and 400 for invalid payloads", async () => {
-    const form = new FormData();
-    form.append("doc_hash_hex", VALID_HASH);
-    form.append("file", makeValidEncBlob(), `${VALID_HASH}.enc`);
+  it("POST /api/credentials/upload returns 201 for a signed .enc from a verified issuer and 400 for invalid payloads", async () => {
+    const issuer = await createIssuer(true);
 
-    const res = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: form }),
-    );
+    const res = await postUpload(await uploadForm({ issuer }));
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ encrypted_uri: `credentials/${VALID_HASH}.enc` });
 
     // Invalid uppercase hash -> 400
-    const badForm = new FormData();
-    badForm.append("doc_hash_hex", "A".repeat(64));
-    badForm.append("file", makeValidEncBlob(), "bad.enc");
-    const badRes = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: badForm }),
-    );
+    const badRes = await postUpload(await uploadForm({ issuer, docHashHex: "A".repeat(64) }));
     expect(badRes.status).toBe(400);
 
     // Invalid .enc version header -> 400
-    const badBlobForm = new FormData();
-    badBlobForm.append("doc_hash_hex", VALID_HASH);
-    badBlobForm.append("file", new Blob([new Uint8Array(40)]), "badver.enc");
-    const badBlobRes = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: badBlobForm }),
-    );
+    const badBlobRes = await postUpload(await uploadForm({ issuer, file: new Blob([new Uint8Array(40)]) }));
     expect(badBlobRes.status).toBe(400);
   });
 
@@ -249,5 +286,70 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
       params: Promise.resolve({ wallet_address: "bad!" }),
     });
     expect(badWalletRes.status).toBe(400);
+  });
+});
+
+describe("POST /api/credentials/upload: autorización y cuotas (A-02 / A-03)", () => {
+  const seedLength = issuersSeed.length;
+
+  beforeEach(() => {
+    storageMap.clear();
+    issuersSeed.length = seedLength;
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("Given una subida sin firma, When se envía, Then responde 401 y no toca Storage", async () => {
+    const res = await postUpload(await uploadForm({}));
+    expect(res.status).toBe(401);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given una firma emitida para otro doc_hash, When se reutiliza, Then responde 401", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, signedHashHex: "b".repeat(64) }));
+    expect(res.status).toBe(401);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given una firma fuera de la ventana anti-replay, When se envía, Then responde 401", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, issuedAt: nowSecs() - 3600 }));
+    expect(res.status).toBe(401);
+  });
+
+  it("Given una firma válida de una wallet no verificada o desconocida, When se envía, Then responde 403", async () => {
+    for (const verified of [false, null]) {
+      const issuer = await createIssuer(verified);
+      const res = await postUpload(await uploadForm({ issuer }));
+      expect(res.status).toBe(403);
+    }
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given un .enc mayor a 4 MiB (límite de Vercel), When se envía, Then responde 413", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, file: makeValidEncBlob(MAX_ENCRYPTED_BLOB_BYTES + 1) }));
+    expect(res.status).toBe(413);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given un Content-Length declarado sobredimensionado, When se envía, Then responde 413 antes de parsear", async () => {
+    const form = await uploadForm({});
+    const res = await postUpload(form, { "content-length": String(MAX_ENCRYPTED_BLOB_BYTES * 2) });
+    expect(res.status).toBe(413);
+  });
+
+  it("Given un fallo interno de Storage, When se sube, Then el cliente recibe un mensaje genérico y el servidor lo registra", async () => {
+    const issuer = await createIssuer(true);
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storageUploadMock.mockResolvedValueOnce({ data: null, error: { message: "pg: relation storage.objects secret detail" } });
+
+    const res = await postUpload(await uploadForm({ issuer }));
+
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await res.json())).not.toContain("secret detail");
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[api:upload]"));
   });
 });

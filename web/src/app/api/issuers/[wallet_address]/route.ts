@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { serverError } from "@/lib/api/http";
 import { walletAddressSchema } from "@/lib/api/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
@@ -20,17 +21,12 @@ export async function GET(
       .eq("wallet_address", parsed.data)
       .maybeSingle();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
+    if (error) return serverError("issuer", error, "Error consultando emisor");
     if (!data) {
       return NextResponse.json({ error: "Institución emisora no encontrada" }, { status: 404 });
     }
-
     return NextResponse.json(data, { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error consultando emisor";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("issuer", err, "Error consultando emisor");
   }
 }

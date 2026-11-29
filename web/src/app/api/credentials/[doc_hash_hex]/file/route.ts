@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { serverError } from "@/lib/api/http";
 import { docHashHexSchema } from "@/lib/api/schemas";
 import { CREDENTIALS_BUCKET, getSupabaseAdmin } from "@/lib/supabase/server";
 
@@ -32,7 +33,6 @@ export async function GET(
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error descargando archivo cifrado";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("credential-file", err, "Error descargando archivo cifrado");
   }
 }

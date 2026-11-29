@@ -3,33 +3,33 @@
 import {
   SelectedWalletAccountContextProvider,
   useSelectedWalletAccount,
+  useWalletAccountMessageSigner,
   useWalletAccountTransactionSendingSigner,
 } from "@solana/react";
-import type { TransactionSendingSigner } from "@solana/kit";
+import { createSignableMessage, type TransactionSendingSigner } from "@solana/kit";
 import type { UiWallet, UiWalletAccount } from "@wallet-standard/react";
-import { Component, createContext, useContext, type ReactNode } from "react";
-import { MOCK_AUTHORITY, USE_MOCKS, WALLET_CHAIN } from "@/lib/solana";
+import { Component, createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import type { SignMessageFn } from "@/lib/api/uploadAuth";
+import { MOCK_AUTHORITY, USE_MOCKS, VaultError, WALLET_CHAIN } from "@/lib/solana";
 
 const STORAGE_KEY = "gcv:selected-wallet";
 
+/**
+ * Persistencia opcional de la wallet elegida: si localStorage no está disponible (modo privado,
+ * políticas del navegador) la app sigue funcionando y sólo se pierde el recordatorio de selección.
+ */
+function withStorage<T>(op: (storage: Storage) => T, fallback: T): T {
+  try {
+    return op(localStorage);
+  } catch {
+    return fallback;
+  }
+}
+
 const stateSync = {
-  getSelectedWallet: () => {
-    try {
-      return localStorage.getItem(STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  },
-  storeSelectedWallet: (key: string) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, key);
-    } catch {}
-  },
-  deleteSelectedWallet: () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {}
-  },
+  getSelectedWallet: () => withStorage((s) => s.getItem(STORAGE_KEY), null),
+  storeSelectedWallet: (key: string) => withStorage((s) => s.setItem(STORAGE_KEY, key), undefined),
+  deleteSelectedWallet: () => withStorage((s) => s.removeItem(STORAGE_KEY), undefined),
 };
 
 const filterWallets = (w: UiWallet) => w.chains.some((c) => c.startsWith("solana:"));
@@ -46,9 +46,16 @@ export interface VaultSignerState {
   /** true si es el signer mock (sin wallet real). */
   isMock: boolean;
   account: UiWalletAccount | undefined;
+  /** Firma de mensajes (autoriza la subida del `.enc`); null si la wallet no soporta `solana:signMessage`. */
+  signMessage: SignMessageFn | null;
 }
 
-const SignerContext = createContext<VaultSignerState>({ signer: null, isMock: false, account: undefined });
+const SignerContext = createContext<VaultSignerState>({
+  signer: null,
+  isMock: false,
+  account: undefined,
+  signMessage: null,
+});
 
 function supportsDevnetSigning(account: UiWalletAccount): boolean {
   return (
@@ -79,17 +86,71 @@ class SignerErrorBoundary extends Component<
   }
 }
 
-function AccountSigner({ account, children }: { account: UiWalletAccount; children: ReactNode }) {
-  const signer = useWalletAccountTransactionSendingSigner(account, WALLET_CHAIN);
-  return <SignerContext.Provider value={{ signer, isMock: false, account }}>{children}</SignerContext.Provider>;
+interface SignerProps {
+  account: UiWalletAccount;
+  signer: TransactionSendingSigner;
+  children: ReactNode;
 }
 
-function SignerBridge({ children }: { children: ReactNode }) {
+function SignerValue({
+  account,
+  signer,
+  signMessage,
+  children,
+}: Readonly<SignerProps & { signMessage: SignMessageFn | null }>) {
+  const value = useMemo<VaultSignerState>(
+    () => ({ signer, isMock: false, account, signMessage }),
+    [signer, account, signMessage],
+  );
+  return <SignerContext.Provider value={value}>{children}</SignerContext.Provider>;
+}
+
+/** Sólo se monta si la wallet expone `solana:signMessage` (el hook lanza si falta la feature). */
+function MessageSigningAccount({ account, signer, children }: Readonly<SignerProps>) {
+  const messageSigner = useWalletAccountMessageSigner(account);
+  const signMessage = useCallback<SignMessageFn>(
+    async (message) => {
+      const [signed] = await messageSigner.modifyAndSignMessages([createSignableMessage(message)]);
+      const signature = signed?.signatures[messageSigner.address];
+      if (!signature) throw new VaultError("Unauthorized", "La wallet no devolvió la firma del mensaje");
+      return signature;
+    },
+    [messageSigner],
+  );
+  return (
+    <SignerValue account={account} signer={signer} signMessage={signMessage}>
+      {children}
+    </SignerValue>
+  );
+}
+
+function AccountSigner({ account, children }: Readonly<{ account: UiWalletAccount; children: ReactNode }>) {
+  const signer = useWalletAccountTransactionSendingSigner(account, WALLET_CHAIN);
+  if (account.features.includes("solana:signMessage")) {
+    return (
+      <MessageSigningAccount account={account} signer={signer}>
+        {children}
+      </MessageSigningAccount>
+    );
+  }
+  return (
+    <SignerValue account={account} signer={signer} signMessage={null}>
+      {children}
+    </SignerValue>
+  );
+}
+
+/** Sin wallet compatible: signer mock (sólo con mocks opt-in) o ninguno. Constante: no cambia entre renders. */
+const FALLBACK_SIGNER_STATE: VaultSignerState = {
+  signer: USE_MOCKS ? mockSigner : null,
+  isMock: USE_MOCKS,
+  account: undefined,
+  signMessage: null,
+};
+
+function SignerBridge({ children }: Readonly<{ children: ReactNode }>) {
   const [account] = useSelectedWalletAccount();
-  const fallbackValue: VaultSignerState = USE_MOCKS
-    ? { signer: mockSigner, isMock: true, account: undefined }
-    : { signer: null, isMock: false, account: undefined };
-  const fallbackNode = <SignerContext.Provider value={fallbackValue}>{children}</SignerContext.Provider>;
+  const fallbackNode = <SignerContext.Provider value={FALLBACK_SIGNER_STATE}>{children}</SignerContext.Provider>;
 
   if (account && supportsDevnetSigning(account)) {
     return (
@@ -101,7 +162,7 @@ function SignerBridge({ children }: { children: ReactNode }) {
   return fallbackNode;
 }
 
-export function WalletProvider({ children }: { children: ReactNode }) {
+export function WalletProvider({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <SelectedWalletAccountContextProvider filterWallets={filterWallets} stateSync={stateSync}>
       <SignerBridge>{children}</SignerBridge>

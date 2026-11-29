@@ -13,6 +13,7 @@ import {
 } from "@/types/credential";
 import { readJson, writeJson } from "../mock-store";
 import { decodeCredentialAccount, encodeCredentialAccount } from "./codecs";
+import { compareByIssuedAtDesc } from "./ordering";
 import { deriveCredentialPda } from "./pda";
 import { VaultError, type CredentialRepository, type TxResult } from "./repository";
 import { MAX_ENCRYPTED_URI_LEN } from "@/types/credential";
@@ -81,7 +82,7 @@ export function createMockRepository(): CredentialRepository {
       return Object.entries(loadCredentials())
         .map(([pda, b64]) => ({ address: pda as Address, account: decodeStored(b64) }))
         .filter((r) => r.account.issuer === issuer)
-        .sort((a, b) => Number(b.account.issuedAt - a.account.issuedAt));
+        .sort(compareByIssuedAtDesc);
     },
 
     async issueCredential({ signer, docHash, credentialType, encryptedUri }): Promise<TxResult> {

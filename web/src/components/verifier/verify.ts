@@ -16,8 +16,14 @@ interface OutcomeBase {
   docHashHex: string;
 }
 
+/**
+ * `UNVERIFIED_ISSUER`: la huella existe on-chain, pero quien la emitió no figura como institución
+ * verificada en el directorio oficial (`issuers.is_verified`). El registro de emisores del programa
+ * es abierto, así que una PDA por sí sola NO prueba autenticidad institucional (C-01).
+ */
 export type VerificationOutcome =
   | (OutcomeBase & { status: "TAMPERED" })
+  | (OutcomeBase & CredentialDetails & { status: "UNVERIFIED_ISSUER" })
   | (OutcomeBase & CredentialDetails & { status: "VALID" })
   | (OutcomeBase & CredentialDetails & { status: "REVOKED"; revokedAt: Date });
 
@@ -37,15 +43,17 @@ export function shortAddress(addr: string): string {
 
 const fromUnixSeconds = (s: bigint) => new Date(Number(s) * 1000);
 
-async function resolveIssuerName(api: VaultApi, issuer: string): Promise<string> {
-  try {
-    const profile = await api.getIssuerProfile(issuer);
-    const name = profile?.legal_name.trim();
-    if (name) return name;
-  } catch {
-    // La API de la Capa 3 es opcional para verificar: se usa la dirección.
-  }
-  return shortAddress(issuer);
+export interface IssuerTrust {
+  name: string;
+  verified: boolean;
+}
+
+/** Consulta el directorio oficial. Falla cerrado: sin respuesta, el emisor se trata como no verificado. */
+export async function resolveIssuerTrust(api: VaultApi, issuer: string): Promise<IssuerTrust> {
+  const fallback: IssuerTrust = { name: shortAddress(issuer), verified: false };
+  const profile = await api.getIssuerProfile(issuer).catch(() => null);
+  if (!profile) return fallback;
+  return { name: profile.legal_name.trim() || fallback.name, verified: profile.is_verified === true };
 }
 
 function typeLabel(record: CredentialRecord): string {
@@ -62,36 +70,50 @@ export async function verifyDocHash(
   if (!record) return { status: "TAMPERED", docHashHex };
 
   const { account } = record;
+  const trust = await resolveIssuerTrust(deps.api, account.issuer);
   const details: CredentialDetails = {
     pda: record.address,
     credentialTypeLabel: typeLabel(record),
     issuerAddress: account.issuer,
-    issuerName: await resolveIssuerName(deps.api, account.issuer),
+    issuerName: trust.name,
     issuedAt: fromUnixSeconds(account.issuedAt),
   };
 
+  if (!trust.verified) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER" };
   if (account.status === CredentialStatus.Revoked) {
     return { ...details, docHashHex, status: "REVOKED", revokedAt: fromUnixSeconds(account.revokedAt) };
   }
   return { ...details, docHashHex, status: "VALID" };
 }
 
-export function toVerificationResult(outcome: VerificationOutcome): VerificationResult {
-  return outcome.status;
+/**
+ * Resultado para `verification_logs`. `UNVERIFIED_ISSUER` no se registra: el esquema SQL vigente
+ * (001_initial_schema.sql) sólo admite VALID/TAMPERED/REVOKED y registrarlo como otro valor falsearía la auditoría.
+ */
+export function toVerificationResult(outcome: VerificationOutcome): VerificationResult | null {
+  return outcome.status === "UNVERIFIED_ISSUER" ? null : outcome.status;
 }
 
-/** Registra el resultado sin bloquear ni propagar errores (fire-and-forget). */
+/** Registra el resultado sin bloquear la UI (fire-and-forget); un fallo de auditoría se reporta en consola. */
 export function logOutcome(outcome: VerificationOutcome, api: VaultApi): void {
+  const verificationResult = toVerificationResult(outcome);
+  if (!verificationResult) return;
+  const input = {
+    doc_hash_hex: outcome.docHashHex,
+    credential_type: outcome.status === "TAMPERED" ? null : outcome.credentialTypeLabel,
+    verification_result: verificationResult,
+  };
+  void startLog(api, input).catch((err: unknown) =>
+    console.warn("No se pudo registrar la verificación en la auditoría:", err instanceof Error ? err.message : err),
+  );
+}
+
+/** Invoca la API de forma síncrona y convierte un fallo síncrono en rechazo de la misma promesa. */
+function startLog(api: VaultApi, input: Parameters<VaultApi["logVerification"]>[0]): Promise<void> {
   try {
-    void api
-      .logVerification({
-        doc_hash_hex: outcome.docHashHex,
-        credential_type: outcome.status === "TAMPERED" ? null : outcome.credentialTypeLabel,
-        verification_result: toVerificationResult(outcome),
-      })
-      .catch(() => {});
-  } catch {
-    // ignorado a propósito
+    return api.logVerification(input);
+  } catch (err) {
+    return Promise.reject(err instanceof Error ? err : new Error(String(err)));
   }
 }
 

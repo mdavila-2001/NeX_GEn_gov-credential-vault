@@ -82,8 +82,12 @@ Discriminador: `[38, 123, 95, 95, 223, 158, 169, 87]`
 Efecto: `status = Revoked`, `revoked_at = now`. Emite `CredentialRevoked`.
 
 #### Administración (no la consume el frontend todavía)
-- `register_issuer(category, name)` — disc. `[145, 117, 52, 59, 189, 27, 127, 18]` — sólo admin del protocolo.
-- `set_issuer_status(is_active: bool)` — disc. `[31, 160, 75, 115, 119, 98, 91, 15]` — sólo admin.
+- `register_issuer(category, name)` — disc. `[145, 117, 52, 59, 189, 27, 127, 18]` — **v1 desplegada: abierta**, la firma la propia `authority` (no hay admin on-chain).
+- `set_issuer_status(is_active: bool)` — disc. `[31, 160, 75, 115, 119, 98, 91, 15]` — **v1 desplegada: la controla la propia `authority`** (`has_one = authority`).
+
+> La autorización institucional en v1 es off-chain: tabla `issuers.is_verified` (sólo service role). El frontend
+> muestra `VALID` únicamente para emisores verificados y la subida del `.enc` exige firma de una wallet verificada.
+> Restringir ambas instrucciones a un admin on-chain requiere un `ConfigAccount` y un upgrade del programa (v2).
 
 ### 1.4 Eventos
 - `CredentialIssued { doc_hash: [u8;32], issuer: Pubkey, credential_type: CredentialType, issued_at: i64 }` — disc. `[194, 216, 28, 159, 89, 29, 72, 177]`
