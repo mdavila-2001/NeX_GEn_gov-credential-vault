@@ -15,3 +15,4 @@ export * from "./config";
 export * from "./pda";
 export * from "./repository";
 export { MOCK_AUTHORITY } from "./mock";
+export { TransactionPendingError } from "./transaction";

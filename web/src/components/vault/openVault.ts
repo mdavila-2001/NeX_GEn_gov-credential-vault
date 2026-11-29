@@ -34,6 +34,8 @@ export interface VaultSuccess {
   pdf: Uint8Array;
   record: CredentialRecord;
   issuerName: string | null;
+  /** true sólo si el emisor figura en el directorio oficial con `is_verified` (falla cerrado). */
+  issuerVerified: boolean;
   revoked: boolean;
 }
 
@@ -88,15 +90,17 @@ export async function openVault(link: VaultLink, deps: OpenVaultDeps): Promise<V
   }
   if (!matchesHash) return fail("hash-mismatch");
 
-  // El nombre del emisor es informativo: si falla, se muestra la dirección.
-  let issuerName: string | null = null;
-  try {
-    issuerName = (await deps.getIssuerProfile(record.account.issuer))?.legal_name ?? null;
-  } catch {
-    issuerName = null;
-  }
+  // Si el directorio no responde se muestra la dirección y el emisor queda como NO verificado.
+  const profile = await deps.getIssuerProfile(record.account.issuer).catch(() => null);
 
-  return { ok: true, pdf, record, issuerName, revoked: record.account.status === CredentialStatus.Revoked };
+  return {
+    ok: true,
+    pdf,
+    record,
+    issuerName: profile?.legal_name ?? null,
+    issuerVerified: profile?.is_verified === true,
+    revoked: record.account.status === CredentialStatus.Revoked,
+  };
 }
 
 /**

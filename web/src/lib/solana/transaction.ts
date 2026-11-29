@@ -11,13 +11,35 @@ import {
   type Signature,
   type TransactionSendingSigner,
 } from "@solana/kit";
-import { RPC_URL } from "./config";
+
+export type VaultRpc = ReturnType<typeof createSolanaRpc>;
+
+export const COMMITMENT = "confirmed" as const;
 
 const CONFIRM_TIMEOUT_MS = 30_000;
 const CONFIRM_POLL_MS = 750;
 
-async function waitForConfirmation(rpc: ReturnType<typeof createSolanaRpc>, sig: string): Promise<void> {
-  const deadline = Date.now() + CONFIRM_TIMEOUT_MS;
+/**
+ * La transacción ya fue firmada y enviada, pero no se confirmó dentro del plazo.
+ * Puede aterrizar más tarde: quien la reciba NO debe descartar datos asociados (p. ej. la llave).
+ */
+export class TransactionPendingError extends Error {
+  constructor(public readonly signature: string) {
+    super("Tiempo de espera agotado confirmando la transacción en Solana.");
+    this.name = "TransactionPendingError";
+  }
+}
+
+export interface ConfirmOptions {
+  timeoutMs?: number;
+  pollMs?: number;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function waitForConfirmation(rpc: VaultRpc, sig: string, options: ConfirmOptions = {}): Promise<void> {
+  const { timeoutMs = CONFIRM_TIMEOUT_MS, pollMs = CONFIRM_POLL_MS } = options;
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const { value } = await rpc.getSignatureStatuses([sig as Signature]).send();
     const status = value[0];
@@ -27,15 +49,19 @@ async function waitForConfirmation(rpc: ReturnType<typeof createSolanaRpc>, sig:
     if (status?.confirmationStatus === "confirmed" || status?.confirmationStatus === "finalized") {
       return;
     }
-    await new Promise((resolve) => setTimeout(resolve, CONFIRM_POLL_MS));
+    await sleep(pollMs);
   }
-  throw new Error("Tiempo de espera agotado confirmando la transacción en Solana.");
+  throw new TransactionPendingError(sig);
 }
 
 /** Firma con la wallet, envía la transacción y espera confirmación en el cluster antes de resolver. */
-export async function sendInstruction(signer: TransactionSendingSigner, instruction: Instruction): Promise<string> {
-  const rpc = createSolanaRpc(RPC_URL);
-  const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
+export async function sendInstruction(
+  rpc: VaultRpc,
+  signer: TransactionSendingSigner,
+  instruction: Instruction,
+  options?: ConfirmOptions,
+): Promise<string> {
+  const { value: latestBlockhash } = await rpc.getLatestBlockhash({ commitment: COMMITMENT }).send();
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(signer, m),
@@ -44,6 +70,6 @@ export async function sendInstruction(signer: TransactionSendingSigner, instruct
   );
   const signatureBytes = await signAndSendTransactionMessageWithSigners(message);
   const sig = getBase58Decoder().decode(signatureBytes);
-  await waitForConfirmation(rpc, sig);
+  await waitForConfirmation(rpc, sig, options);
   return sig;
 }

@@ -11,6 +11,7 @@ import {
   AccountRole,
   type AccountMeta,
   type AccountSignerMeta,
+  type Address,
   type Instruction,
   type TransactionSigner,
 } from "@solana/kit";
@@ -23,14 +24,17 @@ export interface BuildRevokeCredentialInput {
   docHash: Uint8Array;
 }
 
-export async function buildRevokeCredentialInstruction(input: BuildRevokeCredentialInput): Promise<Instruction> {
-  const { address: credential } = await deriveCredentialPda(input.docHash);
+export async function buildRevokeCredentialInstruction(
+  input: BuildRevokeCredentialInput,
+  programId: Address = PROGRAM_ID,
+): Promise<Instruction> {
+  const { address: credential } = await deriveCredentialPda(input.docHash, programId);
   const accounts: (AccountMeta | AccountSignerMeta)[] = [
     { address: credential, role: AccountRole.WRITABLE },
     { address: input.issuer.address, role: AccountRole.READONLY_SIGNER, signer: input.issuer },
   ];
   return {
-    programAddress: PROGRAM_ID,
+    programAddress: programId,
     accounts,
     data: new Uint8Array(REVOKE_CREDENTIAL_DISCRIMINATOR),
   };

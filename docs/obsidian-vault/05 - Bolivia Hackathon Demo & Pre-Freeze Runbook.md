@@ -43,7 +43,7 @@ NEXT_PUBLIC_ENABLE_VOICE=false
 
 ## 2. Exact 2.5-Minute Dev3pack Demo Script (MinEdu / SEDUCA / SEGIP)
 
-**Pre-conditions:** Sample PDF under `10 MB` (e.g., *Diploma de bachiller*), wallet `J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV` connected on Devnet.
+**Pre-conditions:** Sample PDF under `4 MB` (e.g., *Diploma de bachiller*), wallet `J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV` (seeded as `is_verified = true`, must support `solana:signMessage`, e.g. Phantom) connected on Devnet. Issuance asks for two wallet approvals: the upload authorization message, then the Solana transaction.
 
 1. **`0:00 – 0:20` | `/` — Problem & Zero-PII Value Proposition**
    - Pitch the Bolivian validation bottleneck (*MinEdu / SEDUCA*, *SEGIP*, Universities) and explain that citizen PDFs are encrypted locally via AES-256-GCM while only SHA-256 hashes (`32 bytes`) and institutional PDAs live on Solana.

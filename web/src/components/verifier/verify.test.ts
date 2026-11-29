@@ -54,7 +54,7 @@ describe("verifyDocHash", () => {
     if (out.status === "REVOKED") expect(out.revokedAt.getTime()).toBeGreaterThan(0);
   });
 
-  it("sin perfil o con la API caída usa la dirección abreviada", async () => {
+  it("C-01: Given un emisor fuera del directorio o con la API caída, Then falla cerrado como UNVERIFIED_ISSUER", async () => {
     const { repo, docHash } = await seed();
     const expected = shortAddress(MOCK_AUTHORITY);
     const noProfile: VaultApi = { ...createMockApi(), getIssuerProfile: async () => null };
@@ -66,8 +66,33 @@ describe("verifyDocHash", () => {
     };
     for (const api of [noProfile, failing]) {
       const out = await verifyDocHash(docHash, { repo, api });
-      expect(out.status === "VALID" && out.issuerName).toBe(expected);
+      expect(out.status).toBe("UNVERIFIED_ISSUER");
+      expect(out.status !== "TAMPERED" && out.issuerName).toBe(expected);
     }
+  });
+
+  it("C-01: Given un impostor auto-registrado con nombre oficial pero is_verified=false, Then NO es VALID", async () => {
+    const { repo, docHash } = await seed();
+    const impostor: VaultApi = {
+      ...createMockApi(),
+      getIssuerProfile: async (wallet) => ({
+        wallet_address: wallet,
+        legal_name: "Ministerio de Educacion - Bolivia",
+        institution_category: "MinEdu",
+        is_verified: false,
+      }),
+    };
+
+    const out = await verifyDocHash(docHash, { repo, api: impostor });
+
+    expect(out.status).toBe("UNVERIFIED_ISSUER");
+  });
+
+  it("C-01: Given un emisor no verificado que revocó, Then prevalece UNVERIFIED_ISSUER", async () => {
+    const { repo, docHash } = await seed();
+    await repo.revokeCredential({ signer, docHash });
+    const out = await verifyDocHash(docHash, { repo, api: { ...createMockApi(), getIssuerProfile: async () => null } });
+    expect(out.status).toBe("UNVERIFIED_ISSUER");
   });
 
   it("propaga el error si falla la consulta a Solana", async () => {
@@ -90,8 +115,26 @@ describe("logOutcome", () => {
         throw new Error("x");
       },
     };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(() => logOutcome({ status: "TAMPERED", docHashHex: "ab" }, asyncFail)).not.toThrow();
     expect(() => logOutcome({ status: "TAMPERED", docHashHex: "ab" }, syncFail)).not.toThrow();
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+    warn.mockRestore();
+  });
+
+  it("no registra UNVERIFIED_ISSUER (el CHECK de verification_logs no lo admite)", () => {
+    const logVerification = vi.fn(async () => undefined);
+    const outcome = {
+      status: "UNVERIFIED_ISSUER" as const,
+      docHashHex: "ab",
+      pda: "p",
+      credentialTypeLabel: "Título académico",
+      issuerAddress: "x",
+      issuerName: "x",
+      issuedAt: new Date(0),
+    };
+    logOutcome(outcome, { ...createMockApi(), logVerification });
+    expect(logVerification).not.toHaveBeenCalled();
   });
 });
 

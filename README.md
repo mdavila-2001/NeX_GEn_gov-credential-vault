@@ -22,12 +22,14 @@ La validación de diplomas de bachiller, títulos académicos universitarios, ce
      - `IssuerAccount` (111 bytes, PDA `["issuer", authority]`): institución verificada (`MinEdu`, `University`, `Segip`), nombre legal y estado `is_active`.
      - `CredentialAccount` (223 bytes, PDA `["credential", doc_hash]`): huella `doc_hash`, wallet `issuer` (offset 40 para filtros `memcmp`), `credential_type`, `encrypted_uri`, estado `Active | Revoked`, `issued_at` y `revoked_at`.
    - Instrucciones: `register_issuer`, `set_issuer_status`, `issue_credential`, `revoke_credential`.
+   - **Modelo de confianza v1:** `register_issuer` es abierto (cualquier wallet puede crear su `IssuerAccount`), así que una PDA por sí sola no prueba autenticidad institucional. El verificador y la bóveda sólo muestran `VÁLIDO` si el emisor figura en el directorio oficial off-chain (`issuers.is_verified = true`, escrito únicamente con la service role); si no, muestran `EMISOR NO VERIFICADO`. Un `ConfigAccount` con admin on-chain queda para v2.
 
 3. **Backend API & Almacenamiento (`web/src/app/api/*` + `supabase/`)**
    - Next.js 16 Route Handlers validados con `zod` que actúan como proxy con `SUPABASE_SERVICE_ROLE_KEY` (solo servidor):
-     - `POST /api/credentials/upload` — Valida cabecera `.enc` (`0x01`, min 29B, max 10 MiB) y la guarda en el bucket privado `credentials` de Supabase Storage.
+     - `POST /api/credentials/upload` — Exige la firma Ed25519 de la wallet emisora sobre el `doc_hash` (ventana de 5 min) y que la wallet figure en `issuers` con `is_verified = true` (`401`/`403`); valida cabecera `.enc` (`0x01`, min 29B, max 4 MiB por el límite de 4,5 MB de Vercel, `413`) y la guarda en el bucket privado `credentials` de Supabase Storage.
      - `GET /api/credentials/[doc_hash_hex]/file` — Sirve el blob cifrado bajo demanda.
-     - `POST` / `GET /api/verification-logs` — Registra y consulta auditoría anónima (`VALID`, `TAMPERED`, `REVOKED`).
+     - `POST` / `GET /api/verification-logs` — Registra y consulta auditoría anónima (`VALID`, `TAMPERED`, `REVOKED`). El servidor recalcula el veredicto contra Solana y el directorio de emisores: sólo guarda filas coherentes con la cadena (`409` si no coinciden, `422` emisor no verificado, `503` sin RPC), con el tipo leído on-chain y límite de 30 registros/min por IP (`429`).
+   - Cabeceras de seguridad globales en `next.config.ts` (`web/src/lib/security/headers.ts`): CSP sin nonce (compatible con Cache Components), `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS y `nosniff`.
      - `GET /api/issuers` y `GET /api/issuers/[wallet_address]` — Catálogo público de emisores institucionales verificados.
      - `POST /api/voice/read` *(Opcional, flag `NEXT_PUBLIC_ENABLE_VOICE=false`)* — Proxy server-side hacia ElevenLabs TTS (`eleven_multilingual_v2`) para lectura accesible sin exponer `ELEVENLABS_API_KEY`.
 

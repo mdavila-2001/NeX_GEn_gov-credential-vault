@@ -1,9 +1,14 @@
+import { generateKeyPair, getAddressFromPublicKey, getBase58Decoder, signBytes } from "@solana/kit";
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { verificationLogRateLimiter } from "@/app/api/verification-logs/limiter";
+import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
+import { buildUploadAuthMessage } from "@/lib/api/uploadAuth";
+import type { ServerVerdict } from "@/lib/api/verificationVerdict";
 
-const { storageUploadMock, storageDownloadMock, mockFrom, storageMap, logsStore } = vi.hoisted(() => {
+const { storageUploadMock, storageDownloadMock, mockFrom, storageMap, logsStore, issuersSeed } = vi.hoisted(() => {
   const storageMap = new Map<string, Uint8Array>();
-  const issuersSeed = [
+  const issuersSeed: { wallet_address: string; legal_name: string; institution_category: string; is_verified: boolean }[] = [
     {
       wallet_address: "J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV",
       legal_name: "Ministerio de Educación - Bolivia (Demo)",
@@ -88,6 +93,14 @@ vi.mock("@/lib/solana/config", () => ({
   USE_MOCKS: true,
 }));
 
+const { computeVerdictMock } = vi.hoisted(() => ({
+  computeVerdictMock: vi.fn<(docHashHex: string) => Promise<ServerVerdict>>(),
+}));
+
+vi.mock("@/app/api/verification-logs/verdict", () => ({
+  computeServerVerdict: (docHashHex: string) => computeVerdictMock(docHashHex),
+}));
+
 vi.mock("@/lib/supabase/server", () => ({
   CREDENTIALS_BUCKET: "credentials",
   getSupabaseAdmin: () => ({
@@ -110,46 +123,80 @@ import { GET as issuerByWalletGet } from "@/app/api/issuers/[wallet_address]/rou
 const VALID_HASH = "a".repeat(64);
 const VALID_WALLET = "J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV";
 
-function makeValidEncBlob(): Blob {
-  const bytes = new Uint8Array(40);
+function makeValidEncBlob(size = 40): Blob {
+  const bytes = new Uint8Array(size);
   bytes[0] = 0x01; // Version 1 header
   return new Blob([bytes], { type: "application/octet-stream" });
 }
 
+interface TestIssuer {
+  wallet: string;
+  sign(docHashHex: string, issuedAt: number): Promise<string>;
+}
+
+async function createIssuer(verified: boolean | null): Promise<TestIssuer> {
+  const keyPair = await generateKeyPair();
+  const wallet = await getAddressFromPublicKey(keyPair.publicKey);
+  if (verified !== null) {
+    issuersSeed.push({ wallet_address: wallet, legal_name: "Emisor test", institution_category: "University", is_verified: verified });
+  }
+  return {
+    wallet,
+    async sign(docHashHex, issuedAt) {
+      const sig = await signBytes(keyPair.privateKey, buildUploadAuthMessage(docHashHex, wallet, issuedAt));
+      return getBase58Decoder().decode(sig);
+    },
+  };
+}
+
+const nowSecs = () => Math.floor(Date.now() / 1000);
+
+async function uploadForm(opts: {
+  issuer?: TestIssuer;
+  docHashHex?: string;
+  signedHashHex?: string;
+  issuedAt?: number;
+  file?: Blob;
+}): Promise<FormData> {
+  const docHashHex = opts.docHashHex ?? VALID_HASH;
+  const form = new FormData();
+  form.append("doc_hash_hex", docHashHex);
+  form.append("file", opts.file ?? makeValidEncBlob(), `${docHashHex}.enc`);
+  if (opts.issuer) {
+    const issuedAt = opts.issuedAt ?? nowSecs();
+    form.append("wallet", opts.issuer.wallet);
+    form.append("issued_at", String(issuedAt));
+    form.append("signature", await opts.issuer.sign(opts.signedHashHex ?? docHashHex, issuedAt));
+  }
+  return form;
+}
+
+const postUpload = (body: FormData, headers?: HeadersInit) =>
+  uploadPost(new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body, headers }));
+
 describe("GovTech API Routes (Zod + Supabase)", () => {
+  const seedLength = issuersSeed.length;
+
   beforeEach(() => {
     storageMap.clear();
     logsStore.length = 0;
+    issuersSeed.length = seedLength;
     vi.clearAllMocks();
   });
 
-  it("POST /api/credentials/upload returns 201 for valid .enc blob and 400 for invalid payloads", async () => {
-    const form = new FormData();
-    form.append("doc_hash_hex", VALID_HASH);
-    form.append("file", makeValidEncBlob(), `${VALID_HASH}.enc`);
+  it("POST /api/credentials/upload returns 201 for a signed .enc from a verified issuer and 400 for invalid payloads", async () => {
+    const issuer = await createIssuer(true);
 
-    const res = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: form }),
-    );
+    const res = await postUpload(await uploadForm({ issuer }));
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ encrypted_uri: `credentials/${VALID_HASH}.enc` });
 
     // Invalid uppercase hash -> 400
-    const badForm = new FormData();
-    badForm.append("doc_hash_hex", "A".repeat(64));
-    badForm.append("file", makeValidEncBlob(), "bad.enc");
-    const badRes = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: badForm }),
-    );
+    const badRes = await postUpload(await uploadForm({ issuer, docHashHex: "A".repeat(64) }));
     expect(badRes.status).toBe(400);
 
     // Invalid .enc version header -> 400
-    const badBlobForm = new FormData();
-    badBlobForm.append("doc_hash_hex", VALID_HASH);
-    badBlobForm.append("file", new Blob([new Uint8Array(40)]), "badver.enc");
-    const badBlobRes = await uploadPost(
-      new NextRequest("http://localhost:3000/api/credentials/upload", { method: "POST", body: badBlobForm }),
-    );
+    const badBlobRes = await postUpload(await uploadForm({ issuer, file: new Blob([new Uint8Array(40)]) }));
     expect(badBlobRes.status).toBe(400);
   });
 
@@ -178,6 +225,10 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
   });
 
   it("POST & GET /api/verification-logs validates with Zod (201, 400, 200)", async () => {
+    verificationLogRateLimiter.reset();
+    computeVerdictMock
+      .mockResolvedValueOnce({ result: "VALID", credentialType: "AcademicDegree" })
+      .mockResolvedValueOnce({ result: "REVOKED", credentialType: "BaccalaureateDiploma" });
     const createRes = await logsPost(
       new NextRequest("http://localhost:3000/api/verification-logs", {
         method: "POST",
@@ -249,5 +300,138 @@ describe("GovTech API Routes (Zod + Supabase)", () => {
       params: Promise.resolve({ wallet_address: "bad!" }),
     });
     expect(badWalletRes.status).toBe(400);
+  });
+});
+
+describe("POST /api/credentials/upload: autorización y cuotas (A-02 / A-03)", () => {
+  const seedLength = issuersSeed.length;
+
+  beforeEach(() => {
+    storageMap.clear();
+    issuersSeed.length = seedLength;
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("Given una subida sin firma, When se envía, Then responde 401 y no toca Storage", async () => {
+    const res = await postUpload(await uploadForm({}));
+    expect(res.status).toBe(401);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given una firma emitida para otro doc_hash, When se reutiliza, Then responde 401", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, signedHashHex: "b".repeat(64) }));
+    expect(res.status).toBe(401);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given una firma fuera de la ventana anti-replay, When se envía, Then responde 401", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, issuedAt: nowSecs() - 3600 }));
+    expect(res.status).toBe(401);
+  });
+
+  it("Given una firma válida de una wallet no verificada o desconocida, When se envía, Then responde 403", async () => {
+    for (const verified of [false, null]) {
+      const issuer = await createIssuer(verified);
+      const res = await postUpload(await uploadForm({ issuer }));
+      expect(res.status).toBe(403);
+    }
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given un .enc mayor a 4 MiB (límite de Vercel), When se envía, Then responde 413", async () => {
+    const issuer = await createIssuer(true);
+    const res = await postUpload(await uploadForm({ issuer, file: makeValidEncBlob(MAX_ENCRYPTED_BLOB_BYTES + 1) }));
+    expect(res.status).toBe(413);
+    expect(storageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it("Given un Content-Length declarado sobredimensionado, When se envía, Then responde 413 antes de parsear", async () => {
+    const form = await uploadForm({});
+    const res = await postUpload(form, { "content-length": String(MAX_ENCRYPTED_BLOB_BYTES * 2) });
+    expect(res.status).toBe(413);
+  });
+
+  it("Given un fallo interno de Storage, When se sube, Then el cliente recibe un mensaje genérico y el servidor lo registra", async () => {
+    const issuer = await createIssuer(true);
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storageUploadMock.mockResolvedValueOnce({ data: null, error: { message: "pg: relation storage.objects secret detail" } });
+
+    const res = await postUpload(await uploadForm({ issuer }));
+
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await res.json())).not.toContain("secret detail");
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[api:upload]"));
+  });
+});
+
+describe("POST /api/verification-logs: integridad de la auditoría (M-03)", () => {
+  const postLog = (body: unknown, ip = "203.0.113.9") =>
+    logsPost(
+      new NextRequest("http://localhost:3000/api/verification-logs", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": ip },
+        body: JSON.stringify(body),
+      }),
+    );
+  const claim = (verification_result: string, credential_type: string | null = "AcademicDegree") => ({
+    doc_hash_hex: VALID_HASH,
+    credential_type,
+    verification_result,
+  });
+
+  beforeEach(() => {
+    logsStore.length = 0;
+    verificationLogRateLimiter.reset();
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("Given un cliente que declara VALID para una huella inexistente, When se registra, Then 409 y no se guarda", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "TAMPERED", credentialType: null });
+    const res = await postLog(claim("VALID"));
+    expect(res.status).toBe(409);
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given un tipo de credencial falseado, When el resultado coincide, Then se guarda el tipo leído on-chain", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "VALID", credentialType: "SegipCertificate" });
+    const res = await postLog(claim("VALID", "PropertyTitle"));
+    expect(res.status).toBe(201);
+    expect(logsStore[0]).toMatchObject({ credential_type: "SegipCertificate", verification_result: "VALID" });
+    expect(computeVerdictMock).toHaveBeenCalledWith(VALID_HASH);
+  });
+
+  it("Given una credencial de un emisor no verificado, When se registra, Then 422 y no se guarda", async () => {
+    computeVerdictMock.mockResolvedValueOnce({ result: "UNVERIFIED_ISSUER" });
+    const res = await postLog(claim("VALID"));
+    expect(res.status).toBe(422);
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given que Solana no responde, When se registra, Then 503 genérico, log en servidor y nada guardado", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    computeVerdictMock.mockRejectedValueOnce(new Error("fetch failed: api.devnet.solana.com"));
+    const res = await postLog(claim("TAMPERED", null));
+    expect(res.status).toBe(503);
+    expect(JSON.stringify(await res.json())).not.toContain("devnet");
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[api:verification-logs]"));
+    expect(logsStore).toHaveLength(0);
+  });
+
+  it("Given más de 30 registros por minuto desde una IP, When se excede, Then 429 sin consultar la cadena", async () => {
+    computeVerdictMock.mockResolvedValue({ result: "TAMPERED", credentialType: null });
+    for (let i = 0; i < 30; i++) expect((await postLog(claim("TAMPERED", null))).status).toBe(201);
+
+    const limited = await postLog(claim("TAMPERED", null));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBeTruthy();
+    expect(computeVerdictMock).toHaveBeenCalledTimes(30);
+
+    expect((await postLog(claim("TAMPERED", null), "198.51.100.3")).status).toBe(201);
   });
 });

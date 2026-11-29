@@ -50,6 +50,13 @@ function subscribeHash(cb: () => void) {
 const getHash = () => window.location.hash;
 const getServerHash = () => "";
 
+/** Quita `#c=…&k=…` de la barra de direcciones y del historial (la llave queda sólo en memoria). */
+function clearFragmentFromUrl() {
+  if (!window.location.hash) return;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  window.dispatchEvent(new Event("hashchange"));
+}
+
 function safeParse(fragment: string): VaultLink | null {
   try {
     return parseVaultFragment(fragment);
@@ -66,7 +73,8 @@ export function VaultViewer() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  const link = pasted ?? (hash ? safeParse(hash) : null);
+  // Un enlace nuevo en la URL tiene prioridad; tras abrirlo, el fragmento se borra y el enlace vive en memoria.
+  const link = (hash ? safeParse(hash) : null) ?? pasted;
   const docHashHex = link?.docHashHex;
   const keyB64u = link?.keyB64u;
   const linkKey = docHashHex && keyB64u ? `${docHashHex}:${keyB64u}:${retryCount}` : null;
@@ -76,6 +84,10 @@ export function VaultViewer() {
     let cancelled = false;
     let url: string | null = null;
     const key = `${docHashHex}:${keyB64u}:${retryCount}`;
+    const keepLinkInMemoryOnly = () => {
+      setPasted({ docHashHex, keyB64u });
+      clearFragmentFromUrl();
+    };
 
     openVault(
       { docHashHex, keyB64u },
@@ -96,9 +108,12 @@ export function VaultViewer() {
           url = URL.createObjectURL(new Blob([result.pdf as BlobPart], { type: "application/pdf" }));
         }
         setOutcome({ key, result, pdfUrl: url });
+        keepLinkInMemoryOnly();
       })
       .catch(() => {
-        if (!cancelled) setOutcome({ key, result: { ok: false, kind: "network" }, pdfUrl: null });
+        if (cancelled) return;
+        setOutcome({ key, result: { ok: false, kind: "network" }, pdfUrl: null });
+        keepLinkInMemoryOnly();
       });
 
     return () => {
@@ -108,13 +123,12 @@ export function VaultViewer() {
   }, [docHashHex, keyB64u, retryCount]);
 
   const forget = useCallback(() => {
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    window.dispatchEvent(new Event("hashchange"));
+    clearFragmentFromUrl();
     setPasted(null);
     setOutcome(null);
   }, []);
 
-  const current = outcome && outcome.key === linkKey ? outcome : null;
+  const current = outcome?.key === linkKey ? outcome : null;
 
   if (!link) {
     return (
