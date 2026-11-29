@@ -1,40 +1,203 @@
 .header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: color-mix(in oklab, var(--surface) 86%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
 }
 
 .inner {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 12px 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  justify-content: space-between;
+  gap: 12px 20px;
 }
 
 .brand {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  flex-shrink: 0;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in oklab, var(--accent) 24%, var(--border));
+}
+
+.brandName {
+  white-space: nowrap;
+}
+
+.networkTag {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--muted);
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  flex: 1;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
   font-size: 14px;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav a:hover {
   color: var(--foreground);
+  background: var(--surface-subtle);
+}
+
+.nav a[aria-current="page"] {
+  color: var(--foreground);
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  font-weight: 600;
+}
+
+.nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.headerActions {
+  flex-shrink: 0;
 }
 
 .mockBanner {
-  padding: 6px 16px;
+  padding: 7px 20px;
   text-align: center;
   font-size: 13px;
+  font-weight: 500;
   color: var(--warn);
+  background: var(--warn-soft);
+  border-top: 1px solid color-mix(in oklab, var(--warn) 25%, var(--border));
+}
+
+.footer {
+  margin-top: auto;
   border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.footerInner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footerBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.techPill {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--foreground-secondary);
+}
+
+.footerLink {
+  color: var(--foreground-secondary);
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.footerLink:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footerLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 820px) {
+  .nav {
+    order: 3;
+    flex: 1 0 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (forced-colors: active) {
+  .header {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+
+  .nav a[aria-current="page"] {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav a,
+  .footerLink {
+    transition: none;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { LockVaultIcon, XOctagonIcon } from "@/components/ui/Icons";
 import {
   decryptFile,
   fromHex,
@@ -133,15 +134,24 @@ export function VaultViewer() {
   if (!link) {
     return (
       <section className={styles.card} aria-labelledby="no-link">
-        <h2 id="no-link">{hash ? "Enlace inválido" : "Necesitas tu enlace personal"}</h2>
-        <p>
-          {hash
-            ? "El enlace no es válido o está incompleto. Asegúrate de copiarlo completo."
-            : "Tu institución te entrega un enlace con la forma "}
-          {!hash && <code>/boveda#c=…&amp;k=…</code>}
-          {!hash && ". Ábrelo desde tu correo o escanea el código QR que recibiste."}
+        <div className={styles.cardHead}>
+          <span className={styles.cardIcon} aria-hidden="true">
+            <LockVaultIcon width={20} height={20} />
+          </span>
+          <div>
+            <h2 id="no-link">{hash ? "Enlace inválido" : "Necesitas tu enlace personal"}</h2>
+            <p>
+              {hash
+                ? "El enlace no es válido o está incompleto. Asegúrate de copiarlo completo."
+                : "Tu institución te entrega un enlace con la forma "}
+              {!hash && <code className={styles.codePill}>/boveda#c=…&amp;k=…</code>}
+              {!hash && ". Ábrelo desde tu correo o escanea el código QR que recibiste."}
+            </p>
+          </div>
+        </div>
+        <p className={styles.localNote}>
+          También puedes pegarlo aquí; se procesa únicamente en tu navegador y la llave nunca se envía al servidor.
         </p>
-        <p>También puedes pegarlo aquí; se procesa sólo en tu navegador y no se envía a ningún servidor.</p>
         <PasteLinkForm onLink={setPasted} />
       </section>
     );
@@ -150,7 +160,10 @@ export function VaultViewer() {
   if (!current) {
     return (
       <section className={styles.card} role="status" aria-live="polite">
-        <p className={styles.loading}>Descifrando tu credencial en este dispositivo…</p>
+        <p className={styles.loading}>
+          <span className={styles.spinner} aria-hidden="true" />
+          <span>Descifrando tu credencial en este dispositivo…</span>
+        </p>
       </section>
     );
   }
@@ -159,8 +172,15 @@ export function VaultViewer() {
     const err = ERRORS[current.result.kind];
     return (
       <section className={`${styles.card} ${styles.errorCard}`} role="alert">
-        <h2>{err.title}</h2>
-        <p>{err.body}</p>
+        <div className={styles.cardHead}>
+          <span className={styles.errorIcon} aria-hidden="true">
+            <XOctagonIcon width={20} height={20} />
+          </span>
+          <div>
+            <h2>{err.title}</h2>
+            <p>{err.body}</p>
+          </div>
+        </div>
         <div className={styles.actions}>
           {current.result.kind === "network" && (
             <button type="button" className={styles.primary} onClick={() => setRetryCount((c) => c + 1)}>

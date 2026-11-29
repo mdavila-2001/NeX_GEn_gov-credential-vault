@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { AlertTriangleIcon, LockVaultIcon, UploadPdfIcon, XOctagonIcon } from "@/components/ui/Icons";
 import { hashFile } from "@/lib/crypto";
 import { getVaultApi } from "@/lib/api/client";
 import { getCredentialRepository } from "@/lib/solana";
@@ -92,6 +93,7 @@ export function Verifier() {
   return (
     <main className={styles.main}>
       <header className={styles.header}>
+        <p className={styles.eyebrow}>VERIFICACIÓN PÚBLICA · SIN WALLET</p>
         <h1>Verificar documento</h1>
         <p>
           Arrastra el PDF de la credencial para comprobar si es auténtico y sigue vigente. No necesitas wallet ni
@@ -115,10 +117,10 @@ export function Verifier() {
           onDrop={onDrop}
         >
           <span className={styles.dropIcon} aria-hidden="true">
-            ⬆
+            <UploadPdfIcon width={22} height={22} />
           </span>
           <strong>Arrastra un PDF aquí</strong>
-          <span className={styles.dropHint}>o pulsa para seleccionarlo (sólo archivos .pdf)</span>
+          <span className={styles.dropHint}>o pulsa para seleccionarlo desde tu equipo (sólo archivos .pdf)</span>
         </div>
       )}
       <input
@@ -139,7 +141,8 @@ export function Verifier() {
       <div aria-live="polite" className={styles.live} data-testid="live-region">
         {state.phase === "idle" && state.notice && (
           <p className={styles.notice} role="alert">
-            {state.notice}
+            <AlertTriangleIcon width={18} height={18} className={styles.inlineIcon} />
+            <span>{state.notice}</span>
           </p>
         )}
         {busy && (
@@ -152,7 +155,10 @@ export function Verifier() {
         )}
         {state.phase === "error" && (
           <p className={styles.errorBox}>
-            <strong>{state.message}</strong> <span className={styles.fileName}>{state.fileName}</span>
+            <XOctagonIcon width={18} height={18} className={styles.inlineIcon} />
+            <span>
+              <strong>{state.message}</strong> <span className={styles.fileName}>{state.fileName}</span>
+            </span>
           </p>
         )}
         {state.phase === "done" && <VerificationResultCard outcome={state.outcome} fileName={state.fileName} />}
@@ -164,10 +170,15 @@ export function Verifier() {
         </button>
       )}
 
-      <p className={styles.privacy}>
-        🔒 Tu PDF <strong>no sale de este dispositivo</strong>: su huella digital (SHA-256) se calcula en el
-        navegador y sólo esa huella se compara con el registro público en Solana.
-      </p>
+      <aside className={styles.privacy} aria-label="Garantía de privacidad">
+        <span className={styles.privacyIcon} aria-hidden="true">
+          <LockVaultIcon width={18} height={18} />
+        </span>
+        <p>
+          Tu PDF <strong>no sale de este dispositivo</strong>: su huella digital (SHA-256) se calcula en el navegador y
+          sólo esa huella se compara con el registro público en Solana.
+        </p>
+      </aside>
     </main>
   );
 }

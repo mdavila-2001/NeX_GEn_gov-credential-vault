@@ -7,6 +7,7 @@ import styles from "./vault.module.css";
 
 export function PasteLinkForm({ onLink }: { onLink: (link: VaultLink) => void }) {
   const [value, setValue] = useState("");
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function submit(e: FormEvent) {
@@ -29,17 +30,27 @@ export function PasteLinkForm({ onLink }: { onLink: (link: VaultLink) => void })
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       <label htmlFor="vault-link">Enlace de tu bóveda</label>
-      <input
-        id="vault-link"
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        placeholder="https://…/boveda#c=…&k=…"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? "vault-link-err" : undefined}
-      />
+      <div className={styles.inputRow}>
+        <input
+          id="vault-link"
+          type={visible ? "text" : "password"}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="https://…/boveda#c=…&k=…"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "vault-link-err" : undefined}
+        />
+        <button
+          type="button"
+          className={styles.revealBtn}
+          aria-pressed={visible}
+          onClick={() => setVisible((v) => !v)}
+        >
+          {visible ? "Ocultar" : "Mostrar"}
+        </button>
+      </div>
       {error && (
         <p id="vault-link-err" className={styles.fieldError} role="alert">
           {error}

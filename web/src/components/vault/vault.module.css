@@ -1,22 +1,37 @@
 .main {
   width: 100%;
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 40px 16px;
+  padding: 40px 20px 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
 .header h1 {
   font-size: clamp(26px, 5vw, 36px);
+  line-height: 1.12;
   letter-spacing: -0.02em;
 }
 
 .header p {
-  margin-top: 10px;
   color: var(--muted);
   line-height: 1.6;
+  max-width: 62ch;
 }
 
 .stack {
@@ -28,15 +43,43 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px;
+  gap: 16px;
+  padding: 24px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.card h2 {
-  font-size: 18px;
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cardHead h2 {
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  margin-bottom: 6px;
+}
+
+.cardIcon,
+.errorIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--border));
+  color: var(--accent);
+}
+
+.errorIcon {
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 30%, var(--border));
+  color: var(--danger);
 }
 
 .card p {
@@ -44,13 +87,26 @@
   color: var(--muted);
 }
 
-.card code {
+.codePill {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   font-size: 13px;
   color: var(--foreground);
 }
 
+.localNote {
+  font-size: 13.5px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
 .errorCard {
-  border-color: var(--danger);
+  border-color: color-mix(in oklab, var(--danger) 45%, var(--border));
+  border-inline-start: 4px solid var(--danger);
 }
 
 .errorCard h2 {
@@ -58,7 +114,27 @@
 }
 
 .loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   color: var(--muted);
+  font-weight: 500;
+}
+
+.spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .form {
@@ -70,20 +146,49 @@
 .form label {
   font-weight: 600;
   font-size: 14px;
+  color: var(--foreground);
 }
 
-.form input {
-  width: 100%;
+.inputRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.inputRow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
   padding: 10px 12px;
   font: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
   color: var(--foreground);
   background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
-.form input[aria-invalid="true"] {
+.inputRow input[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+.revealBtn {
+  flex: none;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.revealBtn:hover {
+  border-color: var(--accent);
 }
 
 .fieldError {
@@ -102,18 +207,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 18px;
   font: inherit;
+  font-size: 14px;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   border: 1px solid var(--accent);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .primary {
   background: var(--accent);
   color: var(--accent-contrast);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .primary:disabled {
@@ -122,38 +234,82 @@
 }
 
 .secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--foreground);
-  border-color: var(--border);
+  border-color: var(--border-strong);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-subtle);
 }
 
 .primary:focus-visible,
 .secondary:focus-visible,
-.form input:focus-visible,
-.summary a:focus-visible {
-  outline: 3px solid var(--accent);
+.revealBtn:focus-visible,
+.inputRow input:focus-visible,
+.explorerLink:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.summaryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryHeader h2 {
+  font-size: 19px;
+  letter-spacing: -0.015em;
 }
 
 .summary {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
+  gap: 10px;
+}
+
+.summary > div {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
 }
 
 .summary dt {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .summary dd {
+  margin-top: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: 14.5px;
+  color: var(--foreground);
 }
 
-.summary a {
+.integrityCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok) !important;
+  font-weight: 600;
+}
+
+.explorerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--accent);
+  font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .break {
@@ -162,20 +318,33 @@
 
 .badgeOk,
 .badgeBad {
-  display: inline-block;
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
-  border: 1px solid currentColor;
+  border: 1px solid transparent;
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .badgeOk {
   color: var(--ok);
+  background: var(--ok-soft);
+  border-color: color-mix(in oklab, var(--ok) 30%, transparent);
 }
 
 .badgeBad {
   color: var(--danger);
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 30%, transparent);
 }
 
 .revoked {
@@ -183,17 +352,37 @@
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
-  border: 2px solid var(--danger);
+  border: 1px solid color-mix(in oklab, var(--danger) 45%, var(--border));
+  border-inline-start: 4px solid var(--danger);
   border-radius: var(--radius);
+  color: var(--foreground);
+  background: var(--danger-soft);
+  line-height: 1.55;
+}
+
+.alertHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--danger);
-  background: var(--surface);
-  line-height: 1.5;
 }
 
 .revoked strong {
-  font-size: 20px;
+  font-size: 17px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+}
+
+.docToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.docToolbar h2 {
+  font-size: 19px;
 }
 
 .pdf {
@@ -201,19 +390,38 @@
   height: min(75vh, 720px);
   min-height: 360px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color-scheme: light;
+}
+
+@media (min-width: 560px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary > div:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 480px) {
-  .summary {
-    grid-template-columns: 1fr;
-    gap: 2px;
+  .card {
+    padding: 18px;
   }
-  .summary dd {
-    margin-bottom: 8px;
-  }
+
   .actions > * {
     flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+
+  .primary,
+  .secondary {
+    transition: none;
   }
 }

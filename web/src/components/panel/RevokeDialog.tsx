@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { AlertTriangleIcon } from "@/components/ui/Icons";
 import { CREDENTIAL_TYPE_LABELS, type CredentialRecord } from "@/types/credential";
 import { abbreviateHash, toHex } from "./panelLogic";
 import styles from "./panel.module.css";
@@ -39,9 +40,14 @@ export function RevokeDialog({ record, busy, error, onCancel, onConfirm }: Props
     >
       {record && (
         <div className={styles.dialogBody}>
-          <h2 id={titleId}>¿Revocar esta credencial?</h2>
-          <div id={descId}>
-            <p>
+          <div className={styles.dialogHead}>
+            <span className={styles.dialogIcon} aria-hidden="true">
+              <AlertTriangleIcon width={20} height={20} />
+            </span>
+            <h1 id={titleId}>¿Revocar esta credencial?</h1>
+          </div>
+          <div id={descId} className={styles.dialogContent}>
+            <p className={styles.dialogTarget}>
               <strong>{CREDENTIAL_TYPE_LABELS[record.account.credentialType]}</strong> ·{" "}
               <code title={toHex(record.account.docHash)}>{abbreviateHash(toHex(record.account.docHash))}</code>
             </p>

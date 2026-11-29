@@ -1,19 +1,35 @@
 .main {
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 32px 16px 48px;
+  padding: 40px 20px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
-.main h1 {
-  font-size: clamp(24px, 5vw, 32px);
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.header h1 {
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 .lead {
   color: var(--muted);
   line-height: 1.6;
+  max-width: 60ch;
 }

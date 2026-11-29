@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { TransactionSendingSigner } from "@solana/kit";
+import { BuildingColumnsIcon, CheckIcon, FileStampIcon, WalletIcon, XOctagonIcon } from "@/components/ui/Icons";
 import { useVaultSigner } from "@/components/wallet/WalletProvider";
 import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
 import type { SignMessageFn } from "@/lib/api/uploadAuth";
@@ -19,14 +20,24 @@ import styles from "./issuance.module.css";
 
 type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null };
 
-/** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor (4 MiB). */
+/** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor. */
 const MAX_PDF_BYTES = MAX_ENCRYPTED_BLOB_BYTES - ENC_MIN_LENGTH;
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
 
 export function IssuanceFlow() {
   const { signer, isMock, signMessage } = useVaultSigner();
   if (!signer) {
     return (
-      <div className={styles.notice} role="status">
+      <div className={`${styles.notice} ${styles.emptyState}`} role="status">
+        <span className={styles.noticeIcon} aria-hidden="true">
+          <WalletIcon width={22} height={22} />
+        </span>
         <h2>Conecta tu wallet institucional</h2>
         <p>Para emitir credenciales necesitas conectar la wallet de tu institución con el botón de la parte superior.</p>
       </div>
@@ -63,12 +74,22 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
   }, [address]);
 
   if (issuerState.status === "loading") {
-    return <p className={styles.muted} role="status">Comprobando la institución…</p>;
+    return (
+      <div className={styles.notice} role="status">
+        <p className={styles.loadingRow}>
+          <span className={styles.spinner} aria-hidden="true" />
+          <span>Comprobando la institución…</span>
+        </p>
+      </div>
+    );
   }
   const { issuer } = issuerState;
   if (!issuer) {
     return (
       <div className={`${styles.notice} ${styles.blocked}`} role="alert">
+        <span className={styles.blockedIcon} aria-hidden="true">
+          <XOctagonIcon width={22} height={22} />
+        </span>
         <h2>Institución no registrada</h2>
         <p>Esta wallet no está registrada como institución emisora. Contacta al administrador del protocolo.</p>
       </div>
@@ -77,6 +98,9 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
   if (!issuer.isActive) {
     return (
       <div className={`${styles.notice} ${styles.blocked}`} role="alert">
+        <span className={styles.blockedIcon} aria-hidden="true">
+          <XOctagonIcon width={22} height={22} />
+        </span>
         <h2>Institución suspendida</h2>
         <p>{issuer.name} está suspendida y no puede emitir credenciales mientras dure la suspensión.</p>
       </div>
@@ -130,10 +154,22 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
 
   return (
     <form className={styles.form} onSubmit={onSubmit} aria-busy={busy}>
-      <p className={styles.issuerLine}>
-        Emitiendo como <strong>{issuer.name}</strong> · {INSTITUTION_CATEGORY_LABELS[issuer.category]}
-        {isMock && " (demo)"}
-      </p>
+      <div className={styles.issuerBar}>
+        <span className={styles.issuerIcon} aria-hidden="true">
+          <BuildingColumnsIcon width={18} height={18} />
+        </span>
+        <div className={styles.issuerMeta}>
+          <span className={styles.issuerEyebrow}>Institución emisora activa</span>
+          <p className={styles.issuerLine}>
+            <strong>{issuer.name}</strong> · {INSTITUTION_CATEGORY_LABELS[issuer.category]}
+            {isMock && " (demo)"}
+          </p>
+        </div>
+        <span className={styles.issuerActivePill}>
+          <span className={styles.liveDot} aria-hidden="true" />
+          Activa
+        </span>
+      </div>
 
       <div className={styles.field}>
         <label htmlFor="credential-type">Tipo de credencial</label>
@@ -162,6 +198,13 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
           aria-describedby="pdf-help"
           onChange={(e) => onFile(e.target.files?.[0] ?? null)}
         />
+        {file && (
+          <p className={styles.fileChip}>
+            <FileStampIcon width={15} height={15} />
+            <span>{file.name}</span>
+            <span className={styles.fileSize}>{formatBytes(file.size)}</span>
+          </p>
+        )}
         <p id="pdf-help" className={styles.help}>
           El PDF se cifra en tu navegador: sólo su huella pública y la copia cifrada salen de este dispositivo.
         </p>
@@ -169,7 +212,8 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
 
       {error && (
         <p className={styles.error} role="alert">
-          {error}
+          <XOctagonIcon width={16} height={16} />
+          <span>{error}</span>
         </p>
       )}
 
@@ -186,9 +230,9 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
             return (
               <li key={s} className={styles[state]} aria-current={state === "active" ? "step" : undefined}>
                 <span aria-hidden="true" className={styles.marker}>
-                  {state === "done" ? "✓" : idx + 1}
+                  {state === "done" ? <CheckIcon width={13} height={13} /> : idx + 1}
                 </span>
-                {STEP_LABELS[s]}
+                <span>{STEP_LABELS[s]}</span>
               </li>
             );
           })}

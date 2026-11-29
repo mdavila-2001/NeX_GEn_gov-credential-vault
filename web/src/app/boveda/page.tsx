@@ -13,6 +13,7 @@ export default function BovedaPage() {
   return (
     <main className={styles.main}>
       <header className={styles.header}>
+        <p className={styles.eyebrow}>BÓVEDA CIUDADANA · LLAVE EN FRAGMENTO LOCAL</p>
         <h1>Mi bóveda</h1>
         <p>
           Tu credencial se descifra en este dispositivo. La llave viaja en el fragmento del enlace

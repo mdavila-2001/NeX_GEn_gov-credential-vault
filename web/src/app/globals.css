@@ -1,44 +1,96 @@
 :root {
-  --background: #f7f8fa;
-  --foreground: #14171f;
+  color-scheme: light dark;
+
+  --background: #f6f7f9;
   --surface: #ffffff;
-  --border: #dde1e8;
-  --muted: #5b6473;
+  --surface-subtle: #eff2f6;
+  --surface-elevated: #ffffff;
+  --foreground: #0f172a;
+  --foreground-secondary: #334155;
+  --muted: #475569;
+  --border: #d8dee9;
+  --border-strong: #b8c2d4;
+
   --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: color-mix(in oklab, var(--accent) 10%, var(--surface));
   --accent-contrast: #ffffff;
+
   --ok: #15803d;
+  --ok-soft: color-mix(in oklab, var(--ok) 10%, var(--surface));
   --warn: #b45309;
+  --warn-soft: color-mix(in oklab, var(--warn) 11%, var(--surface));
   --danger: #b91c1c;
+  --danger-soft: color-mix(in oklab, var(--danger) 10%, var(--surface));
+
+  --radius-sm: 8px;
   --radius: 12px;
-  --max-width: 1040px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-md: 0 8px 24px -4px rgb(15 23 42 / 0.08), 0 2px 6px -1px rgb(15 23 42 / 0.04);
+  --max-width: 1080px;
+
+  accent-color: var(--accent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0d1017;
-    --foreground: #e8ebf1;
-    --surface: #161a23;
-    --border: #2a303c;
-    --muted: #9aa3b2;
-    --accent: #6b8cff;
-    --accent-contrast: #0d1017;
-    --ok: #4ade80;
+    --background: #090d16;
+    --surface: #111726;
+    --surface-subtle: #0d121f;
+    --surface-elevated: #161e31;
+    --foreground: #f1f5f9;
+    --foreground-secondary: #cbd5e1;
+    --muted: #94a3b8;
+    --border: #232d42;
+    --border-strong: #33415c;
+
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-contrast: #071022;
+
+    --ok: #34d399;
     --warn: #fbbf24;
     --danger: #f87171;
-  }
-  html {
-    color-scheme: dark;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 12px 32px -4px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
   }
 }
 
-* {
+@media (forced-colors: active) {
+  :root {
+    --background: Canvas;
+    --surface: Canvas;
+    --surface-subtle: Canvas;
+    --surface-elevated: Canvas;
+    --foreground: CanvasText;
+    --foreground-secondary: CanvasText;
+    --muted: GrayText;
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --accent: Highlight;
+    --accent-hover: Highlight;
+    --accent-soft: Canvas;
+    --accent-contrast: HighlightText;
+    --ok: CanvasText;
+    --ok-soft: Canvas;
+    --warn: CanvasText;
+    --warn-soft: Canvas;
+    --danger: CanvasText;
+    --danger-soft: Canvas;
+  }
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 html {
   height: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
@@ -47,15 +99,48 @@ body {
   overflow-x: hidden;
 }
 
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
 body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -63,6 +148,13 @@ a {
   text-decoration: none;
 }
 
-code {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+code,
+pre {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.appShellMain {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }

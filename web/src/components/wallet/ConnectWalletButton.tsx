@@ -3,6 +3,7 @@
 import { useSelectedWalletAccount } from "@solana/react";
 import { useConnect, useDisconnect, type UiWallet } from "@wallet-standard/react";
 import { useEffect, useRef, useState } from "react";
+import { WalletIcon } from "@/components/ui/Icons";
 import { USE_MOCKS } from "@/lib/solana";
 import styles from "./wallet.module.css";
 
@@ -29,7 +30,7 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {wallet.icon && <img src={wallet.icon} alt="" width={20} height={20} />}
-      {wallet.name}
+      <span>{wallet.name}</span>
     </button>
   );
 }
@@ -39,9 +40,9 @@ function StandardDisconnectButton({ wallet, address }: { wallet: UiWallet; addre
   const [, setSelected] = useSelectedWalletAccount();
   return (
     <button
-      className={styles.button}
+      className={`${styles.button} ${styles.connected}`}
       disabled={isDisconnecting}
-      title="Desconectar"
+      title="Desconectar wallet"
       onClick={async () => {
         try {
           await disconnect();
@@ -52,7 +53,11 @@ function StandardDisconnectButton({ wallet, address }: { wallet: UiWallet; addre
         }
       }}
     >
-      {short(address)} ✕
+      <span className={styles.liveDot} aria-hidden="true" />
+      <code className={styles.addr}>{short(address)}</code>
+      <span className={styles.disconnectTag} aria-hidden="true">
+        ×
+      </span>
     </button>
   );
 }
@@ -63,8 +68,12 @@ function DisconnectButton({ wallet, address }: { wallet: UiWallet; address: stri
     return <StandardDisconnectButton wallet={wallet} address={address} />;
   }
   return (
-    <button className={styles.button} title="Desconectar" onClick={() => setSelected(undefined)}>
-      {short(address)} ✕
+    <button className={`${styles.button} ${styles.connected}`} title="Desconectar wallet" onClick={() => setSelected(undefined)}>
+      <span className={styles.liveDot} aria-hidden="true" />
+      <code className={styles.addr}>{short(address)}</code>
+      <span className={styles.disconnectTag} aria-hidden="true">
+        ×
+      </span>
     </button>
   );
 }
@@ -95,19 +104,29 @@ export function ConnectWalletButton() {
     return wallet ? (
       <DisconnectButton wallet={wallet} address={account.address} />
     ) : (
-      <span className={styles.button}>{short(account.address)}</span>
+      <span className={`${styles.button} ${styles.connected}`}>
+        <span className={styles.liveDot} aria-hidden="true" />
+        <code className={styles.addr}>{short(account.address)}</code>
+      </span>
     );
   }
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
       <button className={styles.button} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        Conectar wallet{USE_MOCKS ? " (mock activo)" : ""}
+        <WalletIcon width={16} height={16} />
+        <span>Conectar wallet{USE_MOCKS ? " (mock)" : ""}</span>
       </button>
       {open && (
         <div className={styles.menu} role="menu">
           {wallets.length === 0 ? (
-            <p className={styles.empty}>No se detectó ninguna wallet Solana (Phantom, Solflare, Backpack…).</p>
+            <div className={styles.emptyBox}>
+              <p className={styles.empty}>No se detectó ninguna wallet Solana (Phantom, Solflare, Backpack…).</p>
+              <p className={styles.emptyNote}>
+                Verificar documentos y abrir tu bóveda ciudadana no requieren wallet. Sólo las instituciones emisoras
+                firman con Phantom o Solflare en Devnet.
+              </p>
+            </div>
           ) : (
             wallets.map((w) => <WalletOption key={w.name} wallet={w} onDone={() => setOpen(false)} />)
           )}

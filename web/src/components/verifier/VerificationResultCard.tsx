@@ -1,3 +1,4 @@
+import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon, XOctagonIcon } from "@/components/ui/Icons";
 import { explorerUrl } from "@/lib/solana";
 import { shortAddress, type VerificationOutcome } from "./verify";
 import styles from "./verifier.module.css";
@@ -5,21 +6,26 @@ import styles from "./verifier.module.css";
 const dateFmt = new Intl.DateTimeFormat("es-BO", { dateStyle: "long", timeStyle: "short" });
 
 const HEADINGS = {
-  VALID: { icon: "✔", title: "VÁLIDO", text: "El documento es auténtico y la credencial está vigente.", cls: "valid" },
+  VALID: {
+    icon: ShieldCheckIcon,
+    title: "VÁLIDO",
+    text: "El documento es auténtico y la credencial está vigente.",
+    cls: "valid",
+  },
   REVOKED: {
-    icon: "⚠",
+    icon: AlertTriangleIcon,
     title: "REVOCADO",
     text: "El documento es auténtico, pero la institución emisora revocó esta credencial.",
     cls: "revoked",
   },
   TAMPERED: {
-    icon: "✖",
+    icon: XOctagonIcon,
     title: "ALTERADO / NO REGISTRADO",
     text: "No existe ninguna credencial con esta huella. El documento fue modificado o nunca fue registrado.",
     cls: "tampered",
   },
   UNVERIFIED_ISSUER: {
-    icon: "✖",
+    icon: XOctagonIcon,
     title: "EMISOR NO VERIFICADO",
     text: "La huella está registrada en Solana, pero la institución que la emitió no figura en el registro oficial de emisores verificados (o no se pudo confirmar). No aceptes este documento como válido.",
     cls: "tampered",
@@ -31,11 +37,16 @@ export function VerificationResultCard({
   fileName,
 }: Readonly<{ outcome: VerificationOutcome; fileName: string }>) {
   const h = HEADINGS[outcome.status];
+  const StatusIcon = h.icon;
   return (
-    <section className={`${styles.result} ${styles[h.cls]}`} aria-labelledby="result-title" data-status={outcome.status}>
+    <section
+      className={`${styles.result} ${styles[h.cls]}`}
+      aria-labelledby="result-title"
+      data-status={outcome.status}
+    >
       <div className={styles.resultHead}>
         <span className={styles.badge} aria-hidden="true">
-          {h.icon}
+          <StatusIcon width={22} height={22} />
         </span>
         <div>
           <h2 id="result-title">{h.title}</h2>
@@ -89,7 +100,8 @@ export function VerificationResultCard({
 
       {outcome.status !== "TAMPERED" && (
         <a className={styles.explorer} href={explorerUrl("address", outcome.pda)} target="_blank" rel="noopener noreferrer">
-          Ver registro en Solana Explorer ↗
+          <span>Ver registro en Solana Explorer</span>
+          <ExternalLinkIcon width={15} height={15} />
         </a>
       )}
     </section>

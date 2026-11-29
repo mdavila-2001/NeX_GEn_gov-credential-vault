@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { USE_MOCKS } from "@/lib/solana/config";
@@ -14,6 +15,14 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <WalletProvider>
           <SiteHeader mock={USE_MOCKS} />
-          {children}
+          <div className="appShellMain">{children}</div>
+          <SiteFooter />
         </WalletProvider>
       </body>
     </html>

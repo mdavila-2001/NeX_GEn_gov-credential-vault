@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { TransactionSendingSigner } from "@solana/kit";
+import { BuildingColumnsIcon, CheckIcon, CopyIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { getVaultApi } from "@/lib/api/client";
 import { explorerUrl, getCredentialRepository } from "@/lib/solana";
 import {
@@ -47,7 +48,7 @@ function CopyHash({ hex }: Readonly<{ hex: string }>) {
       <code title={hex}>{abbreviateHash(hex)}</code>
       <button
         type="button"
-        className={styles.linkBtn}
+        className={styles.copyBtn}
         aria-label={`Copiar huella ${hex}`}
         onClick={async () => {
           try {
@@ -59,7 +60,8 @@ function CopyHash({ hex }: Readonly<{ hex: string }>) {
           }
         }}
       >
-        {copied ? "Copiado" : "Copiar"}
+        {copied ? <CheckIcon width={13} height={13} /> : <CopyIcon width={13} height={13} />}
+        <span>{copied ? "Copiado" : "Copiar"}</span>
       </button>
     </span>
   );
@@ -69,7 +71,8 @@ function StatusBadge({ record }: { record: CredentialRecord }) {
   const revoked = record.account.status === CredentialStatus.Revoked;
   return (
     <span className={revoked ? styles.badgeRevoked : styles.badgeActive}>
-      {revoked ? "Revocada" : "Activa"}
+      <span className={styles.badgeDot} aria-hidden="true" />
+      <span>{revoked ? "Revocada" : "Activa"}</span>
       {revoked && <small> · {formatUnixDate(record.account.revokedAt)}</small>}
     </span>
   );
@@ -79,7 +82,10 @@ export function PanelClient() {
   const { signer, isMock } = useVaultSigner();
   if (!signer) {
     return (
-      <section className={styles.empty} aria-live="polite">
+      <section className={`${styles.empty} ${styles.emptyCard}`} aria-live="polite">
+        <span className={styles.emptyIcon} aria-hidden="true">
+          <BuildingColumnsIcon width={22} height={22} />
+        </span>
         <h2>Conecta tu wallet institucional</h2>
         <p>Para ver y administrar las credenciales emitidas, conecta la wallet de tu institución con el botón de la esquina superior.</p>
       </section>
@@ -170,15 +176,26 @@ function PanelClientInner({ signer, isMock }: { signer: TransactionSendingSigner
   return (
     <div className={styles.root}>
       <section className={styles.issuerCard} aria-labelledby="issuer-title">
-        <div>
-          <p className={styles.eyebrow}>Institución emisora{isMock ? " (demo)" : ""}</p>
-          <h2 id="issuer-title">{issuerName}</h2>
-          <p className={styles.muted}>
-            {issuer ? INSTITUTION_CATEGORY_LABELS[issuer.category] : "—"} ·{" "}
-            <a href={explorerUrl("address", signer.address)} target="_blank" rel="noopener noreferrer">
-              <code>{abbreviateHash(signer.address, 6, 6)}</code>
-            </a>
-          </p>
+        <div className={styles.issuerIdentity}>
+          <span className={styles.issuerEmblem} aria-hidden="true">
+            <BuildingColumnsIcon width={20} height={20} />
+          </span>
+          <div>
+            <p className={styles.eyebrow}>Institución emisora{isMock ? " (demo)" : ""}</p>
+            <h2 id="issuer-title">{issuerName}</h2>
+            <p className={styles.muted}>
+              {issuer ? INSTITUTION_CATEGORY_LABELS[issuer.category] : "—"} ·{" "}
+              <a
+                href={explorerUrl("address", signer.address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.addressLink}
+              >
+                <code>{abbreviateHash(signer.address, 6, 6)}</code>
+                <ExternalLinkIcon width={13} height={13} />
+              </a>
+            </p>
+          </div>
         </div>
         <div className={styles.issuerStatus}>
           {!loading && !issuer ? (
@@ -186,22 +203,32 @@ function PanelClientInner({ signer, isMock }: { signer: TransactionSendingSigner
           ) : issuer && !issuer.isActive ? (
             <span className={styles.badgeRevoked}>Suspendida</span>
           ) : (
-            issuer && <span className={styles.badgeActive}>Activa</span>
+            issuer && (
+              <span className={styles.badgeActive}>
+                <span className={styles.badgeDot} aria-hidden="true" />
+                Activa
+              </span>
+            )
           )}
-          {profile?.is_verified && <span className={styles.badgeInfo}>Verificada</span>}
+          {profile?.is_verified && (
+            <span className={styles.badgeInfo}>
+              <ShieldCheckIcon width={13} height={13} />
+              Verificada
+            </span>
+          )}
         </div>
       </section>
 
       <dl className={styles.counters} aria-label="Resumen de credenciales">
-        <div>
-          <dt>Total</dt>
+        <div className={styles.counterTotal}>
+          <dt>Total emitidas</dt>
           <dd>{counts.total}</dd>
         </div>
-        <div>
+        <div className={styles.counterActive}>
           <dt>Activas</dt>
           <dd>{counts.active}</dd>
         </div>
-        <div>
+        <div className={styles.counterRevoked}>
           <dt>Revocadas</dt>
           <dd>{counts.revoked}</dd>
         </div>
@@ -277,50 +304,65 @@ function PanelClientInner({ signer, isMock }: { signer: TransactionSendingSigner
           )}
         </p>
       ) : (
-        <table className={styles.table}>
-          <caption className={styles.srOnly}>Credenciales emitidas por la institución</caption>
-          <thead>
-            <tr>
-              <th scope="col">Tipo</th>
-              <th scope="col">Huella</th>
-              <th scope="col">Emisión</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((r) => {
-              const hex = toHex(r.account.docHash);
-              const revoked = r.account.status === CredentialStatus.Revoked;
-              return (
-                <tr key={r.address}>
-                  <td data-label="Tipo">{CREDENTIAL_TYPE_LABELS[r.account.credentialType]}</td>
-                  <td data-label="Huella">
-                    <CopyHash hex={hex} />
-                  </td>
-                  <td data-label="Emisión">{formatUnixDate(r.account.issuedAt)}</td>
-                  <td data-label="Estado">
-                    <StatusBadge record={r} />
-                  </td>
-                  <td data-label="Acciones" className={styles.actions}>
-                    <a href={explorerUrl("address", r.address)} target="_blank" rel="noopener noreferrer">
-                      Ver en explorer<span className={styles.srOnly}> (se abre en otra pestaña)</span>
-                    </a>
-                    <button
-                      type="button"
-                      className={styles.btnDangerSm}
-                      disabled={revoked}
-                      onClick={() => openRevoke(r)}
-                      aria-label={`Revocar credencial ${abbreviateHash(hex, 6, 6)}`}
-                    >
-                      Revocar
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div tabIndex={0} role="region" aria-labelledby="panel-table-caption" className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <caption id="panel-table-caption" className={styles.srOnly}>
+              Credenciales emitidas por la institución
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">Huella</th>
+                <th scope="col">Emisión</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((r) => {
+                const hex = toHex(r.account.docHash);
+                const revoked = r.account.status === CredentialStatus.Revoked;
+                return (
+                  <tr key={r.address}>
+                    <td data-label="Tipo" className={styles.typeCell}>
+                      {CREDENTIAL_TYPE_LABELS[r.account.credentialType]}
+                    </td>
+                    <td data-label="Huella">
+                      <CopyHash hex={hex} />
+                    </td>
+                    <td data-label="Emisión" className={styles.dateCell}>
+                      {formatUnixDate(r.account.issuedAt)}
+                    </td>
+                    <td data-label="Estado">
+                      <StatusBadge record={r} />
+                    </td>
+                    <td data-label="Acciones" className={styles.actions}>
+                      <a
+                        href={explorerUrl("address", r.address)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.explorerCellLink}
+                      >
+                        <span>Explorer</span>
+                        <ExternalLinkIcon width={13} height={13} />
+                        <span className={styles.srOnly}> (se abre en otra pestaña)</span>
+                      </a>
+                      <button
+                        type="button"
+                        className={styles.btnDangerSm}
+                        disabled={revoked}
+                        onClick={() => openRevoke(r)}
+                        aria-label={`Revocar credencial ${abbreviateHash(hex, 6, 6)}`}
+                      >
+                        Revocar
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <RevokeDialog

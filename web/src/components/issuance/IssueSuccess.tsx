@@ -2,6 +2,7 @@
 
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { AlertTriangleIcon, CheckIcon, CopyIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { explorerUrl } from "@/lib/solana";
 import type { IssueResult } from "./issueFlow";
 import styles from "./issuance.module.css";
@@ -13,14 +14,15 @@ function ExplorerEntry({ result }: Readonly<{ result: IssueResult }>) {
     : result.credentialAddress && { label: "Registro", href: explorerUrl("address", result.credentialAddress) };
   if (!target) return null;
   return (
-    <>
+    <div>
       <dt>{target.label}</dt>
       <dd>
-        <a href={target.href} target="_blank" rel="noopener noreferrer">
-          Ver en el explorador de Solana
+        <a href={target.href} target="_blank" rel="noopener noreferrer" className={styles.explorerLink}>
+          <span>Ver en el explorador de Solana</span>
+          <ExternalLinkIcon width={14} height={14} />
         </a>
       </dd>
-    </>
+    </div>
   );
 }
 
@@ -31,7 +33,7 @@ export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 2, width: 280 })
+    QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 2, width: 240 })
       .then((url) => !cancelled && setQr(url))
       .catch(() => !cancelled && setQr(null));
     return () => {
@@ -50,42 +52,70 @@ export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult
 
   return (
     <section className={styles.success} aria-labelledby="success-title">
-      <h2 id="success-title">{result.confirmed ? "Credencial emitida" : "Emisión enviada, pendiente de confirmación"}</h2>
-      <p className={styles.muted}>
-        {result.confirmed
-          ? "La huella quedó registrada en Solana y el documento cifrado está guardado."
-          : "La transacción se envió pero Solana aún no la confirmó. Guarda el enlace y revisa la transacción en el explorador antes de entregarlo."}
-      </p>
-
-      <div className={styles.warning} role="alert">
-        <strong>Guarda este enlace ahora.</strong> La llave de descifrado existe únicamente dentro de este enlace: no se
-        almacena en ningún servidor y <strong>no se puede recuperar</strong>. Si lo pierdes, nadie podrá abrir el documento.
+      <div className={styles.successHead}>
+        <span className={styles.successIcon} aria-hidden="true">
+          <ShieldCheckIcon width={22} height={22} />
+        </span>
+        <div>
+          <h2 id="success-title">
+            {result.confirmed ? "Credencial emitida" : "Emisión enviada, pendiente de confirmación"}
+          </h2>
+          <p className={styles.muted}>
+            {result.confirmed
+              ? "La huella quedó registrada en Solana y el documento cifrado está guardado."
+              : "La transacción se envió pero Solana aún no la confirmó. Guarda el enlace y revisa la transacción en el explorador antes de entregarlo."}
+          </p>
+        </div>
       </div>
 
-      <label htmlFor="vault-link" className={styles.linkLabel}>
-        Enlace a la bóveda del ciudadano
-      </label>
-      <textarea id="vault-link" readOnly rows={4} value={link} className={styles.linkBox} onFocus={(e) => e.currentTarget.select()} />
+      <div className={styles.warning} role="alert">
+        <AlertTriangleIcon width={18} height={18} className={styles.warnIcon} />
+        <p>
+          <strong>Guarda este enlace ahora.</strong> La llave de descifrado existe únicamente dentro de este enlace: no
+          se almacena en ningún servidor y <strong>no se puede recuperar</strong>. Si lo pierdes, nadie podrá abrir el
+          documento.
+        </p>
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="vault-link" className={styles.linkLabel}>
+          Enlace a la bóveda del ciudadano
+        </label>
+        <textarea
+          id="vault-link"
+          readOnly
+          rows={3}
+          value={link}
+          className={styles.linkBox}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      </div>
+
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={copy}>
-          Copiar enlace
+          {copied === "ok" ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
+          <span>{copied === "ok" ? "Enlace copiado" : "Copiar enlace"}</span>
         </button>
         <span role="status" className={copied === "fail" ? styles.errorText : styles.muted}>
-          {copied === "ok" && "Enlace copiado."}
           {copied === "fail" && "No se pudo copiar: selecciónalo y cópialo manualmente."}
         </span>
       </div>
 
       {qr && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.qr} src={qr} width={280} height={280} alt="Código QR con el enlace a la bóveda" />
+        <div className={styles.qrCard}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.qr} src={qr} width={220} height={220} alt="Código QR con el enlace a la bóveda" />
+          <span className={styles.qrCaption}>Código QR de acceso ciudadano</span>
+        </div>
       )}
 
       <dl className={styles.meta}>
-        <dt>Huella (SHA-256)</dt>
-        <dd>
-          <code>{result.docHashHex}</code>
-        </dd>
+        <div>
+          <dt>Huella (SHA-256)</dt>
+          <dd>
+            <code>{result.docHashHex}</code>
+          </dd>
+        </div>
         <ExplorerEntry result={result} />
       </dl>
 
