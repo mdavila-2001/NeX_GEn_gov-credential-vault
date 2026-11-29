@@ -1,129 +1,158 @@
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  BuildingColumnsIcon,
-  FileSearchIcon,
-  FileStampIcon,
-  LockVaultIcon,
-} from "@/components/ui/Icons";
+import { ArrowRightIcon, BuildingColumnsIcon, FileSearchIcon } from "@/components/ui/Icons";
 import styles from "./page.module.css";
 
-const SECTIONS = [
+const MODULES = [
   {
     href: "/verificar",
-    title: "Verificar un documento",
-    badge: "Público · Sin wallet",
-    action: "Ir al verificador",
-    icon: FileSearchIcon,
-    body: "Arrastra el PDF recibido. Se calcula su huella SHA-256 en tu navegador y se consulta Solana. No necesitas wallet.",
+    code: "01",
+    title: "Verificar documento",
+    role: "Público · Sin wallet",
+    body: "Calcula el SHA-256 en tu navegador y contrasta vigencia y emisor contra Solana Devnet.",
   },
   {
     href: "/boveda",
-    title: "Mi bóveda",
-    badge: "Ciudadano · Llave local",
-    action: "Abrir bóveda",
-    icon: LockVaultIcon,
-    body: "Abre el enlace que te entregó la institución para descifrar y descargar tu documento original.",
+    code: "02",
+    title: "Mi bóveda ciudadana",
+    role: "Ciudadano · Llave #k",
+    body: "Descifra localmente tu PDF .enc usando la llave contenida en el fragmento del enlace.",
   },
   {
     href: "/emitir",
+    code: "03",
     title: "Emitir credencial",
-    badge: "Institución · Wallet",
-    action: "Emitir documento",
-    icon: FileStampIcon,
-    body: "Para instituciones autorizadas: cifra el documento en el navegador y registra su huella on-chain.",
+    role: "Institución · Firma",
+    body: "Cifra el documento con AES-256-GCM, respalda el .enc y ancla la huella on-chain.",
   },
   {
     href: "/panel",
+    code: "04",
     title: "Panel institucional",
-    badge: "Institución · Auditoría",
-    action: "Gestionar registros",
-    icon: BuildingColumnsIcon,
-    body: "Consulta las credenciales emitidas por tu institución y revoca las que correspondan.",
+    role: "Institución · Auditoría",
+    body: "Consulta emisiones indexadas por authority y ejecuta revocaciones irreversibles.",
   },
 ] as const;
 
-const PILLARS = [
+const PROTOCOL_STEPS = [
   {
-    step: "01",
-    title: "Huella local SHA-256",
-    body: "El PDF se procesa íntegramente en la memoria del navegador; ningún dato personal sube a la cadena.",
+    index: "01",
+    title: "Huella matemática local (SHA-256)",
+    spec: "WEB CRYPTO · 32 BYTES",
+    body: "El archivo PDF jamás abandona el dispositivo del verificador ni del emisor en texto plano; el navegador deriva un digest SHA-256 determinista para consultar la PDA en O(1).",
   },
   {
-    step: "02",
-    title: "Cifrado extremo a extremo",
-    body: "La copia .enc se cifra con AES-256-GCM y la llave viaja únicamente en el fragmento #k= del ciudadano.",
+    index: "02",
+    title: "Custodia cifrada y enlace soberano",
+    spec: "AES-256-GCM · FRAGMENTO #k",
+    body: "Sólo el blob binario .enc (versión 0x01 + IV aleatorio de 12 B + tag GCM) se almacena en el bucket privado. La llave simétrica viaja exclusivamente en el fragmento URL.",
   },
   {
-    step: "03",
-    title: "Sello público e inmutable",
-    body: "Registro PDA en Solana firmado por instituciones verificadas (MinEdu, SEGIP, UAGRM), con revocación al instante.",
+    index: "03",
+    title: "Registro inmutable y directorio verificado",
+    spec: "SOLANA PDA · 223 BYTES",
+    body: "El contrato gov_credential_vault ancla doc_hash, emisor, tipo y estado Active/Revoked. La validez pública exige coincidencia on-chain y alta institucional verificada.",
   },
+] as const;
+
+const INSTITUTIONS = [
+  { code: "MINEDU", name: "Ministerio de Educación / SEDUCA", scope: "Diplomas de bachiller y actas" },
+  { code: "SEGIP", name: "Servicio General de Identificación Personal", scope: "Certificados de identidad" },
+  { code: "UNIV", name: "Universidades Públicas y Privadas", scope: "Títulos académicos profesionales" },
 ] as const;
 
 export default function Home() {
   return (
     <main className={styles.main}>
-      <section className={styles.hero}>
+      <section className={styles.heroCard}>
         <p className={styles.eyebrow}>
-          <span className={styles.eyebrowDot} aria-hidden="true" />
-          PROTOCOLO ZERO-PII · SOLANA DEVNET
+          SISTEMA DE CERTIFICACIÓN CRIPTOGRÁFICA · ESTADO PLURINACIONAL DE BOLIVIA (DEMO DEVNET)
         </p>
         <h1>Documentos oficiales verificables sin exponer datos personales</h1>
         <p className={styles.lead}>
-          La huella matemática del documento y el sello de la institución viven en Solana. El archivo original se
-          cifra en tu dispositivo y nunca viaja legible por internet.
+          La huella SHA-256 del documento y el sello de la institución emisora viven en Solana Devnet. El archivo
+          original se cifra en tu navegador con AES-256-GCM y nunca viaja legible por internet.
         </p>
         <div className={styles.ctaRow}>
           <Link href="/verificar" className={styles.primaryCta}>
-            <FileSearchIcon width={18} height={18} />
-            <span>Verificar un documento</span>
-            <span className={styles.ctaTag}>Sin wallet</span>
+            <FileSearchIcon width={17} height={17} />
+            <span>Verificar Documento</span>
           </Link>
-          <Link href="/boveda" className={styles.secondaryCta}>
-            <LockVaultIcon width={18} height={18} />
-            <span>Abrir mi bóveda</span>
+          <Link href="/panel" className={styles.secondaryCta}>
+            <BuildingColumnsIcon width={17} height={17} />
+            <span>Portal Institucional</span>
           </Link>
         </div>
       </section>
 
-      <section aria-label="Accesos principales" className={styles.grid}>
-        {SECTIONS.map((s) => {
-          const CardIcon = s.icon;
-          return (
-            <Link key={s.href} href={s.href} className={styles.card}>
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon} aria-hidden="true">
-                  <CardIcon width={19} height={19} />
-                </span>
-                <span className={styles.cardBadge}>{s.badge}</span>
-              </div>
-              <h2>{s.title}</h2>
-              <p>{s.body}</p>
-              <span className={styles.cardFooter}>
-                <span>{s.action}</span>
-                <ArrowRightIcon width={16} height={16} className={styles.cardArrow} />
-              </span>
-            </Link>
-          );
-        })}
-      </section>
+      <div className={styles.workspaceGrid}>
+        <section aria-labelledby="protocol-heading" className={styles.ledgerCard}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionEyebrow}>ARQUITECTURA ZERO-PII</p>
+            <h2 id="protocol-heading">Modelo estructural de verificación y custodia</h2>
+          </div>
 
-      <section aria-labelledby="trust-heading" className={styles.trustStrip}>
-        <div className={styles.trustHeader}>
-          <p className={styles.trustEyebrow}>ARQUITECTURA DE CONFIANZA VERIFICABLE</p>
-          <h2 id="trust-heading">Privacidad ciudadana por diseño criptográfico</h2>
-        </div>
-        <div className={styles.pillarGrid}>
-          {PILLARS.map((p) => (
-            <div key={p.step} className={styles.pillar}>
-              <span className={styles.pillarStep}>{p.step}</span>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
+          <ol className={styles.ledgerList}>
+            {PROTOCOL_STEPS.map((step) => (
+              <li key={step.index} className={styles.ledgerRow}>
+                <span className={styles.ledgerIndex}>{step.index}</span>
+                <div className={styles.ledgerBody}>
+                  <div className={styles.ledgerTop}>
+                    <h3>{step.title}</h3>
+                    <span className={styles.specTag}>{step.spec}</span>
+                  </div>
+                  <p>{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <aside className={styles.contextRail} aria-label="Accesos operativos y entidades soportadas">
+          <div className={styles.railCard}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionEyebrow}>MÓDULOS DEL SISTEMA</p>
+              <h2>Flujos operativos</h2>
             </div>
-          ))}
-        </div>
-      </section>
+            <ul className={styles.moduleList}>
+              {MODULES.map((m) => (
+                <li key={m.href}>
+                  <Link href={m.href} className={styles.moduleItem}>
+                    <div className={styles.moduleTop}>
+                      <span className={styles.moduleTitle}>
+                        <code className={styles.moduleCode}>{m.code}</code>
+                        {m.title}
+                      </span>
+                      <span className={styles.moduleRole}>{m.role}</span>
+                    </div>
+                    <p className={styles.moduleDesc}>{m.body}</p>
+                    <span className={styles.moduleAction}>
+                      Abrir módulo <ArrowRightIcon width={14} height={14} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.railCard}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionEyebrow}>ENTIDADES SOPORTADAS</p>
+              <h2>Catálogo institucional</h2>
+            </div>
+            <ul className={styles.instList}>
+              {INSTITUTIONS.map((inst) => (
+                <li key={inst.code}>
+                  <span className={styles.instCode}>{inst.code}</span>
+                  <div>
+                    <strong>{inst.name}</strong>
+                    <span>{inst.scope}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }

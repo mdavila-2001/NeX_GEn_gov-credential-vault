@@ -33,7 +33,7 @@ export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 2, width: 240 })
+    QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 2, width: 220 })
       .then((url) => !cancelled && setQr(url))
       .catch(() => !cancelled && setQr(null));
     return () => {
@@ -52,9 +52,9 @@ export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult
 
   return (
     <section className={styles.success} aria-labelledby="success-title">
-      <div className={styles.successHead}>
-        <span className={styles.successIcon} aria-hidden="true">
-          <ShieldCheckIcon width={22} height={22} />
+      <div className={result.confirmed ? styles.successHead : styles.pendingHead}>
+        <span className={result.confirmed ? styles.successIcon : styles.pendingIcon} aria-hidden="true">
+          {result.confirmed ? <ShieldCheckIcon width={20} height={20} /> : <AlertTriangleIcon width={20} height={20} />}
         </span>
         <div>
           <h2 id="success-title">
@@ -93,10 +93,11 @@ export function IssueSuccess({ result, onReset }: Readonly<{ result: IssueResult
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={copy}>
-          {copied === "ok" ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
+          {copied === "ok" ? <CheckIcon width={15} height={15} /> : <CopyIcon width={15} height={15} />}
           <span>{copied === "ok" ? "Enlace copiado" : "Copiar enlace"}</span>
         </button>
         <span role="status" className={copied === "fail" ? styles.errorText : styles.muted}>
+          {copied === "ok" && "Enlace copiado."}
           {copied === "fail" && "No se pudo copiar: selecciónalo y cópialo manualmente."}
         </span>
       </div>

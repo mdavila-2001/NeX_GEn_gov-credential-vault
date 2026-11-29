@@ -136,7 +136,7 @@ export function VaultViewer() {
       <section className={styles.card} aria-labelledby="no-link">
         <div className={styles.cardHead}>
           <span className={styles.cardIcon} aria-hidden="true">
-            <LockVaultIcon width={20} height={20} />
+            <LockVaultIcon width={19} height={19} />
           </span>
           <div>
             <h2 id="no-link">{hash ? "Enlace inválido" : "Necesitas tu enlace personal"}</h2>
@@ -174,7 +174,7 @@ export function VaultViewer() {
       <section className={`${styles.card} ${styles.errorCard}`} role="alert">
         <div className={styles.cardHead}>
           <span className={styles.errorIcon} aria-hidden="true">
-            <XOctagonIcon width={20} height={20} />
+            <XOctagonIcon width={19} height={19} />
           </span>
           <div>
             <h2>{err.title}</h2>

@@ -24,7 +24,7 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonl
       {!result.issuerVerified && (
         <div className={styles.revoked} role="alert">
           <div className={styles.alertHead}>
-            <AlertTriangleIcon width={20} height={20} />
+            <AlertTriangleIcon width={19} height={19} />
             <strong>Emisor NO verificado</strong>
           </div>
           <span>
@@ -37,7 +37,7 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonl
       {result.revoked && (
         <div className={styles.revoked} role="alert">
           <div className={styles.alertHead}>
-            <AlertTriangleIcon width={20} height={20} />
+            <AlertTriangleIcon width={19} height={19} />
             <strong>Credencial REVOCADA</strong>
           </div>
           <span>
@@ -66,7 +66,7 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonl
           </div>
           <div>
             <dt>Emitida</dt>
-            <dd>{fmt(account.issuedAt)}</dd>
+            <dd className={styles.tabular}>{fmt(account.issuedAt)}</dd>
           </div>
           <div>
             <dt>Integridad</dt>
@@ -78,7 +78,12 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonl
           <div>
             <dt>Registro on-chain</dt>
             <dd>
-              <a href={explorerUrl("address", address)} target="_blank" rel="noopener noreferrer" className={styles.explorerLink}>
+              <a
+                href={explorerUrl("address", address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.explorerLink}
+              >
                 <span>Ver en el explorador de Solana</span>
                 <ExternalLinkIcon width={14} height={14} />
               </a>

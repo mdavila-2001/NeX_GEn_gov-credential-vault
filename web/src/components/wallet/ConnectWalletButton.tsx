@@ -29,7 +29,7 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {wallet.icon && <img src={wallet.icon} alt="" width={20} height={20} />}
+      {wallet.icon && <img src={wallet.icon} alt="" width={18} height={18} />}
       <span>{wallet.name}</span>
     </button>
   );
@@ -68,7 +68,11 @@ function DisconnectButton({ wallet, address }: { wallet: UiWallet; address: stri
     return <StandardDisconnectButton wallet={wallet} address={address} />;
   }
   return (
-    <button className={`${styles.button} ${styles.connected}`} title="Desconectar wallet" onClick={() => setSelected(undefined)}>
+    <button
+      className={`${styles.button} ${styles.connected}`}
+      title="Desconectar wallet"
+      onClick={() => setSelected(undefined)}
+    >
       <span className={styles.liveDot} aria-hidden="true" />
       <code className={styles.addr}>{short(address)}</code>
       <span className={styles.disconnectTag} aria-hidden="true">
@@ -114,7 +118,7 @@ export function ConnectWalletButton() {
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
       <button className={styles.button} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <WalletIcon width={16} height={16} />
+        <WalletIcon width={15} height={15} />
         <span>Conectar wallet{USE_MOCKS ? " (mock)" : ""}</span>
       </button>
       {open && (

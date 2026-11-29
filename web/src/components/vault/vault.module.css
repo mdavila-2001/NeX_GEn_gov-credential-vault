@@ -1,43 +1,64 @@
 .main {
   width: 100%;
-  max-width: 780px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 40px 20px 64px;
+  padding: 28px 24px 48px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .header {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--brand-primary);
 }
 
 .header h1 {
-  font-size: clamp(26px, 5vw, 36px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 3.6vw, 32px);
+  line-height: 1.15;
 }
 
 .header p {
-  color: var(--muted);
-  line-height: 1.6;
-  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 65ch;
+}
+
+.securityStrip {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.securityStrip li {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .card {
@@ -45,10 +66,9 @@
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
 }
 
 .cardHead {
@@ -58,9 +78,8 @@
 }
 
 .cardHead h2 {
-  font-size: 19px;
-  letter-spacing: -0.015em;
-  margin-bottom: 6px;
+  font-size: 18px;
+  margin-bottom: 5px;
 }
 
 .cardIcon,
@@ -68,56 +87,55 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--border));
-  color: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-primary);
 }
 
 .errorIcon {
-  background: var(--danger-soft);
-  border-color: color-mix(in oklab, var(--danger) 30%, var(--border));
-  color: var(--danger);
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
+  color: var(--status-error-ink);
 }
 
 .card p {
-  line-height: 1.6;
-  color: var(--muted);
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 .codePill {
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--foreground);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  color: var(--text-primary);
 }
 
 .localNote {
   font-size: 13.5px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .errorCard {
-  border-color: color-mix(in oklab, var(--danger) 45%, var(--border));
-  border-inline-start: 4px solid var(--danger);
+  border-color: var(--status-error-border);
 }
 
 .errorCard h2 {
-  color: var(--danger);
+  color: var(--status-error-ink);
 }
 
 .loading {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: var(--muted);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -126,7 +144,7 @@
   width: 18px;
   height: 18px;
   border: 2px solid var(--border-strong);
-  border-top-color: var(--accent);
+  border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -145,8 +163,8 @@
 
 .form label {
   font-weight: 600;
-  font-size: 14px;
-  color: var(--foreground);
+  font-size: 13.5px;
+  color: var(--text-primary);
 }
 
 .inputRow {
@@ -158,29 +176,28 @@
 .inputRow input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 42px;
-  padding: 10px 12px;
-  font: inherit;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 13px;
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text-primary);
+  background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
 }
 
 .inputRow input[aria-invalid="true"] {
-  border-color: var(--danger);
+  border-color: var(--status-error-ink);
 }
 
 .revealBtn {
   flex: none;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
-  color: var(--foreground);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -188,12 +205,13 @@
 }
 
 .revealBtn:hover {
-  border-color: var(--accent);
+  border-color: var(--brand-primary);
+  background: var(--bg-hover);
 }
 
 .fieldError {
-  color: var(--danger) !important;
-  font-size: 14px;
+  color: var(--status-error-ink) !important;
+  font-size: 13.5px;
 }
 
 .actions {
@@ -207,25 +225,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 0 18px;
+  min-height: 40px;
+  padding: 0 16px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--brand-primary);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .primary {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
 }
 
 .primary:disabled {
@@ -234,23 +252,14 @@
 }
 
 .secondary {
-  background: var(--surface);
-  color: var(--foreground);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
 .secondary:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--surface-subtle);
-}
-
-.primary:focus-visible,
-.secondary:focus-visible,
-.revealBtn:focus-visible,
-.inputRow input:focus-visible,
-.explorerLink:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  border-color: var(--brand-primary);
+  background: var(--bg-hover);
 }
 
 .summaryHeader {
@@ -262,8 +271,7 @@
 }
 
 .summaryHeader h2 {
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  font-size: 18px;
 }
 
 .summary {
@@ -274,31 +282,35 @@
 .summary > div {
   padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .summary dt {
-  color: var(--muted);
-  font-size: 11.5px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .summary dd {
   margin-top: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 14.5px;
-  color: var(--foreground);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .integrityCell {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--ok) !important;
+  color: var(--status-valid-ink) !important;
   font-weight: 600;
 }
 
@@ -306,7 +318,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--brand-primary);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -321,9 +333,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 12.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
   font-weight: 700;
   border: 1px solid transparent;
 }
@@ -331,32 +344,31 @@
 .badgeDot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 2px;
   background: currentColor;
 }
 
 .badgeOk {
-  color: var(--ok);
-  background: var(--ok-soft);
-  border-color: color-mix(in oklab, var(--ok) 30%, transparent);
+  color: var(--status-valid-ink);
+  background: var(--status-valid-bg);
+  border-color: var(--status-valid-border);
 }
 
 .badgeBad {
-  color: var(--danger);
-  background: var(--danger-soft);
-  border-color: color-mix(in oklab, var(--danger) 30%, transparent);
+  color: var(--status-error-ink);
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
 }
 
 .revoked {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 18px 20px;
-  border: 1px solid color-mix(in oklab, var(--danger) 45%, var(--border));
-  border-inline-start: 4px solid var(--danger);
-  border-radius: var(--radius);
-  color: var(--foreground);
-  background: var(--danger-soft);
+  padding: 16px 18px;
+  border: 1px solid var(--status-error-border);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  background: var(--status-error-bg);
   line-height: 1.55;
 }
 
@@ -364,11 +376,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--danger);
+  color: var(--status-error-ink);
 }
 
 .revoked strong {
-  font-size: 17px;
+  font-size: 15.5px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -382,17 +394,16 @@
 }
 
 .docToolbar h2 {
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .pdf {
   width: 100%;
   height: min(75vh, 720px);
   min-height: 360px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  color-scheme: light;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
 }
 
 @media (min-width: 560px) {
@@ -405,7 +416,12 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+  .main {
+    padding: 20px 16px 36px;
+  }
+
+  .header,
   .card {
     padding: 18px;
   }

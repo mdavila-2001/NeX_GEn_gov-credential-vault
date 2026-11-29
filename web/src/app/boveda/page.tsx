@@ -16,9 +16,14 @@ export default function BovedaPage() {
         <p className={styles.eyebrow}>BÓVEDA CIUDADANA · LLAVE EN FRAGMENTO LOCAL</p>
         <h1>Mi bóveda</h1>
         <p>
-          Tu credencial se descifra en este dispositivo. La llave viaja en el fragmento del enlace
-          (<code>#…</code>), que tu navegador nunca envía al servidor.
+          Tu credencial se descifra en este dispositivo. La llave viaja en el fragmento del enlace (<code>#…</code>),
+          que tu navegador nunca envía al servidor.
         </p>
+        <ul className={styles.securityStrip}>
+          <li>Referrer-Policy: no-referrer</li>
+          <li>Descifrado AES-256-GCM en RAM</li>
+          <li>Validación SHA-256 contra Solana</li>
+        </ul>
       </header>
       <VaultViewer />
     </main>

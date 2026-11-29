@@ -42,7 +42,7 @@ export function RevokeDialog({ record, busy, error, onCancel, onConfirm }: Props
         <div className={styles.dialogBody}>
           <div className={styles.dialogHead}>
             <span className={styles.dialogIcon} aria-hidden="true">
-              <AlertTriangleIcon width={20} height={20} />
+              <AlertTriangleIcon width={19} height={19} />
             </span>
             <h1 id={titleId}>¿Revocar esta credencial?</h1>
           </div>

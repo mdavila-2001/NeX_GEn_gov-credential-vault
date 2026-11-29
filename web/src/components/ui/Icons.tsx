@@ -10,7 +10,7 @@ function Icon({ children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -19,6 +19,17 @@ function Icon({ children, ...props }: IconProps) {
     >
       {children}
     </svg>
+  );
+}
+
+export function HomeGridIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
+    </Icon>
   );
 }
 
@@ -69,7 +80,7 @@ export function BuildingColumnsIcon(props: IconProps) {
 export function LockVaultIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+      <rect x="4.5" y="10.5" width="15" height="10" rx="1.5" />
       <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
       <circle cx="12" cy="15.5" r="1.25" />
     </Icon>
@@ -119,7 +130,7 @@ export function ExternalLinkIcon(props: IconProps) {
 export function CopyIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <rect x="9" y="9" width="11" height="11" rx="1.5" />
       <path d="M5 15H4.75A1.75 1.75 0 0 1 3 13.25V4.75A1.75 1.75 0 0 1 4.75 3h8.5A1.75 1.75 0 0 1 15 4.75V5" />
     </Icon>
   );
@@ -147,6 +158,24 @@ export function ArrowRightIcon(props: IconProps) {
     <Icon {...props}>
       <path d="M5 12h14" />
       <path d="m13 6 6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function VolumeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M11 5.5 6.5 9H3.75A.75.75 0 0 0 3 9.75v4.5c0 .41.34.75.75.75H6.5L11 18.5V5.5Z" />
+      <path d="M15.25 8.75a4.75 4.75 0 0 1 0 6.5" />
+      <path d="M18 6.25a8.25 8.25 0 0 1 0 11.5" />
+    </Icon>
+  );
+}
+
+export function SquareStopIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="6" y="6" width="12" height="12" rx="1.5" />
     </Icon>
   );
 }

@@ -60,7 +60,7 @@ function CopyHash({ hex }: Readonly<{ hex: string }>) {
           }
         }}
       >
-        {copied ? <CheckIcon width={13} height={13} /> : <CopyIcon width={13} height={13} />}
+        {copied ? <CheckIcon width={12} height={12} /> : <CopyIcon width={12} height={12} />}
         <span>{copied ? "Copiado" : "Copiar"}</span>
       </button>
     </span>
@@ -84,7 +84,7 @@ export function PanelClient() {
     return (
       <section className={`${styles.empty} ${styles.emptyCard}`} aria-live="polite">
         <span className={styles.emptyIcon} aria-hidden="true">
-          <BuildingColumnsIcon width={22} height={22} />
+          <BuildingColumnsIcon width={20} height={20} />
         </span>
         <h2>Conecta tu wallet institucional</h2>
         <p>Para ver y administrar las credenciales emitidas, conecta la wallet de tu institución con el botón de la esquina superior.</p>
@@ -178,7 +178,7 @@ function PanelClientInner({ signer, isMock }: { signer: TransactionSendingSigner
       <section className={styles.issuerCard} aria-labelledby="issuer-title">
         <div className={styles.issuerIdentity}>
           <span className={styles.issuerEmblem} aria-hidden="true">
-            <BuildingColumnsIcon width={20} height={20} />
+            <BuildingColumnsIcon width={19} height={19} />
           </span>
           <div>
             <p className={styles.eyebrow}>Institución emisora{isMock ? " (demo)" : ""}</p>

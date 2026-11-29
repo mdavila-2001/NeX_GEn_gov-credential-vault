@@ -1,27 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteTopBar } from "@/components/layout/SiteTopBar";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { USE_MOCKS } from "@/lib/solana/config";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
-  ],
+  colorScheme: "light",
+  themeColor: "#F8F8FA",
 };
 
 export const metadata: Metadata = {
@@ -35,12 +35,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="es" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
         <WalletProvider>
-          <SiteHeader mock={USE_MOCKS} />
-          <div className="appShellMain">{children}</div>
-          <SiteFooter />
+          <div className="appShell">
+            <SiteHeader mock={USE_MOCKS} />
+            <div className="appWorkspace">
+              <SiteTopBar mock={USE_MOCKS} />
+              <div id="main-content" className="appMainSlot">
+                {children}
+              </div>
+              <SiteFooter />
+            </div>
+          </div>
         </WalletProvider>
       </body>
     </html>

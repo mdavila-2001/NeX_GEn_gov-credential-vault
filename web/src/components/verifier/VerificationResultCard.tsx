@@ -1,6 +1,7 @@
 import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon, XOctagonIcon } from "@/components/ui/Icons";
 import { explorerUrl } from "@/lib/solana";
 import { shortAddress, type VerificationOutcome } from "./verify";
+import { VoiceReadButton } from "./VoiceReadButton";
 import styles from "./verifier.module.css";
 
 const dateFmt = new Intl.DateTimeFormat("es-BO", { dateStyle: "long", timeStyle: "short" });
@@ -8,24 +9,28 @@ const dateFmt = new Intl.DateTimeFormat("es-BO", { dateStyle: "long", timeStyle:
 const HEADINGS = {
   VALID: {
     icon: ShieldCheckIcon,
+    code: "DICTAMEN: AUTÉNTICO Y VIGENTE",
     title: "VÁLIDO",
     text: "El documento es auténtico y la credencial está vigente.",
     cls: "valid",
   },
   REVOKED: {
     icon: AlertTriangleIcon,
+    code: "DICTAMEN: CREDENCIAL REVOCADA",
     title: "REVOCADO",
     text: "El documento es auténtico, pero la institución emisora revocó esta credencial.",
     cls: "revoked",
   },
   TAMPERED: {
     icon: XOctagonIcon,
+    code: "DICTAMEN: HUELLA NO REGISTRADA",
     title: "ALTERADO / NO REGISTRADO",
     text: "No existe ninguna credencial con esta huella. El documento fue modificado o nunca fue registrado.",
     cls: "tampered",
   },
   UNVERIFIED_ISSUER: {
     icon: XOctagonIcon,
+    code: "DICTAMEN: EMISOR NO VERIFICADO",
     title: "EMISOR NO VERIFICADO",
     text: "La huella está registrada en Solana, pero la institución que la emitió no figura en el registro oficial de emisores verificados (o no se pudo confirmar). No aceptes este documento como válido.",
     cls: "tampered",
@@ -45,18 +50,22 @@ export function VerificationResultCard({
       data-status={outcome.status}
     >
       <div className={styles.resultHead}>
-        <span className={styles.badge} aria-hidden="true">
-          <StatusIcon width={22} height={22} />
-        </span>
-        <div>
-          <h2 id="result-title">{h.title}</h2>
-          <p>{h.text}</p>
+        <div className={styles.resultTitleGroup}>
+          <span className={styles.badge} aria-hidden="true">
+            <StatusIcon width={20} height={20} />
+          </span>
+          <div>
+            <p className={styles.verdictCode}>{h.code}</p>
+            <h2 id="result-title">{h.title}</h2>
+            <p>{h.text}</p>
+          </div>
         </div>
+        <VoiceReadButton outcome={outcome} />
       </div>
 
       <dl className={styles.details}>
         <div>
-          <dt>Archivo</dt>
+          <dt>Archivo verificado</dt>
           <dd>{fileName}</dd>
         </div>
         {outcome.status !== "TAMPERED" && (
@@ -76,7 +85,7 @@ export function VerificationResultCard({
             </div>
             <div>
               <dt>Fecha de emisión</dt>
-              <dd>
+              <dd className={styles.tabular}>
                 <time dateTime={outcome.issuedAt.toISOString()}>{dateFmt.format(outcome.issuedAt)}</time>
               </dd>
             </div>
@@ -85,25 +94,36 @@ export function VerificationResultCard({
         {outcome.status === "REVOKED" && (
           <div>
             <dt>Fecha de revocación</dt>
-            <dd>
+            <dd className={styles.tabular}>
               <time dateTime={outcome.revokedAt.toISOString()}>{dateFmt.format(outcome.revokedAt)}</time>
             </dd>
           </div>
         )}
-        <div>
-          <dt>Huella SHA-256</dt>
-          <dd>
-            <code className={styles.hash}>{outcome.docHashHex}</code>
-          </dd>
-        </div>
       </dl>
 
-      {outcome.status !== "TAMPERED" && (
-        <a className={styles.explorer} href={explorerUrl("address", outcome.pda)} target="_blank" rel="noopener noreferrer">
-          <span>Ver registro en Solana Explorer</span>
-          <ExternalLinkIcon width={15} height={15} />
-        </a>
-      )}
+      <div className={styles.proofBlock}>
+        <div className={styles.proofRow}>
+          <span className={styles.proofLabel}>Huella SHA-256 (32 bytes)</span>
+          <code className={styles.hash}>{outcome.docHashHex}</code>
+        </div>
+        {outcome.status !== "TAMPERED" && (
+          <div className={styles.proofRow}>
+            <span className={styles.proofLabel}>Cuenta PDA en Solana</span>
+            <div className={styles.pdaLine}>
+              <code className={styles.hash}>{outcome.pda}</code>
+              <a
+                className={styles.explorer}
+                href={explorerUrl("address", outcome.pda)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Ver en Solana Explorer</span>
+                <ExternalLinkIcon width={14} height={14} />
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

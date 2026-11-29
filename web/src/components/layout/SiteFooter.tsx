@@ -7,17 +7,17 @@ export function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
         <div className={styles.footerBrand}>
-          <ShieldCheckIcon width={16} height={16} />
-          <span>GovCredential Vault · Infraestructura Zero-PII para credenciales verificables</span>
+          <ShieldCheckIcon width={15} height={15} />
+          <span>GovCredential Vault · Infraestructura Zero-PII de certificación pública</span>
         </div>
         <div className={styles.footerMeta}>
           <span className={styles.techPill}>Solana Devnet</span>
           <span className={styles.techPill}>SHA-256 · AES-256-GCM</span>
           <Link href="/verificar" className={styles.footerLink}>
-            Verificador público
+            Verificador
           </Link>
           <Link href="/boveda" className={styles.footerLink}>
-            Bóveda ciudadana
+            Bóveda
           </Link>
         </div>
       </div>

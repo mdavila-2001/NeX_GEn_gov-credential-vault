@@ -1,67 +1,54 @@
 .main {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 48px 20px 64px;
+  padding: 28px 24px 48px;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 20px;
 }
 
-.hero {
+.heroCard {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  padding: 8px 0 4px;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-primary);
 }
 
-.eyebrowDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-}
-
-.hero h1 {
-  max-width: 18ch;
-  font-size: clamp(30px, 4.8vw, 46px);
-  line-height: 1.08;
+.heroCard h1 {
+  max-width: 24ch;
+  font-size: clamp(26px, 3.6vw, 36px);
+  line-height: 1.15;
   letter-spacing: -0.025em;
 }
 
 .lead {
-  max-width: 62ch;
-  font-size: 16px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.hero p {
-  max-width: 62ch;
-  color: var(--muted);
+  max-width: 65ch;
+  font-size: 15.5px;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   margin-top: 4px;
 }
 
@@ -69,208 +56,268 @@
 .secondaryCta {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
-  font-size: 14.5px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
   font-weight: 600;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .primaryCta {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border: 1px solid var(--accent);
-  box-shadow: var(--shadow-sm);
+  background: var(--brand-primary);
+  border: 1px solid var(--brand-primary);
+  color: var(--text-on-brand);
 }
 
 .primaryCta:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.ctaTag {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--accent-contrast) 18%, transparent);
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
 }
 
 .secondaryCta {
-  background: var(--surface);
-  color: var(--foreground);
+  background: var(--bg-surface);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
 }
 
 .secondaryCta:hover {
-  border-color: var(--accent);
-  background: var(--surface-subtle);
+  background: var(--bg-hover);
+  border-color: var(--brand-primary);
 }
 
-.primaryCta:focus-visible,
-.secondaryCta:focus-visible,
-.card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.grid {
+.workspaceGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 16px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.card:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-md);
-}
-
-.cardTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.cardIcon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--accent);
-}
-
-.cardBadge {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--muted);
-}
-
-.card h2 {
-  font-size: 17px;
-  letter-spacing: -0.01em;
-}
-
-.card p {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.55;
-  flex: 1 0 auto;
-}
-
-.cardFooter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.cardArrow {
-  transition: transform 0.15s ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .card:hover .cardArrow {
-    transform: translateX(3px);
-  }
-}
-
-.trustStrip {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 20px;
-  padding: 24px;
-  border: 1px solid var(--border);
+  align-items: start;
+}
+
+.ledgerCard,
+.railCard {
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
 }
 
-.trustHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.sectionHeader {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
 }
 
-.trustEyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
+.sectionEyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
-.trustHeader h2 {
-  font-size: 19px;
-  letter-spacing: -0.015em;
+.sectionHeader h2 {
+  margin-top: 4px;
+  font-size: 16px;
 }
 
-.pillarGrid {
+.ledgerList {
+  list-style: none;
+}
+
+.ledgerRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px 20px;
 }
 
-.pillar {
+.ledgerRow:not(:last-child) {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ledgerIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.ledgerBody {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px;
-  border-radius: var(--radius);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  min-width: 0;
 }
 
-.pillarStep {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.05em;
+.ledgerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
 }
 
-.pillar h3 {
+.ledgerTop h3 {
   font-size: 15px;
 }
 
-.pillar p {
+.specTag {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.ledgerBody p {
   font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.5;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 65ch;
+}
+
+.contextRail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.moduleList,
+.instList {
+  list-style: none;
+}
+
+.moduleList > li:not(:last-child),
+.instList > li:not(:last-child) {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.moduleItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  transition: background-color 0.12s ease;
+}
+
+.moduleItem:hover {
+  background: var(--bg-hover);
+}
+
+.moduleTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moduleTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.moduleCode {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--brand-primary);
+}
+
+.moduleRole {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.moduleDesc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.moduleAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.instList > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+.instCode {
+  flex: none;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.instList strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.instList span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .workspaceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding: 20px 16px 36px;
+  }
+
+  .heroCard {
+    padding: 20px;
+  }
+
+  .ledgerRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .primaryCta,
   .secondaryCta,
-  .card,
-  .cardArrow {
+  .moduleItem {
     transition: none;
   }
 }

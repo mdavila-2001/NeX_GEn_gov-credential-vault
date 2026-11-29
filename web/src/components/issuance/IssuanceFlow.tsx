@@ -20,7 +20,7 @@ import styles from "./issuance.module.css";
 
 type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null };
 
-/** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor. */
+/** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor (4 MiB). */
 const MAX_PDF_BYTES = MAX_ENCRYPTED_BLOB_BYTES - ENC_MIN_LENGTH;
 
 function formatBytes(bytes: number): string {
@@ -36,7 +36,7 @@ export function IssuanceFlow() {
     return (
       <div className={`${styles.notice} ${styles.emptyState}`} role="status">
         <span className={styles.noticeIcon} aria-hidden="true">
-          <WalletIcon width={22} height={22} />
+          <WalletIcon width={20} height={20} />
         </span>
         <h2>Conecta tu wallet institucional</h2>
         <p>Para emitir credenciales necesitas conectar la wallet de tu institución con el botón de la parte superior.</p>
@@ -88,7 +88,7 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
     return (
       <div className={`${styles.notice} ${styles.blocked}`} role="alert">
         <span className={styles.blockedIcon} aria-hidden="true">
-          <XOctagonIcon width={22} height={22} />
+          <XOctagonIcon width={20} height={20} />
         </span>
         <h2>Institución no registrada</h2>
         <p>Esta wallet no está registrada como institución emisora. Contacta al administrador del protocolo.</p>
@@ -99,7 +99,7 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
     return (
       <div className={`${styles.notice} ${styles.blocked}`} role="alert">
         <span className={styles.blockedIcon} aria-hidden="true">
-          <XOctagonIcon width={22} height={22} />
+          <XOctagonIcon width={20} height={20} />
         </span>
         <h2>Institución suspendida</h2>
         <p>{issuer.name} está suspendida y no puede emitir credenciales mientras dure la suspensión.</p>

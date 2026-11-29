@@ -1,50 +1,71 @@
 .pageMain {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 40px 20px 64px;
+  padding: 28px 24px 48px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .pageHeader {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .pageHeader h1 {
-  font-size: clamp(26px, 5vw, 36px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 3.6vw, 32px);
+  line-height: 1.15;
 }
 
 .pageHeader p {
-  color: var(--muted);
-  line-height: 1.6;
-  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 65ch;
+}
+
+.specStrip {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.specStrip li {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   width: 100%;
 }
 
 .muted {
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
 }
 
 .eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--brand-primary);
 }
 
 .srOnly {
@@ -63,16 +84,15 @@
   align-items: center;
   gap: 14px;
   padding: 20px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
 }
 
 .issuerIdentity {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -80,18 +100,17 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--border));
-  color: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-primary);
 }
 
 .issuerCard h2 {
-  font-size: 20px;
-  margin: 4px 0;
-  letter-spacing: -0.015em;
+  font-size: 18px;
+  margin: 3px 0;
   overflow-wrap: anywhere;
 }
 
@@ -99,7 +118,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--accent);
+  color: var(--brand-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -119,32 +138,35 @@
 
 .counters > div {
   padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .counters dt {
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
 
 .counters dd {
-  margin-top: 4px;
-  font-size: 28px;
+  margin-top: 6px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }
 
 .counterActive dd {
-  color: var(--ok);
+  color: var(--status-valid-ink);
 }
 
 .counterRevoked dd {
-  color: var(--danger);
+  color: var(--status-error-ink);
 }
 
 .filters {
@@ -153,32 +175,31 @@
   gap: 12px;
   align-items: end;
   padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .filters label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
   min-width: 0;
 }
 
 .filters input,
 .filters select {
   font: inherit;
-  font-size: 14.5px;
-  min-height: 40px;
-  padding: 8px 10px;
+  font-size: 14px;
+  min-height: 38px;
+  padding: 7px 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   min-width: 0;
   width: 100%;
 }
@@ -190,46 +211,42 @@
   align-items: center;
   justify-content: center;
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--foreground);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--surface-subtle);
-}
-
-.btnDanger,
-.btnDangerSm {
-  border-color: color-mix(in oklab, var(--danger) 55%, var(--border));
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-
-.btnDanger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--accent-contrast);
+  border-color: var(--brand-primary);
+  background: var(--bg-hover);
 }
 
 .btnDangerSm {
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: 12px;
+  border-color: var(--status-error-border);
+  background: var(--status-error-bg);
+  color: var(--status-error-ink);
 }
 
 .btnDangerSm:hover:not(:disabled) {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--accent-contrast);
+  background: var(--status-error-ink);
+  border-color: var(--status-error-ink);
+  color: var(--text-on-brand);
+}
+
+.btnDanger {
+  background: var(--status-error-ink);
+  border-color: var(--status-error-ink);
+  color: var(--text-on-brand);
 }
 
 .btn:disabled,
@@ -239,26 +256,13 @@
   cursor: not-allowed;
 }
 
-.btn:focus-visible,
-.btnDanger:focus-visible,
-.btnDangerSm:focus-visible,
-.linkBtn:focus-visible,
-.copyBtn:focus-visible,
-.filters :focus-visible,
-.table a:focus-visible,
-.tableWrapper:focus-visible,
-.addressLink:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .linkBtn {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   background: none;
   border: 0;
-  color: var(--accent);
+  color: var(--brand-primary);
   cursor: pointer;
   text-decoration: underline;
   padding: 2px 4px;
@@ -270,17 +274,17 @@
 
 .noticeOk {
   padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--ok-soft);
-  border: 1px solid color-mix(in oklab, var(--ok) 35%, transparent);
-  color: var(--ok);
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  background: var(--status-valid-bg);
+  border: 1px solid var(--status-valid-border);
+  color: var(--status-valid-ink);
+  font-size: 13.5px;
   font-weight: 600;
 }
 
 .errorText {
-  color: var(--danger);
-  font-size: 14px;
+  color: var(--status-error-ink);
+  font-size: 13.5px;
 }
 
 .empty {
@@ -288,8 +292,8 @@
   text-align: center;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--muted);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
 }
 
 .emptyCard {
@@ -307,17 +311,17 @@
 .emptyIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--border));
-  color: var(--accent);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-primary);
 }
 
 .empty h2 {
-  color: var(--foreground);
-  font-size: 19px;
+  color: var(--text-primary);
+  font-size: 18px;
 }
 
 .badgeActive,
@@ -326,35 +330,36 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12.5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
   font-weight: 600;
   border: 1px solid transparent;
 }
 
 .badgeActive {
-  color: var(--ok);
-  background: var(--ok-soft);
-  border-color: color-mix(in oklab, var(--ok) 30%, transparent);
+  color: var(--status-valid-ink);
+  background: var(--status-valid-bg);
+  border-color: var(--status-valid-border);
 }
 
 .badgeRevoked {
-  color: var(--danger);
-  background: var(--danger-soft);
-  border-color: color-mix(in oklab, var(--danger) 30%, transparent);
+  color: var(--status-error-ink);
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
 }
 
 .badgeInfo {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--brand-primary);
+  background: var(--brand-surface);
+  border-color: var(--brand-border);
 }
 
 .badgeDot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 2px;
   background: currentColor;
 }
 
@@ -370,37 +375,38 @@
 }
 
 .hashCell code {
-  font-size: 13px;
+  font-size: 12.5px;
+  color: var(--text-primary);
 }
 
 .copyBtn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--foreground-secondary);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
   font: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .copyBtn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--brand-primary);
+  background: var(--brand-surface);
+  color: var(--brand-primary);
 }
 
 .tableWrapper {
   container-type: inline-size;
   overflow: auto;
   max-inline-size: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
 }
 
 .table {
@@ -413,28 +419,28 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: var(--surface-subtle);
+  background: var(--bg-subtle);
 }
 
 .table th,
 .table td {
   text-align: left;
-  padding: 13px 16px;
-  font-size: 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 
 .table th {
-  color: var(--muted);
+  color: var(--text-muted);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .table tbody tr:hover td {
-  background: var(--surface-subtle);
+  background: var(--bg-hover);
 }
 
 .table tbody tr:last-child td {
@@ -443,11 +449,14 @@
 
 .typeCell {
   font-weight: 600;
+  color: var(--text-primary);
 }
 
 .dateCell {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  color: var(--foreground-secondary);
+  color: var(--text-secondary);
 }
 
 .actions {
@@ -461,9 +470,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--brand-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -474,9 +483,9 @@
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  background: var(--surface-elevated);
-  color: var(--foreground);
-  box-shadow: var(--shadow-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-modal);
 }
 
 .dialog:modal {
@@ -486,8 +495,7 @@
 .dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(9 13 22 / 0.6);
-  backdrop-filter: blur(4px);
+  background: var(--backdrop-overlay);
 }
 
 .dialogBody {
@@ -507,16 +515,16 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--danger-soft);
-  color: var(--danger);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--status-error-bg);
+  border: 1px solid var(--status-error-border);
+  color: var(--status-error-ink);
 }
 
 .dialogHead h1 {
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  font-size: 18px;
 }
 
 .dialogContent {
@@ -527,18 +535,18 @@
 
 .dialogTarget {
   font-size: 14px;
-  color: var(--foreground-secondary);
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
 .warning {
   padding: 12px 14px;
-  border-inline-start: 3px solid var(--danger);
+  border: 1px solid var(--status-error-border);
   border-radius: var(--radius-sm);
-  background: var(--danger-soft);
+  background: var(--status-error-bg);
   font-size: 13.5px;
   line-height: 1.55;
-  color: var(--foreground);
+  color: var(--status-error-ink);
 }
 
 .dialogActions {
@@ -563,7 +571,7 @@
 
   .table tr {
     padding: 8px 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .table tbody tr:last-child {
@@ -582,8 +590,8 @@
 
   .table td::before {
     content: attr(data-label);
-    color: var(--muted);
-    font-size: 12.5px;
+    color: var(--text-muted);
+    font-size: 12px;
     font-weight: 600;
     text-align: left;
     flex: none;
@@ -605,7 +613,15 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 600px) {
+  .pageMain {
+    padding: 20px 16px 36px;
+  }
+
+  .pageHeader {
+    padding: 18px;
+  }
+
   .counters {
     grid-template-columns: 1fr;
   }
