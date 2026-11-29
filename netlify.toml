@@ -3,5 +3,8 @@
   command = "yarn build"
   publish = ".next"
 
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SOLANA_CLUSTER,NEXT_PUBLIC_SOLANA_RPC_URL,NEXT_PUBLIC_PROGRAM_ID,NEXT_PUBLIC_USE_MOCKS,NEXT_PUBLIC_ENABLE_VOICE"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
