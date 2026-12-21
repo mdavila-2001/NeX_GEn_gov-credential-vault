@@ -54,7 +54,7 @@ Discriminador: `[163, 33, 82, 244, 191, 35, 220, 78]` (`sha256("account:Credenti
 
 El panel institucional lista credenciales con `getProgramAccounts` + `memcmp { offset: 40, bytes: <issuer> }` + `memcmp { offset: 0, bytes: <discriminador> }`. **Por eso `issuer` debe quedar en el offset 40.**
 
-> ⚠️ **Supuesto a confirmar (Fernando):** `CredentialAccount.issuer` guarda la **pubkey de la wallet `authority`** (no la PDA `IssuerAccount`), para que `revoke_credential` pueda usar `has_one = issuer` contra un `Signer`.
+> ✅ **Confirmado:** `CredentialAccount.issuer` guarda la **pubkey de la wallet `authority`** (no la PDA `IssuerAccount`; ver `state.rs`, `issuer: authority`), de modo que `revoke_credential` usa `has_one = issuer` contra un `Signer`. Program ID en Devnet: `3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko`.
 
 ### 1.3 Instrucciones (orden de cuentas = orden en el struct `#[derive(Accounts)]`)
 

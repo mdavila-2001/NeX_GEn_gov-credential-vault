@@ -2,8 +2,9 @@ import "../zodConfig";
 import { z } from "zod";
 
 /**
- * 4 MiB: las Vercel Functions cortan cuerpos de petición/respuesta a 4,5 MB, así que el `.enc`
- * (que viaja por `/api/credentials/*`) debe caber holgadamente con la cabecera multipart.
+ * 4 MiB: las funciones serverless de Netlify limitan el payload de petición/respuesta (≈6 MB, y menos
+ * una vez codificado el cuerpo), así que el `.enc` (que viaja por
+ * `/api/credentials/*`) debe caber holgadamente con la cabecera multipart.
  */
 export const MAX_ENCRYPTED_BLOB_BYTES = 4 * 1024 * 1024;
 /** Margen para los campos y separadores multipart que acompañan al blob. */

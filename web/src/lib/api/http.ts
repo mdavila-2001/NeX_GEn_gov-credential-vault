@@ -16,7 +16,7 @@ export function serverError(context: string, err: unknown, publicMessage: string
   return NextResponse.json({ error: publicMessage }, { status });
 }
 
-/** IP del cliente tras el proxy de Vercel (`x-forwarded-for` → primer salto). */
+/** IP del cliente tras el proxy de Netlify (`x-forwarded-for` → primer salto). */
 export function clientIp(headers: Headers): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || headers.get("x-real-ip")?.trim() || "unknown";

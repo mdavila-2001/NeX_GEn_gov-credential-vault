@@ -82,4 +82,4 @@ flowchart LR
 1. Review & merge **PR #14** (`feat/devnet-integration → dev`) — automatically satisfies `#3`–`#13` with zero merge conflicts.
 2. Close stale PRs `#1` and `#2` targeting `main`.
 3. Merge the `docs/obsidian-vault` PR into `dev`.
-4. After live Vercel smoke check + recording final Demo URLs in `README.md`, perform final release PR **`dev → main`** before **22:30 BOT**.
+4. After live Netlify smoke check + recording final Demo URLs in `README.md`, perform final release PR **`dev → main`** before **22:30 BOT**.
