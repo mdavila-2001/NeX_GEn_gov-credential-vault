@@ -29,7 +29,7 @@ This Obsidian vault documents every architectural decision, implementation miles
 2. [[02 - Step-by-Step Build & Deployment Log]] — Chronological engineering log covering Anchor Playground upgrade, IDL export, Supabase PostgreSQL/Storage provisioning, Next.js 16 API proxies, and multi-agent integration fixes.
 3. [[03 - Verification & Test Results Ledger]] — Exact test suites, passing counts (`3/3` Rust, `7/7` live Solana Devnet, `90/90` Web Vitest, live Supabase roundtrip), and Explorer proof links.
 4. [[04 - Git Branches & Pull Requests Map]] — Complete branch topology, PR `#1`–`#14` inventory, and conflict-free merge sequence into `dev` and `main`.
-5. [[05 - Bolivia Hackathon Demo & Pre-Freeze Runbook]] — Exact 2.5-minute live demo script (`/`, `/emitir`, `/boveda`, `/verificar`, `/panel`), Vercel environment checklist, and remaining H4 freeze items.
+5. [[05 - Bolivia Hackathon Demo & Pre-Freeze Runbook]] — Exact 2.5-minute live demo script (`/`, `/emitir`, `/boveda`, `/verificar`, `/panel`), Netlify environment checklist, and remaining H4 freeze items.
 
 ---
 

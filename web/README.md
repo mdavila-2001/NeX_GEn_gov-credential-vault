@@ -12,7 +12,7 @@ yarn dev                     # http://localhost:3000
 ```
 
 `NEXT_PUBLIC_USE_MOCKS=true` ejecuta la UI sin Devnet ni Supabase (localStorage/IndexedDB). Es opt-in y está
-prohibido en el despliegue de producción de Vercel.
+prohibido en el despliegue de producción de Netlify.
 
 ## Verificación
 
