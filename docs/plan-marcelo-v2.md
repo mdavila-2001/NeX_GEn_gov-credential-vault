@@ -172,7 +172,8 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** comentarios resueltos y PR aprobado.
 
 ### M1.4 · Gherkin de las historias Must del cliente — Must
-- **Entregable:** sección "Gherkin" en `docs/esquemas-cliente-v2.md` (o archivo aparte) con escenarios para **A5, B1 (cliente), B2 (cliente), C3 y D1 (cliente)**.
+- **Estado:** `[~]` borrador listo en [`gherkin-cliente-v2.md`](gherkin-cliente-v2.md): 35 escenarios (A5 × 8, B1 × 6, B2 × 9, C3 × 5, D1 × 7). Falta la revisión de Fernando y del equipo.
+- **Entregable:** `docs/gherkin-cliente-v2.md` con escenarios para **A5, B1 (cliente), B2 (cliente), C3 y D1 (cliente)**.
 - **CA:**
   - [ ] Al menos un escenario feliz y uno de error por historia.
   - [ ] Reutiliza los 3 escenarios clave del plan maestro (§5) sin contradecirlos.
@@ -353,7 +354,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M1.1 | Wireframes Passkey / insignias / EXPIRADO | PRE-06 | 1 | Must | 4 ene | — | [~] |
 | M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
 | M1.3 | Revisión cliente del contrato v2 | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
-| M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [ ] |
+| M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [~] |
 | M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
 | M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
 | M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
