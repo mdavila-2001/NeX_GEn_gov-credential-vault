@@ -31,7 +31,7 @@ Marca el cambio cuando emitas (cluster y fecha). Al estrenar el Program ID v2 el
 | Archivo | Usado en v1 | Usado en v2 |
 |---|---|---|
 | `titulo-valido-01` a `04` | | |
-| `titulo-valido-05` | | |
+| `titulo-valido-05` | Devnet v1, 21 dic (`4qbPNV...`) | |
 | `titulo-revocar-01` a `03` | | |
 | `titulo-expirar-01` a `03` | | |
 | `instituto-no-verificado-01` a `02` | | |
