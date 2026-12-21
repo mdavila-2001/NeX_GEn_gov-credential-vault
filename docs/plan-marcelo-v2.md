@@ -137,7 +137,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Entregable:** wireframes (Figma, Excalidraw o imágenes en `docs/wireframes/`) para:
   1. **Registro de Passkey** en `/panel`: sin passkey → registrar → registrado (con etiqueta de dispositivo).
   2. **Compuerta biométrica** antes de emitir (`/emitir`) y revocar (`/panel`): reto de 60 s → aserción OK → se habilita la firma en la wallet.
-  3. **Insignias A5** en `/verificar`: `Dominio .edu.bo verificado`, `Federado` y `No verificado`.
+  3. **Insignias A5** en `/verificar`: `Dominio verificado` (con el dominio debajo), `Federado` y `No verificado`.
   4. **Estado `EXPIRADO`** en `/verificar`: con la fecha de vencimiento y el enlace a Explorer.
 - **CA:**
   - [ ] Cada pantalla cubre estados de carga, éxito y error (passkey cancelada, reto expirado, navegador sin WebAuthn, sin passkey registrada).
@@ -206,7 +206,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 
 ### M2.2 · PDFs ficticios institucionales para la demo final — Must
 - **Estado:** `[~]` set generado en [`docs/demo/pdfs/`](demo/pdfs/README.md): 18 PDF de una universidad ficticia (5 válidos con su copia alterada, 3 para revocar, 3 para expirar y 2 de un instituto sin dominio verificado). Generación reproducible con `generar.py` y huellas en `HUELLAS.json`. Falta emitirlos en Devnet (22 ene en adelante) y el visto bueno del equipo.
-- **Nota (dominio):** el plan habla de "Dominio .edu.bo verificado", pero ningún `.edu.bo` es nuestro: la demo usará un dominio propio para publicar `/.well-known/gov-vault.json`. Los PDF no incluyen el dominio. Hay que confirmar con Fernando que `verify-domain` no exige el sufijo `.edu.bo` y decidir el texto de la insignia en la demo.
+- **Nota (dominio):** el plan habla de "Dominio .edu.bo verificado", pero ningún `.edu.bo` es nuestro: la demo usará un dominio propio para publicar `/.well-known/gov-vault.json`. Los PDF no incluyen el dominio. Fernando confirmó el 21 dic que `verify-domain` no exige el sufijo `.edu.bo` (valida cualquier FQDN con anti-SSRF). La insignia dice "Dominio verificado" con el dominio debajo.
 - **Entregable:** set de PDFs de una universidad ficticia: uno válido, uno alterado, uno para revocar y uno para el caso `EXPIRADO` (vencimiento corto).
 - **CA:**
   - [x] Ningún PDF tiene nombres, CI ni datos reales.
@@ -214,7 +214,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.3 · Mapa de impacto v2 en el cliente — Must
-- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. H-6, H-9, H-10 y H-11 quedaron cerrados por Fernando el 21 dic (contrato v2). Falta el volcado de cuentas reales (5.4), que llega el 22 ene al correr `anchor test`, y responder H-12 y H-13.
+- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. H-6, H-9, H-10, H-11, H-12 y H-13 quedaron cerrados por Fernando el 21 dic. Falta solo el volcado de cuentas reales (5.4), que llega el 22 ene al correr `anchor test`.
 - **Nota (C-1):** Fernando pide para la Sem 4 "estructura de componentes y mocks de v2". Hasta el 22 ene se hace **en documentos** (lista de componentes, estados y fixtures JSON en `docs/`); el código se escribe desde el 22 ene.
 - **Entregable:** sección en `docs/esquemas-cliente-v2.md` con lo que se toca el Día 1:
   - `web/src/lib/solana/codecs.ts`: layouts v2 y discriminadores.
@@ -228,11 +228,11 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.4 · Entorno cero fricción — Must
-- **Estado:** `[~]` borrador en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md): `.env.example` v2, roles y fondos de las wallets de Devnet, dependencias revisadas el 21 dic (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y pasos para Supabase. WSL con Anchor 0.31.1 y las 7 pruebas ya funciona (Fernando, 21 dic). Falta que Fernando conteste el resto de la sección 6, conseguir los fondos (18–21 ene) y la prueba de humo del 21 ene.
+- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo, generar y fondear W4, W5 y W6 (18–21 ene) y la prueba de humo del 21 ene.
 - **CA:**
-  - [ ] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos.
+  - [x] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos. Nombres y formatos confirmados por Fernando (21 dic).
   - [ ] Wallets de prueba en Devnet con fondos, coordinadas con Fernando.
-  - [ ] Dependencias candidatas revisadas: versión, licencia y `yarn npm audit` (`@simplewebauthn/browser`). Se instalan el 22 ene, no antes.
+  - [x] Dependencias candidatas revisadas: versión, licencia y `yarn npm audit` (`@simplewebauthn/browser`). Se instalan el 22 ene, no antes.
   - [ ] Supabase de desarrollo accesible desde local.
 - **DoD:** DoD general.
 
@@ -290,9 +290,9 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 
 **M3.4 · Insignias de confianza (A5) — Must**
 - **CA:**
-  - [ ] `/verificar` muestra `Dominio .edu.bo verificado`, `Federado` o `No verificado` según `verification_tier`.
+  - [ ] `/verificar` muestra `Dominio verificado`, `Federado` o `No verificado` según `verification_tier`.
   - [ ] Un emisor `SelfClaimed` nunca muestra la insignia verde: una wallet cualquiera no puede hacerse pasar por una universidad.
-  - [ ] Incluye el flujo de verificación de dominio `.edu.bo` en `/panel` (llama a `verify-domain`) y muestra el estado del trámite.
+  - [ ] Incluye el flujo de verificación de dominio en `/panel` (llama a `verify-domain`) y muestra el estado del trámite.
 - **DoD:** DoD general.
 
 **M3.5 · Estado `EXPIRADO` (D1, cliente) — Must**
