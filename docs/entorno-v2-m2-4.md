@@ -1,6 +1,6 @@
 # Entorno cero fricción v2 (M2.4)
 
-> **Estado:** borrador del 21 dic 2026. Es solo documentación: el `.env.example` de abajo se copia a `web/.env.example` el 22 ene, junto con el resto del código v2. Los nombres de las variables del servidor (`WEBAUTHN_*`, `DOMAIN_VERIFIER_*`) son una **propuesta** que Fernando debe confirmar, porque los endpoints son suyos.
+> **Estado:** borrador del 21 dic 2026 (actualizado tras la respuesta de Fernando sobre WSL). Es solo documentación: el `.env.example` de abajo se copia a `web/.env.example` el 22 ene, junto con el resto del código v2. Los nombres de las variables del servidor (`WEBAUTHN_*`, `DOMAIN_VERIFIER_*`) son una **propuesta** que Fernando debe confirmar, porque los endpoints son suyos.
 
 **Objetivo:** que el 22 ene a las 00:00 nadie pierda tiempo con claves, fondos, dependencias o accesos. La salida es el punto "Entorno WSL/Devnet/Supabase sin bloqueos" del checklist DoR (gate del 21 ene).
 
@@ -159,7 +159,7 @@ curl -s -o /dev/null -w "%{http_code}\n" "$SUPABASE_URL/rest/v1/issuers?select=i
 3. **Dominio de la demo:** ¿nos quedamos con el `netlify.app` actual (la Passkey queda atada a ese RP ID) o hay un dominio propio?
 4. **Wallets:** ¿te parecen bien los roles W1 a W6 y quién custodia cada una? ¿Quién pide los SOL de W1 y W2?
 5. **Supabase:** ¿proyecto separado para desarrollo o el mismo?
-6. **WSL (PRE-05):** ¿ya corre `anchor test`? Para el gate del 21 ene necesitamos que confirmes la versión de Solana CLI y Anchor (0.31.1) y que `solana config get` apunte a Devnet.
+6. ~~**WSL (PRE-05):**~~ **Respondida el 21 dic.** Fernando dejó andando Rust, Solana/Agave y Anchor 0.31.1 en WSL Ubuntu, con `anchor build` y las 7 pruebas pasando contra `solana-test-validator`. Falta solo anotar la versión exacta de Solana CLI y comprobar que `solana config get` apunte a Devnet.
 
 ## 7. Prueba de humo del 21 ene (gate DoR)
 
@@ -169,4 +169,6 @@ curl -s -o /dev/null -w "%{http_code}\n" "$SUPABASE_URL/rest/v1/issuers?select=i
 - [ ] La llave del verificador está en Netlify como variable secreta y no aparece en el repo.
 - [ ] La consulta de Supabase de 5.2 devuelve `200`.
 - [ ] El dominio de la demo está fijado y `WEBAUTHN_RP_ID` coincide con él.
-- [ ] Fernando confirmó WSL, `anchor test` y el despliegue previsto del 22 ene.
+- [x] WSL, `anchor build` y las 7 pruebas contra `solana-test-validator`: confirmado por Fernando el 21 dic.
+- [ ] Versión de Solana CLI anotada y `solana config get` apuntando a Devnet.
+- [ ] Despliegue previsto del 22 ene confirmado.
