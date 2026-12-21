@@ -174,7 +174,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** comentarios resueltos y PR aprobado.
 
 ### M1.4 · Gherkin de las historias Must del cliente — Must
-- **Estado:** `[~]` borrador listo en [`gherkin-cliente-v2.md`](gherkin-cliente-v2.md): 36 escenarios (A5 × 9, B1 × 6, B2 × 9, C3 × 5, D1 × 7). Falta la revisión de Fernando y del equipo.
+- **Estado:** `[~]` borrador listo en [`gherkin-cliente-v2.md`](gherkin-cliente-v2.md): 40 escenarios (A5 × 10, B1 × 7, B2 × 10, C3 × 5, D1 × 8). Falta la revisión de Fernando y del equipo.
 - **Entregable:** `docs/gherkin-cliente-v2.md` con escenarios para **A5, B1 (cliente), B2 (cliente), C3 y D1 (cliente)**.
 - **CA:**
   - [ ] Al menos un escenario feliz y uno de error por historia.
@@ -205,14 +205,16 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** resultado anotado aquí con fecha y commit.
 
 ### M2.2 · PDFs ficticios institucionales para la demo final — Must
+- **Estado:** `[~]` set generado en [`docs/demo/pdfs/`](demo/pdfs/README.md): 18 PDF de una universidad ficticia (5 válidos con su copia alterada, 3 para revocar, 3 para expirar y 2 de un instituto sin dominio verificado). Generación reproducible con `generar.py` y huellas en `HUELLAS.json`. Falta emitirlos en Devnet (22 ene en adelante) y el visto bueno del equipo.
+- **Nota (dominio):** el plan habla de "Dominio .edu.bo verificado", pero ningún `.edu.bo` es nuestro: la demo usará un dominio propio para publicar `/.well-known/gov-vault.json`. Los PDF no incluyen el dominio. Hay que confirmar con Fernando que `verify-domain` no exige el sufijo `.edu.bo` y decidir el texto de la insignia en la demo.
 - **Entregable:** set de PDFs de una universidad ficticia: uno válido, uno alterado, uno para revocar y uno para el caso `EXPIRADO` (vencimiento corto).
 - **CA:**
-  - [ ] Ningún PDF tiene nombres, CI ni datos reales.
-  - [ ] Cubren las tomas del video (§4, Día 3): `.edu.bo` → Passkey → emisión → QR/verificar → alteración de 1 byte → expirado/revocado.
+  - [x] Ningún PDF tiene nombres, CI ni datos reales.
+  - [x] Cubren las tomas del video (§4, Día 3): `.edu.bo` → Passkey → emisión → QR/verificar → alteración de 1 byte → expirado/revocado.
 - **DoD:** DoD general.
 
 ### M2.3 · Mapa de impacto v2 en el cliente — Must
-- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. Falta que Fernando entregue el volcado de cuentas reales (5.4) y cierre H-6 (texto que firma la wallet), H-9, H-10 y H-11.
+- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. H-6, H-9, H-10 y H-11 quedaron cerrados por Fernando el 21 dic (contrato v2). Falta el volcado de cuentas reales (5.4), que llega el 22 ene al correr `anchor test`, y responder H-12 y H-13.
 - **Nota (C-1):** Fernando pide para la Sem 4 "estructura de componentes y mocks de v2". Hasta el 22 ene se hace **en documentos** (lista de componentes, estados y fixtures JSON en `docs/`); el código se escribe desde el 22 ene.
 - **Entregable:** sección en `docs/esquemas-cliente-v2.md` con lo que se toca el Día 1:
   - `web/src/lib/solana/codecs.ts`: layouts v2 y discriminadores.
@@ -361,7 +363,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [~] |
 | M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
 | M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
-| M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
+| M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [~] |
 | M2.3 | Mapa de impacto v2 en el cliente | DoR | 2 | Must | 21 ene | M1.2 | [~] |
 | M2.4 | Entorno cero fricción | DoR | 2 | Must | 21 ene | Fernando | [ ] |
 | M2.5 | Apoyo 2.ª ola + guion | PRE-03/07 | 2 | Should | 16 ene | M0.2 | [ ] |

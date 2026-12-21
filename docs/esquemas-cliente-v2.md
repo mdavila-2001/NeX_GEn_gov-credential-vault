@@ -208,7 +208,7 @@ export function trustBadge(tier: VerificationTier): TrustBadge {
 
 ### 2.1 Veredicto del verificador
 
-Se extiende el `VerificationOutcome` de `verify.ts`. En v1 el orden de decisión es: huella inexistente → emisor no verificado → revocada → válida. En v2 se agrega **EXPIRADO al final**:
+Se extiende el `VerificationOutcome` de `verify.ts`. En v1 el orden de decisión es: huella inexistente → emisor no verificado → revocada → válida. En v2 se agregan **EXPIRADO** y **EMISOR SUSPENDIDO** (H-10, cerrado por Fernando). Orden final: `EMISOR NO VERIFICADO > REVOCADO > EXPIRADO > EMISOR SUSPENDIDO > VÁLIDO`.
 
 | Orden | Condición | Veredicto (`status`) | Insignia |
 |---|---|---|---|
@@ -216,7 +216,8 @@ Se extiende el `VerificationOutcome` de `verify.ts`. En v1 el orden de decisión
 | 2 | `verification_tier = SelfClaimed` (o no se pudo leer el emisor) | `UNVERIFIED_ISSUER` | — |
 | 3 | `status = Revoked` | `REVOKED` | según el tier |
 | 4 | `expires_at ≠ 0` y `< ahora` | `EXPIRED` | según el tier |
-| 5 | resto | `VALID` | según el tier |
+| 5 | tier verificado pero `is_active = false` | `SUSPENDED_ISSUER` | según el tier |
+| 6 | resto | `VALID` | según el tier |
 
 ```ts
 export type VerificationResultV2 = "VALID" | "TAMPERED" | "REVOKED" | "EXPIRED";
@@ -230,7 +231,7 @@ export interface CredentialDetailsV2 {
 }
 ```
 
-En v1 la señal de "emisor verificado" viene de `issuers.is_verified` en Supabase. En v2 pasa a ser el `verification_tier` **on-chain**. Hay que decidir si el directorio de Supabase sigue siendo un requisito adicional o solo una fuente de nombre legal (ver huecos, sección 4).
+En v1 la señal de "emisor verificado" viene de `issuers.is_verified` en Supabase. En v2 es el `verification_tier` **on-chain** (cerrado, H-4): `tier != SelfClaimed`. `is_active = false` con tier verificado da `SUSPENDED_ISSUER`, distinto de `UNVERIFIED_ISSUER`. Supabase queda como directorio de nombres.
 
 ---
 
@@ -250,7 +251,7 @@ const base58SignatureSchema = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,90}$/, 
 export const nonceSchema = z.string().regex(/^[0-9a-f]{64}$/, "nonce inválido");
 
 export const challengePurposeSchema = z.enum(["siws", "webauthn", "dns"]);
-export const gatedActionSchema = z.enum(["issue", "revoke"]);
+export const gatedActionSchema = z.enum(["issue", "revoke", "renew"]);
 export type GatedAction = z.infer<typeof gatedActionSchema>;
 
 /** TTL del `nonce` y del token de confirmación biométrica, en segundos. */
@@ -265,16 +266,31 @@ Entrega un reto de un solo uso (TTL 60 s). Lo piden SIWS, WebAuthn y la verifica
 export const challengeRequestSchema = z.object({
   wallet_address: walletAddressSchema,
   purpose: challengePurposeSchema,
+  /** Solo cuando el reto queda atado a un documento. */
+  doc_hash_hex: docHashHexSchema.optional(),
 });
 
 export const challengeResponseSchema = z.object({
   nonce: nonceSchema,
   /** Segundos Unix en que vence. */
   expires_at: z.number().int().positive(),
-  /** Mensaje exacto que la wallet debe firmar (SIWS). */
+  /** Texto exacto que la wallet debe firmar (SIWS). El cliente no lo reconstruye. */
   message: z.string().min(1),
 });
 ```
+
+**Qué firma la wallet (cerrado, H-6).** La wallet firma los bytes UTF-8 exactos de `message`: `signMessage(new TextEncoder().encode(message))`. No se firma `challenge_b64u` ni se rearma el texto en el cliente. El servidor lo genera con este formato (el mismo de v1):
+
+```text
+gov-credential-vault:auth
+purpose:<siws|webauthn|dns>
+wallet:<wallet_address>
+nonce:<64 hex>
+expires_at:<segundos Unix>
+doc_hash_hex:<64 hex o "none">
+```
+
+La firma viaja en base58 en el campo `signature`. Consecuencia para el cliente: `buildUploadAuthMessage` y `createUploadAuth` de v1 (`lib/api/uploadAuth.ts`) dejan de armar el texto; pasan a pedir el reto y firmar lo que reciben.
 
 | Código | Cuándo |
 |---|---|
@@ -309,6 +325,7 @@ export const registerOptionsRequestSchema = z.object({
 /** `register/verify`: entrega la credencial creada por el dispositivo. */
 export const registerVerifyRequestSchema = z.object({
   wallet_address: walletAddressSchema,
+  nonce: nonceSchema,
   device_label: deviceLabelSchema,
   response: webauthnResponseSchema,
 });
@@ -337,6 +354,13 @@ export const authenticateOptionsRequestSchema = z.object({
   wallet_address: walletAddressSchema,
   doc_hash_hex: docHashHexSchema,
   action: gatedActionSchema,
+});
+
+/** `authenticate/options`: opciones para el dispositivo y el reto atado a `wallet + doc_hash + acción`. */
+export const authenticateOptionsResponseSchema = z.object({
+  options: z.record(z.string(), z.unknown()),
+  nonce: nonceSchema,
+  expires_at: z.number().int().positive(),
 });
 
 export const authenticateVerifyRequestSchema = authenticateOptionsRequestSchema.extend({
@@ -381,6 +405,17 @@ export const verifyDomainResponseSchema = z.object({
   status: z.literal("verified"),
   tier: z.literal("DomainVerified"),
   verified_at: z.number().int().positive(),
+  domain: domainSchema,
+  /** Transacción `verify_issuer` firmada por `domain_verifier`. */
+  tx_signature: z.string().min(1),
+});
+
+/** `GET /api/issuers/verify-domain?wallet_address=…` (Should). Si no se implementa, se lee el tier on-chain. */
+export const verifyDomainStatusSchema = z.object({
+  status: z.enum(["NONE", "PENDING", "VERIFIED", "REJECTED", "FAILED"]),
+  domain: domainSchema.optional(),
+  tx_signature: z.string().optional(),
+  verified_at: z.number().int().positive().optional(),
 });
 ```
 
@@ -400,7 +435,7 @@ El upload de v1 ya exige `wallet`, `issued_at` y `signature` (ventana de 5 min),
 
 ```ts
 export const uploadAuthV2Schema = z.object({
-  wallet: walletAddressSchema,
+  wallet_address: walletAddressSchema,
   /** Reto de servidor de un solo uso (reemplaza a `issued_at`). */
   nonce: nonceSchema,
   signature: base58SignatureSchema,
@@ -432,7 +467,50 @@ El servidor recalcula el veredicto contra la cadena (como hoy), así que el clie
 
 El hash de la aserción WebAuthn (`webauthn_assertion_hash` o `webauthn_challenge_hash`, decisión C-4) lo calcula y guarda **el servidor** al verificar la confirmación biométrica. No viaja en ningún payload del cliente.
 
-### 3.7 `GET /api/issuers` y `GET /api/issuers/{wallet}`
+### 3.7 Passkeys de una wallet (H-9, cerrado)
+
+```ts
+/** `GET /api/webauthn/passkeys?wallet_address=…`: público, sin firma. No expone etiquetas ni identificadores. */
+export const passkeyCountResponseSchema = z.object({
+  has_passkey: z.boolean(),
+  count: z.number().int().nonnegative(),
+});
+
+/** `POST /api/webauthn/passkeys` (Should): exige SIWS válido; devuelve la lista para gestionar dispositivos. */
+export const passkeyListRequestSchema = z.object({
+  wallet_address: walletAddressSchema,
+  nonce: nonceSchema,
+  signature: base58SignatureSchema,
+});
+
+export const passkeyListResponseSchema = z.object({
+  has_passkey: z.boolean(),
+  passkeys: z.array(
+    z.object({ id: z.string().min(1), device_label: deviceLabelSchema, created_at: z.number().int().positive() }),
+  ),
+});
+```
+
+Qué implica para las pantallas: la consulta pública alcanza para el bloqueo "Primero registra tu dispositivo" (B2.8) y para mostrar "2 dispositivos registrados". Ver los nombres de los dispositivos cuesta **una firma de la wallet**, así que en Seguridad del operador la lista queda detrás de un botón "Ver mis dispositivos".
+
+### 3.8 `POST /api/issuance-logs` (H-11, cerrado)
+
+Auditoría interna de revocar y renovar. **No pide segunda firma de mensaje**: el servidor valida el `webauthn_token` y comprueba on-chain la transacción.
+
+```ts
+export const issuanceLogRequestSchema = z.object({
+  doc_hash_hex: docHashHexSchema,
+  wallet_address: walletAddressSchema,
+  action: z.enum(["revoke", "renew"]),
+  /** Firma de la transacción ya confirmada en Devnet. */
+  tx_signature: base58SignatureSchema,
+  webauthn_token: z.string().min(32),
+});
+```
+
+Orden en el cliente al revocar: confirmación con Passkey (token) → firma de la transacción en la wallet (único popup) → `POST /api/issuance-logs` con la `tx_signature`. Códigos: `201 { id }`, `400`, `401`, `403`, `409`, `410`.
+
+### 3.9 `GET /api/issuers` y `GET /api/issuers/{wallet}`
 
 ```ts
 export const issuerProfileV2Schema = z.object({
@@ -479,7 +557,7 @@ export const issuerProfileV2Schema = z.object({
 - [x] `issuer` sigue en el offset 40 en `CredentialAccount`.
 - [x] Los bloques TypeScript compilan con el `tsconfig` del proyecto (comprobado el 21 dic 2026 contra `main`).
 - [x] Cada campo mapeado 1:1 contra `docs/contrato-onchain-v2.md` (borrador del PR #20; ver 4.4).
-- [ ] Revisado por Fernando (E-1 a E-7 y H-1 a H-4).
+- [x] Revisado por Fernando (E-1 a E-7 y H-1 a H-11; ver 4.4).
 
 ### 4.4 Contraste con el borrador del contrato (PR #20)
 
@@ -506,12 +584,23 @@ Respuestas de Fernando a las preguntas de la revisión (21 dic):
 | H-7 | `OperatorAccount`: seeds con la PDA del emisor, campo `issuer` con la wallet | **A propósito.** El cliente deriva con `["operator", issuer_pda, operator]` y compara `OperatorAccount.issuer` con la `authority`. |
 | H-8 | `webauthn_assertion_hash` en el log público | **Se sacó.** Queda en `issuance_audit_logs` (cerrada), que se llena en `POST /api/credentials/upload` y en `POST /api/issuance-logs` (revocar y renovar). |
 
-Preguntas que siguen abiertas:
+Cierre de las preguntas de M2.3 (Fernando, 21 dic; documentado en `contrato-onchain-v2.md`, secciones 1.4, 2.3 y 2.4):
 
-- **H-6 · Texto que firma la wallet (SIWS).** El contrato pide `nonce` y `signature_b58`, pero no dice qué se firma: ni si es el texto o los bytes de `challenge_b64u`. Hoy el cliente firma `gov-credential-vault:upload\ndoc_hash_hex:…\nwallet:…\nissued_at:…` (v1). Hay que fijarlo antes del día 1.
-- **H-9 · Etiquetas de dispositivo públicas.** `GET /api/webauthn/passkeys` no pide firma, así que cualquiera que conozca una wallet puede ver las etiquetas ("Laptop de Posgrado"). Conviene exigir SIWS o limitar la respuesta.
-- **H-10 · Emisor suspendido.** Con `is_active == false`, ¿`/verificar` muestra "EMISOR NO VERIFICADO" o un mensaje propio de institución suspendida?
-- **H-11 · Dos firmas al revocar.** Revocar pide la firma del mensaje (SIWS), la de la transacción y luego `POST /api/issuance-logs`. Los wireframes muestran una sola confirmación; hay que decidir si el log de revocación puede ir sin firma extra de mensaje.
+| # | Pregunta | Respuesta |
+|---|---|---|
+| H-6 | Texto que firma la wallet | **Cerrado.** El servidor devuelve `message` y la wallet firma sus bytes UTF-8 exactos. El formato está en 3.1. |
+| H-9 | Etiquetas de dispositivo públicas | **Cerrado.** `GET /api/webauthn/passkeys` devuelve solo `{ has_passkey, count }`. La lista con etiquetas es `POST /api/webauthn/passkeys` con SIWS (3.7). |
+| H-10 | Emisor suspendido | **Cerrado.** Veredicto propio `EMISOR SUSPENDIDO`. Precedencia: `EMISOR NO VERIFICADO > REVOCADO > EXPIRADO > EMISOR SUSPENDIDO > VÁLIDO`. |
+| H-11 | Dos firmas al revocar | **Cerrado.** `POST /api/issuance-logs` no pide segunda firma de mensaje (3.8). |
+
+También confirmado: el volcado hexadecimal de cuentas reales llega el 22 ene al correr `anchor test` (5.4), y los PDF de demo se reemiten con el Program ID v2 (M2.2).
+
+Ajustes a los esquemas por el contrato actualizado: `renew` entra en las acciones protegidas, el reto acepta `doc_hash_hex`, `register/verify` suma `nonce`, la respuesta de `verify-domain` suma `domain` y `tx_signature`, y el campo de la wallet en el upload se llama `wallet_address`.
+
+Preguntas nuevas:
+
+- **H-12 · Registro de `EMISOR SUSPENDIDO`.** `verification_logs` solo admite `VALID`, `TAMPERED`, `REVOKED` y `EXPIRED`. Igual que `UNVERIFIED_ISSUER`, `SUSPENDED_ISSUER` no se registra salvo que se amplíe el `CHECK`. ¿Se deja sin registrar?
+- **H-13 · Lista de dispositivos.** Ver las etiquetas cuesta una firma de wallet. Propuesta del cliente: mostrar la cantidad sin firmar y la lista detrás de un botón. Si no, hay que firmar al abrir Seguridad del operador.
 
 ---
 
@@ -548,16 +637,16 @@ Contexto comprobado el 21 dic en npm: existen `codama` 1.11.1, `@codama/nodes-fr
 | 8 | `lib/solana/repository.ts` | `IssueCredentialParams` suma `expiresAt`. `VaultErrorCode` suma los errores 6005–6010. La interfaz suma `getClusterTime()`. | S | 1 |
 | 9 | `lib/solana/rpc.ts` | `CREDENTIAL_ACCOUNT_SIZE` pasa de `223n` a `263n`. `ANCHOR_ERROR_BY_CODE` suma 6005–6010. Implementa `getClusterTime()` (sysvar `Clock` o `getBlockTime`). El filtro `memcmp` del emisor no cambia. | M | 1 |
 | 10 | `lib/solana/mock.ts` | Guarda los campos nuevos, valida `expires_at`, tiene un reloj simulado inyectable y un `tier` por emisor (`setMockIssuer` acepta tier). Por defecto, el emisor de demo debe quedar en un tier que permita probar `SelfClaimed` y `DomainVerified`. | M | 1 |
-| 11 | `components/verifier/verify.ts` | Nuevo veredicto `EXPIRED`. Orden: emisor no verificado, revocado, expirado, válido. La confianza del emisor sale del tier on-chain (`tier != SelfClaimed` e `is_active`), no de `issuers.is_verified` (H-4, resuelto). Necesita leer la `IssuerAccount`. Necesita la hora del cluster. | L | 2 |
-| 12 | `components/verifier/VerificationResultCard.tsx`, `VoiceReadButton.tsx` | Tarjeta nueva para `EXPIRED`, fila "Vigente hasta", etiqueta del tier. Texto nuevo para el audio. | M | 2 |
-| 13 | `components/vault/openVault.ts`, `CredentialView.tsx` | `issuerVerified` y `revoked` pasan a derivarse del tier y suman `expired`. | M | 2 |
+| 11 | `components/verifier/verify.ts` | Nuevos veredictos `EXPIRED` y `SUSPENDED_ISSUER`. Orden: emisor no verificado, revocado, expirado, emisor suspendido, válido. La confianza del emisor sale del tier on-chain (`tier != SelfClaimed` e `is_active`), no de `issuers.is_verified` (H-4, resuelto). Necesita leer la `IssuerAccount`. Necesita la hora del cluster. | L | 2 |
+| 12 | `components/verifier/VerificationResultCard.tsx`, `VoiceReadButton.tsx` | Tarjetas nuevas para `EXPIRED` y `SUSPENDED_ISSUER`, fila "Vigente hasta", etiqueta del tier. Texto nuevo para el audio. | M | 2 |
+| 13 | `components/vault/openVault.ts`, `CredentialView.tsx` | `issuerVerified` y `revoked` pasan a derivarse del tier y suman `expired` y `issuerSuspended`. | M | 2 |
 | 14 | `lib/crypto/index.ts` (línea 148) y `components/vault/VaultViewer.tsx` (línea 99) | **C3.** `importKeyB64u` importa con `extractable = true` y `["encrypt","decrypt"]`. Para la bóveda debe ser `extractable = false` y `["decrypt"]`. Probablemente dos funciones: una para emitir (necesita cifrar) y otra para abrir. | M | 2 |
 | 15 | `lib/api/schemas.ts` (línea 45), `lib/api/client.ts` | `verificationResultSchema` suma `"EXPIRED"`; sin `webauthn_assertion_hash` (H-8: se sacó del log público). | S | 2 |
 | 16 | `lib/api/verificationVerdict.ts`, `lib/api/issuerDirectory.ts`, `app/api/verification-logs/route.ts` | El veredicto del servidor repite las reglas del cliente (incluido el orden y el reloj de Solana). `isVerifiedIssuer` pasa a leer la cadena (tier e `is_active`); Supabase solo da el nombre (H-4). Debe coincidir con la restricción SQL nueva de Fernando. | L | 2 |
-| 17 | `lib/api/uploadAuth.ts`, `uploadAuthServer.ts`, `app/api/credentials/upload/route.ts`, `components/issuance/issueFlow.ts` | Hoy la firma lleva `issued_at` con ventana de 5 minutos. v2 usa un `nonce` pedido a `/api/auth/challenge` (60 s, un solo uso) **y** un `webauthn_token`. Cambia el mensaje firmado (H-6), el formulario y los dos lados. Revocar suma una llamada a `POST /api/issuance-logs` después de la transacción (H-11). | L | 1–2 |
+| 17 | `lib/api/uploadAuth.ts`, `uploadAuthServer.ts`, `app/api/credentials/upload/route.ts`, `components/issuance/issueFlow.ts` | Hoy la firma lleva `issued_at` con ventana de 5 minutos. v2 usa un `nonce` pedido a `/api/auth/challenge` (60 s, un solo uso) **y** un `webauthn_token`. El cliente ya no arma el texto a firmar: pide el reto y firma los bytes UTF-8 de `message` (H-6). Cambian el formulario y los dos lados. Revocar suma una llamada a `POST /api/issuance-logs` con la `tx_signature` y el token, sin segunda firma de mensaje (H-11). | L | 1–2 |
 | 18 | `components/issuance/IssuanceFlow.tsx`, `IssueSuccess.tsx` | Campo "Vigencia" (permanente o fecha) y `expiresAt` en la emisión. | M | 2 |
 | 19 | `components/panel/PanelClient.tsx`, `panelLogic.ts`, `RevokeDialog.tsx` | Estado "Expirada" en la insignia y en los filtros; contadores; confirmación con Passkey antes de revocar; insignia del tier del emisor. | L | 2 |
-| 20 | Archivos nuevos: cliente WebAuthn, panel de Seguridad del operador, diálogo de confirmación | Falta la dependencia `@simplewebauthn/browser`; no está en `package.json`. | L | 1–2 |
+| 20 | Archivos nuevos: cliente WebAuthn, panel de Seguridad del operador, diálogo de confirmación | Falta la dependencia `@simplewebauthn/browser`; no está en `package.json`. Seguridad del operador usa `GET /api/webauthn/passkeys` (cantidad) y, tras una firma, `POST` (lista) (H-9). | L | 1–2 |
 | 21 | `components/layout/*` | **El layout ya tiene barra lateral** (`SiteHeader.tsx` es un `<aside>`). Los wireframes la simplifican (sin códigos ni insignias en la navegación) y agregan "Credenciales emitidas" y "Seguridad del operador" bajo el Panel. Es cambio de estilo y de `navItems.ts`, no de estructura. | M | 2 |
 
 ### 5.3 Tests existentes que cambian
@@ -569,14 +658,14 @@ Contexto comprobado el 21 dic en npm: existen `codama` 1.11.1, `@codama/nodes-fr
 | `lib/solana/instructions/issue.test.ts` (3 casos) | Cuentas y datos de `issue_credential` | Cuentas nuevas, orden nuevo, `expires_at` |
 | `lib/solana/instructions/revoke.test.ts` (línea 20) | `credential` e `issuer` en ese orden | 5 cuentas |
 | `lib/solana/config.test.ts` | Usa la constante `DEPLOYED_PROGRAM_ID`, no el texto | Pasa solo; se agrega un caso para v2 |
-| `components/verifier/verify.test.ts` | Veredictos `TAMPERED`, `UNVERIFIED_ISSUER`, `REVOKED`, `VALID` | Agregar `EXPIRED`, borde exacto, y precedencia |
+| `components/verifier/verify.test.ts` | Veredictos `TAMPERED`, `UNVERIFIED_ISSUER`, `REVOKED`, `VALID` | Agregar `EXPIRED`, `SUSPENDED_ISSUER`, borde exacto y la precedencia completa |
 | `components/vault/openVault.test.ts` | `revoked`, `issuerVerified` | Agregar `expired`, tier |
 | `components/panel/panelLogic.test.ts` | Contadores y filtros activa/revocada | Agregar expirada |
 | `lib/crypto/crypto.test.ts` (línea 35) | La llave importada es `extractable` | Para la bóveda: `exportKey` debe fallar |
 | `lib/api/verificationVerdict.test.ts`, `app/api/__tests__/routes.test.ts` | Veredicto del servidor y subida con `issued_at` | `EXPIRED`; nonce y token WebAuthn |
 | `components/issuance/issueFlow.test.ts` | Subida con la firma de v1 | Firma y token nuevos |
 
-Tests nuevos: codecs de `RootConfig` y `OperatorAccount`; PDAs `config` y `operator`; reloj (`ahora == expires_at` sigue válida, `ahora == expires_at + 1` expirada); `expires_at = 0` nunca vence; precedencia REVOCADO sobre EXPIRADO.
+Tests nuevos: codecs de `RootConfig` y `OperatorAccount`; PDAs `config` y `operator`; reloj (`ahora == expires_at` sigue válida, `ahora == expires_at + 1` expirada); `expires_at = 0` nunca vence; precedencia completa (no verificado > revocado > expirado > suspendido > válido).
 
 ### 5.4 Vectores de prueba con bytes reales
 
