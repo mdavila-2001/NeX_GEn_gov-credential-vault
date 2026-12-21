@@ -228,11 +228,11 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.4 · Entorno cero fricción — Must
-- **Estado:** `[~]` borrador en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md): `.env.example` v2, roles y fondos de las wallets de Devnet, dependencias revisadas el 21 dic (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y pasos para Supabase. WSL con Anchor 0.31.1 y las 7 pruebas ya funciona (Fernando, 21 dic). Falta que Fernando conteste el resto de la sección 6, conseguir los fondos (18–21 ene) y la prueba de humo del 21 ene.
+- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo, generar y fondear W4, W5 y W6 (18–21 ene) y la prueba de humo del 21 ene.
 - **CA:**
-  - [ ] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos.
+  - [x] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos. Nombres y formatos confirmados por Fernando (21 dic).
   - [ ] Wallets de prueba en Devnet con fondos, coordinadas con Fernando.
-  - [ ] Dependencias candidatas revisadas: versión, licencia y `yarn npm audit` (`@simplewebauthn/browser`). Se instalan el 22 ene, no antes.
+  - [x] Dependencias candidatas revisadas: versión, licencia y `yarn npm audit` (`@simplewebauthn/browser`). Se instalan el 22 ene, no antes.
   - [ ] Supabase de desarrollo accesible desde local.
 - **DoD:** DoD general.
 
