@@ -272,6 +272,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.5 · Apoyo a la 2.ª ola de entrevistas y al guion — Should
+- **Estado:** `[~]` borrador en [`demo/apoyo-entrevistas-m2-5.md`](demo/apoyo-entrevistas-m2-5.md): prueba local de `/verificar` (escritorio y móvil), hallazgos de la demo v1, lista previa a cada entrevista, revisión de textos con vocabulario para el guion y columnas de métricas. Depende de M0.1 a M0.3, que siguen abiertas. Faltan la fecha y el formato de cada entrevista y el borrador del guion del video.
 - **CA:**
   - [ ] La demo `/verificar` funciona en cada entrevista agendada (5–16 ene).
   - [ ] Textos de interfaz revisados con el guion del video del 3.er integrante.
