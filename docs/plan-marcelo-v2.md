@@ -83,7 +83,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** demo validada + kit de entrevista + hoja de métricas.
 
 ### M0.1 · Validar la demo v1 en Netlify (PRE-02) — Must
-- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla; antes hay que emitir el PDF válido en v1 (M0.2) y resolver quién controla la wallet del emisor demo de v1.
+- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. El 21 dic `/api/issuers` respondía 500 (Supabase pausado); Fernando lo reactivó y emitió `titulo-valido-05` en v1 (datos en `validacion-v1.md`). Falta que Marcelo confirme que `/api/issuers` responde 200 y haga la prueba en la URL pública.
 - **Entregable:** registro corto de la prueba en `docs/demo/validacion-v1.md` (fecha, URL, navegador, resultado, capturas).
 - **CA:**
   ```gherkin
@@ -101,7 +101,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Depende de:** URL de Netlify desplegada con `NEXT_PUBLIC_USE_MOCKS=false`.
 
 ### M0.2 · Kit de demo para entrevistas — Must
-- **Estado:** `[~]` borrador del guion de 10 minutos en [`demo/guion-entrevista.md`](demo/guion-entrevista.md) (demo de 2 minutos, cuatro métricas y las dos preguntas del plan maestro). El set de PDFs está en [`demo/pdfs/`](demo/pdfs/README.md). Falta emitir el PDF válido en v1 (hay una pregunta abierta con Fernando sobre la wallet del emisor demo) y que el 3.er integrante revise el guion.
+- **Estado:** `[~]` borrador del guion de 10 minutos en [`demo/guion-entrevista.md`](demo/guion-entrevista.md) (demo de 2 minutos, cuatro métricas y las dos preguntas del plan maestro). El set de PDFs está en [`demo/pdfs/`](demo/pdfs/README.md). El PDF válido `titulo-valido-05` ya está emitido en v1 por Fernando desde la wallet del emisor demo (21 dic; datos en `validacion-v1.md`). Falta además que el 3.er integrante revise el guion.
 - **Entregable:** 2 PDFs de prueba (válido y alterado en 1 carácter) y un guion de 2 min en `docs/demo/guion-entrevista.md`.
 - **CA:**
   - [ ] El PDF válido está emitido on-chain en Devnet y verifica VÁLIDO.

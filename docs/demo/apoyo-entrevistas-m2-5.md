@@ -40,7 +40,7 @@ Se levantó la demo v1 en local en **modo mock** (`NEXT_PUBLIC_USE_MOCKS=true`),
 2. **El botón "Conectar wallet" se ve en `/verificar`.** El texto dice "No necesitas wallet", pero el botón está arriba a la derecha. Una persona curiosa puede tocarlo y salirse del guion. El guion debe decir que no lo toquen.
 3. **Hay mucha jerga** (ver sección 5). La entrevista es "sin jerga técnica" (plan maestro §6.2); el guion tiene que traducir en voz alta.
 4. **La guía de dictámenes lista tres estados.** En v1 no existe `EXPIRADO`. Si el guion habla de vigencia, es v2.
-5. **Resultado `EMISOR NO VERIFICADO` en v1** depende de la tabla `issuers` de Supabase. Si el emisor del PDF de prueba no está marcado como verificado, el entrevistado verá ese veredicto en vez de `VÁLIDO`. Hay que comprobarlo con el PDF real antes de cada ronda.
+5. **Resultado `EMISOR NO VERIFICADO` en v1** depende de la tabla `issuers` de Supabase. Si el emisor del PDF de prueba no está marcado como verificado, **o si Supabase no responde**, el entrevistado verá ese veredicto en vez de `VÁLIDO`: el código trata un fallo del directorio como emisor no confiable. El 21 dic `/api/issuers` en Netlify respondía 500, con el proyecto probablemente pausado (ver [`validacion-v1.md`](validacion-v1.md), sección 2.1). Hay que comprobarlo con el PDF real antes de cada ronda.
 
 **Decisión pendiente para Marcelo:** ¿se retocan los textos de v1 antes de las entrevistas? **Recomendación: no.** Cambiar `web/src` mueve `main` respecto de la etiqueta `v1.0.0-baseline`, rompe el criterio de M0.4 ("apunta a lo desplegado") y compite con la regla de no escribir código v2 antes del 22 ene. Con un guion que traduzca el vocabulario se cubre lo mismo. Si el equipo prefiere cambiar, que sea una rama aparte con solo textos y se despliegue a propósito.
 
@@ -51,7 +51,7 @@ Se levantó la demo v1 en local en **modo mock** (`NEXT_PUBLIC_USE_MOCKS=true`),
 - [ ] Arrastrar el **PDF alterado**: debe salir `ALTERADO / NO REGISTRADO`.
 - [ ] Repetirlo en el celular, con el PDF ya descargado (en una entrevista presencial, sin depender del correo).
 - [ ] Si Solana tarda o falla, el mensaje es "No pudimos consultar Solana. Revisa tu conexión…". Plan B: **capturas del resultado correcto** y un video corto de respaldo, guardados en el equipo.
-- [ ] Revisar que el proyecto de Supabase de la demo no esté pausado (el plan gratuito puede pausar por inactividad).
+- [ ] Comprobar que `https://nex-gen-governance-credentials.netlify.app/api/issuers` responde `200` (si responde 500, Supabase está pausado o mal configurado; sin eso el PDF válido sale como emisor no verificado).
 - [ ] Cerrar `/emitir`, `/panel` y cualquier pestaña con una wallet conectada. El entrevistado solo ve `/verificar`.
 - [ ] Anotar la hora y si hubo algún fallo, aunque se resuelva.
 
