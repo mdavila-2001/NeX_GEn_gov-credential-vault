@@ -1,6 +1,6 @@
 # Plan de Marcelo — v2 (Solana Latam Hackathon)
 
-> Fuente: [`plan-maestro-v2-sprints.md`](plan-maestro-v2-sprints.md). Este documento extrae **todo lo que le toca a Marcelo** (Frontend / Criptografía / QA) y lo divide en **hitos → subtareas**, cada una con criterios de aceptación (CA) y Definition of Done (DoD).
+> Fuentes: [`plan-maestro-v2-sprints.md`](plan-maestro-v2-sprints.md) y el plan técnico de Fernando, [`plan-v2-seguridad-y-cuentas.md`](plan-v2-seguridad-y-cuentas.md). Este documento extrae **todo lo que le toca a Marcelo** (Frontend / Criptografía / QA) y lo divide en **hitos → subtareas**, cada una con criterios de aceptación (CA) y Definition of Done (DoD).
 
 - **Periodo:** 14 dic 2026 – 25 ene 2027.
 - **Regla de la hackathon:** **ningún archivo de código fuente v2 antes del viernes 22 ene 2027, 00:00.** Los hitos 0–2 son solo documentación, validación y preparación. El hito 3 se planifica ahora y se ejecuta durante la hackathon.
@@ -24,6 +24,58 @@
 
 ---
 
+## Alineación con el plan técnico de Fernando
+
+El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–D4) que el plan maestro. Esta sección recoge qué le asigna a Marcelo, qué necesita Marcelo de él y dónde difieren los dos planes.
+
+### Lo que Fernando asigna a Marcelo → subtarea
+
+| Fernando | Tarea (Marcelo) | Subtarea |
+|---|---|---|
+| Sem 1 | Revisar el flujo de entrevista en la demo v1 (carga rápida en Netlify) | M0.1 |
+| Sem 2 | Pruebas con usuarios reales y notas de fricción UX | M1.5 |
+| Sem 3 | Wireframes/mockups en Figma o Canva: Passkey, verificación `.edu.bo`, `EXPIRADO` | M1.1 |
+| Sem 4 | "Estructura de componentes y mocks de v2" | M2.3 (ver conflicto C-1) |
+| Freeze | Checklist de pruebas Vitest base | M2.1 |
+| Día 1 | B1 registro WebAuthn + B2 compuerta en `/emitir` y `/panel` | M3.2, M3.3 |
+| Día 2 | A5 insignias, D1 `EXPIRADO`, D2 export W3C VC, C3 `extractable: false`, flujo DNS `.edu.bo` | M3.4, M3.5, M3.9, M3.6 |
+| Día 3 | QR embebible/descargable y verificación E2E contra Devnet real | M3.7, M3.8 |
+| Día 4 | Merge final y verificación en vivo en la URL pública | M3.10 |
+
+### Lo que Marcelo necesita de Fernando (dependencias)
+
+| Entrega de Fernando | Cuándo | Bloquea |
+|---|---|---|
+| `docs/contrato-onchain-v2.md` (cuentas, offsets, discriminadores, instrucciones) | antes del 4 ene | M1.2, M1.3, M2.3 |
+| Tag `v1.0.0-baseline` y README v1 con links reales (PRE-01 / D4) | esta semana | M0.4 |
+| Reglas del evento confirmadas (¿se permite evolucionar v1 → v2?, track, 3 miembros) | antes del 5 ene | todo el Hito 3 |
+| SQL v2 (`operator_passkeys`, `domain_verifications`, `expires_at`) y spec de `/.well-known/gov-vault.json` | 4 ene | M1.2, M3.2 |
+| Program ID v2 desplegado en Devnet + IDL | 22 ene (Día 1) | M3.1 |
+| Endpoints `/api/webauthn/*`, `/api/auth/challenge`, `verify-domain` | 22–23 ene | M3.2, M3.3, M3.4 |
+| Wallets Devnet con SOL y entorno WSL probado | 18–21 ene | M2.4, M3.8 |
+
+### Diferencias entre los dos planes (decisiones pendientes)
+
+| # | Tema | Plan maestro | Plan de Fernando | Propuesta |
+|---|---|---|---|---|
+| C-1 | Mocks/estructura de v2 antes del 22 ene | Cero código v2 antes del 22 ene 00:00 | Sem 4: Marcelo prepara "estructura de componentes y mocks de v2" (aunque su propia regla de oro dice que el código v2 va del 22 al 25) | Antes del 22 ene solo documentos: wireframes y fixtures en `docs/`. El código se escribe desde el 22. Confirmar con las bases del evento. |
+| C-2 | Días de la semana | 22 ene = viernes … 25 ene = lunes | Día 1 = **jueves** 22 … Día 4 = **domingo** 25 | El calendario correcto de 2027 es viernes 22 – lunes 25 (verificado). Corregir en el plan de Fernando. |
+| C-3 | Autenticación de `upload` (C1) | SIWS **y** token WebAuthn de un solo uso | "Firma de wallet autorizada **o** sesión WebAuthn válida" | Exigir ambas (es lo que dice el criterio del plan maestro y lo que M3.3 prueba). Confirmar con Fernando. |
+| C-4 | Nombre del hash de auditoría (B3) | `webauthn_assertion_hash` | `webauthn_challenge_hash` | Unificar el nombre en el contrato v2 y en el SQL. |
+| C-5 | Rama final | `feat/v2-solana-latam → main` | `dev → main` con ramas `feat/v2-*` desde `dev` | Decidir una sola. Hoy existen `origin/dev` y `origin/main`. |
+| C-6 | Privilegios de `verify_issuer` (A1/A2/A3) | `RootConfig` con `admin` (frío) y `domain_verifier` (llave de servidor acotada) + anti-SSRF | Solo `admin`; el endpoint "dispara aprobación federada" | Adoptar `domain_verifier` y anti-SSRF (ADR-03). El cliente solo muestra el resultado, pero cambia el contrato v2. |
+| C-7 | Multi-operador (A4) | `OperatorAccount` on-chain (`can_issue`, `can_revoke`), Should | Roles `issuer`/`revoker`/`auditor`, "Next.js API + Supabase / Anchor", Media | Mantener Should, solo si todo lo Must está en verde (Día 3). |
+| C-8 | Prioridad de C3 | Must | Media | Se mantiene como Must: es un cambio pequeño. |
+| C-9 | Día de D2 (export W3C VC) | Could, Día 3 | Día 2 | Mantener Could en el Día 3; no debe competir con el flujo de Must del Día 2. |
+| C-10 | PDFs de la demo | Sin PII | "PDFs universitarios reales" (Sem 1) | Formato y aspecto de documentos universitarios, con datos ficticios. Nunca PII real. |
+
+### Estado actual del v1 que afecta a v2 (verificado en el código)
+- **C1 ya está a medias:** `POST /api/credentials/upload` valida `Content-Length` antes de leer el cuerpo (`MAX_UPLOAD_REQUEST_BYTES`) y exige una firma Ed25519 de la wallet sobre el `doc_hash` con ventana de 5 min. Falta el reto de servidor (`nonce`, un solo uso) y el token WebAuthn.
+- **B4 (`secp256r1`):** el plan de Fernando lo condiciona a Anchor ≥ 0.30; el programa v1 ya usa Anchor 0.31.1. Sigue siendo *Won't* en el plan maestro.
+- **No hay dependencias de WebAuthn** en `web/package.json`; se instalan el 22 ene.
+
+---
+
 ## Hito 0 — Cierre v1 y demo para entrevistas (Sprint 0)
 
 **Objetivo:** dejar la demo v1 lista para las entrevistas en Santa Cruz.
@@ -43,6 +95,7 @@
   - [ ] Funciona en escritorio y en móvil.
   - [ ] Sin errores en la consola del navegador.
   - [ ] No pide conectar wallet en `/verificar`.
+  - [ ] Carga rápida (el plan de Fernando pide asegurarlo en Netlify): anotar el tiempo hasta el resultado.
 - **DoD:** DoD general + capturas guardadas para el README.
 - **Depende de:** URL de Netlify desplegada con `NEXT_PUBLIC_USE_MOCKS=false`.
 
@@ -50,7 +103,7 @@
 - **Entregable:** 2 PDFs de prueba (válido y alterado en 1 carácter) y un guion de 2 min en `docs/demo/guion-entrevista.md`.
 - **CA:**
   - [ ] El PDF válido está emitido on-chain en Devnet y verifica VÁLIDO.
-  - [ ] Los PDFs no contienen datos personales reales.
+  - [ ] Los PDFs imitan documentos universitarios, pero con datos ficticios (decisión C-10); ningún dato personal real.
   - [ ] El guion sigue el Mom Test: el entrevistado **solo toca `/verificar`**, nunca `/emitir`.
   - [ ] El guion incluye las 2 preguntas sin jerga del plan maestro (§6.2).
 - **DoD:** DoD general.
@@ -125,6 +178,14 @@
   - [ ] Cada escenario se puede convertir directamente en un test de Vitest o E2E.
 - **DoD:** DoD general. Cuenta para el DoR.
 
+### M1.5 · Registro de fricciones UX (del plan de Fernando, Sem 2) — Should
+- **Entregable:** `docs/demo/fricciones-ux.md`: tabla con fecha, quién probó, pantalla, fricción observada y propuesta.
+- **CA:**
+  - [ ] Se anotan las fricciones de las pruebas con usuarios reales (botones, textos, Passkeys).
+  - [ ] Cada fricción se marca como "resuelta en v1", "se resuelve en v2 (M3.x)" o "descartada".
+  - [ ] Sin datos personales de quienes probaron (solo rol: p. ej. "coordinador de posgrado").
+- **DoD:** DoD general. Las fricciones alimentan los wireframes de M1.1.
+
 ---
 
 ## Hito 2 — Freeze pre-hackathon y DoR (Sprint 2)
@@ -147,6 +208,7 @@
 - **DoD:** DoD general.
 
 ### M2.3 · Mapa de impacto v2 en el cliente — Must
+- **Nota (C-1):** Fernando pide para la Sem 4 "estructura de componentes y mocks de v2". Hasta el 22 ene se hace **en documentos** (lista de componentes, estados y fixtures JSON en `docs/`); el código se escribe desde el 22 ene.
 - **Entregable:** sección en `docs/esquemas-cliente-v2.md` con lo que se toca el Día 1:
   - `web/src/lib/solana/codecs.ts`: layouts v2 y discriminadores.
   - `web/src/lib/solana/pda.ts`: PDAs `config` y `operator`.
@@ -200,7 +262,8 @@
 - **CA:**
   - [ ] `/panel` registra una passkey con `@simplewebauthn/browser` contra `/api/webauthn/register/*`.
   - [ ] Muestra la etiqueta del dispositivo.
-  - [ ] Ningún dato biométrico sale del dispositivo.
+  - [ ] Ningún dato biométrico sale del dispositivo ni se guarda: el servidor solo almacena `credential_id`, `public_key` y `counter` en `operator_passkeys`.
+  - [ ] No se entrena ni se usa reconocimiento facial propio (regla Zero-PII del plan de Fernando).
 - **DoD:** DoD general + test del flujo con el servidor simulado.
 
 ### Día 2 — sábado 23 ene
@@ -214,12 +277,14 @@
   Y solo tras validar la aserción en el servidor se habilitan el upload y la firma en Solana
   ```
   - [ ] Si el reto expira o se cancela, no se sube nada ni se pide firma.
+  - [ ] La aserción se verifica en el servidor con un reto de un solo uso (TTL 60 s) y el upload exige además la firma de la wallet (decisión C-3).
 - **DoD:** DoD general + test de regresión para "token reutilizado → rechazado".
 
 **M3.4 · Insignias de confianza (A5) — Must**
 - **CA:**
   - [ ] `/verificar` muestra `Dominio .edu.bo verificado`, `Federado` o `No verificado` según `verification_tier`.
-  - [ ] Un emisor `SelfClaimed` nunca muestra la insignia verde.
+  - [ ] Un emisor `SelfClaimed` nunca muestra la insignia verde: una wallet cualquiera no puede hacerse pasar por una universidad.
+  - [ ] Incluye el flujo de verificación de dominio `.edu.bo` en `/panel` (llama a `verify-domain`) y muestra el estado del trámite.
 - **DoD:** DoD general.
 
 **M3.5 · Estado `EXPIRADO` (D1, cliente) — Must**
@@ -245,6 +310,8 @@
   - [ ] Botón "Descargar QR" que baja un PNG.
   - [ ] Al escanearlo, abre `/boveda#c=…&k=…` y verifica.
   - [ ] La llave solo viaja en el fragmento.
+  - [ ] El QR se puede pegar dentro del PDF o compartir (p. ej. LinkedIn), como pide el plan de Fernando.
+  - [ ] Si Fernando entrega el Blink `/api/actions/verify/[doc_hash_hex]` (D3b, Could), el QR puede apuntar a él; si no, apunta a `/verificar`.
 - **DoD:** DoD general.
 - **Depende de:** M3.5.
 
@@ -258,7 +325,8 @@
 **M3.9 · Exportar W3C VC 2.0 en `/boveda` (D2) — Could**
 - Solo si todo lo Should está en verde.
 - **CA:**
-  - [ ] Descarga un JSON válido según el modelo de datos VC 2.0, sin PII.
+  - [ ] Botón "Exportar JSON (W3C VC)" que descarga un JSON válido según el modelo de datos VC 2.0, sin PII.
+  - [ ] Incluye `issuer` (DID `did:sol:devnet:…` o el dominio verificado), `credentialSubject` (hash y metadatos locales), `credentialStatus` y la prueba Solana.
   - [ ] Referencia el `doc_hash` y la PDA on-chain.
 - **DoD:** DoD general.
 
@@ -266,7 +334,7 @@
 
 **M3.10 · Merge final y smoke test — Must**
 - **CA:**
-  - [ ] PR `feat/v2-solana-latam → main` mergeado con todo el DoD en verde.
+  - [ ] PR de la rama v2 a `main` mergeado (`feat/v2-solana-latam` según el plan maestro; Fernando propone `dev → main`: decisión C-5) con todo el DoD en verde.
   - [ ] Smoke test en incógnito sobre el último deploy de Netlify.
   - [ ] Todo listo **mínimo 2 h antes de las 23:59** para el envío.
 - **DoD:** tag `v2.0.0` creado (con Fernando).
@@ -285,6 +353,7 @@
 | M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
 | M1.3 | Revisión cliente del contrato v2 | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
 | M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [ ] |
+| M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
 | M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
 | M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
 | M2.3 | Mapa de impacto v2 en el cliente | DoR | 2 | Must | 21 ene | M1.2 | [ ] |

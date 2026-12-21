@@ -1,6 +1,6 @@
 # Capa 1 (cliente) — reparto de tareas de Marcelo
 
-> Planificación v2 (hitos, criterios de aceptación y DoD): [`plan-marcelo-v2.md`](plan-marcelo-v2.md). Plan maestro: [`plan-maestro-v2-sprints.md`](plan-maestro-v2-sprints.md).
+> Planificación v2 (hitos, criterios de aceptación y DoD): [`plan-marcelo-v2.md`](plan-marcelo-v2.md). Plan maestro: [`plan-maestro-v2-sprints.md`](plan-maestro-v2-sprints.md). Plan técnico de Fernando: [`plan-v2-seguridad-y-cuentas.md`](plan-v2-seguridad-y-cuentas.md).
 
 Base común: rama `ccr-e2399fa3-qm44e1` (fundación + contrato en `docs/contrato-onchain.md`).
 Cada tarea se trabaja en su propia rama y **sólo toca sus archivos**, para que los merges no choquen.
