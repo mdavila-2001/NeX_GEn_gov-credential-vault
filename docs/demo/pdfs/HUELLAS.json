@@ -1,0 +1,114 @@
+{
+  "generado_con": "reportlab 5.0.1",
+  "nota": "Las huellas son las de los PDF versionados. No regenerar tras emitirlos en Devnet.",
+  "archivos": [
+    {
+      "archivo": "instituto-no-verificado-01.pdf",
+      "caso": "no-verificado",
+      "bytes": 4404,
+      "sha256": "d58cad6de5bc7af5adae119941a026b95c3ac7514a52bb0cb4f857f535677a98"
+    },
+    {
+      "archivo": "instituto-no-verificado-02.pdf",
+      "caso": "no-verificado",
+      "bytes": 4401,
+      "sha256": "652c3f8385823dc6b9be742b50a1c7286567dc431a6a0003c641cffe73671cca"
+    },
+    {
+      "archivo": "titulo-alterado-01.pdf",
+      "caso": "alterado",
+      "bytes": 4352,
+      "sha256": "0a6d352a31a0f7bde7364a555043ae41bb55fb60a11fe9e58c1420f4fcb62008"
+    },
+    {
+      "archivo": "titulo-alterado-02.pdf",
+      "caso": "alterado",
+      "bytes": 4356,
+      "sha256": "e75f000ddb84eb3dafad17220fc87f1f7162021f3a202b0b6ece515da282c10e"
+    },
+    {
+      "archivo": "titulo-alterado-03.pdf",
+      "caso": "alterado",
+      "bytes": 4357,
+      "sha256": "fac5a5095303f7d99800744025710e7e82a9f7f6a345835621543ccf95dd8236"
+    },
+    {
+      "archivo": "titulo-alterado-04.pdf",
+      "caso": "alterado",
+      "bytes": 4349,
+      "sha256": "9abd1eeb4254747ab6b6819178255402c9cf286c8ece44c1a101d380dfbd7b97"
+    },
+    {
+      "archivo": "titulo-alterado-05.pdf",
+      "caso": "alterado",
+      "bytes": 4353,
+      "sha256": "82921334d19deefbfa8f7de149b394e456150a604031bd6578b40fe9d1da9779"
+    },
+    {
+      "archivo": "titulo-expirar-01.pdf",
+      "caso": "expirar",
+      "bytes": 4355,
+      "sha256": "d4275db4f000d917dd51a02df0213f15acb7bcb598e8e2b056a694ba2e324425"
+    },
+    {
+      "archivo": "titulo-expirar-02.pdf",
+      "caso": "expirar",
+      "bytes": 4356,
+      "sha256": "a0cdcaadf4f90bf994034736f95fb83a5f50e922d16352dc6628a07e147294c0"
+    },
+    {
+      "archivo": "titulo-expirar-03.pdf",
+      "caso": "expirar",
+      "bytes": 4351,
+      "sha256": "b785d76473e79efae6e2d3a441b62c0d148910263f195210ede3353244198604"
+    },
+    {
+      "archivo": "titulo-revocar-01.pdf",
+      "caso": "revocar",
+      "bytes": 4356,
+      "sha256": "0537e0e7137038883d91a839ec7355ca452b52f7db559e9d3c34181cfb355a96"
+    },
+    {
+      "archivo": "titulo-revocar-02.pdf",
+      "caso": "revocar",
+      "bytes": 4354,
+      "sha256": "64c98e05e664239b48eb8f66666ab2c881e9e5ae7bc3c4296210311053c76987"
+    },
+    {
+      "archivo": "titulo-revocar-03.pdf",
+      "caso": "revocar",
+      "bytes": 4362,
+      "sha256": "696603bcf6ae63112bafa46e36b1e06f024b52a3370f4da718e8c5c1dbbdc74d"
+    },
+    {
+      "archivo": "titulo-valido-01.pdf",
+      "caso": "valido",
+      "bytes": 4352,
+      "sha256": "df778cae5320247e054754dd3e02f326bbd669badabacc5e67672cf66112c987"
+    },
+    {
+      "archivo": "titulo-valido-02.pdf",
+      "caso": "valido",
+      "bytes": 4356,
+      "sha256": "b678ab6d039ccabb239a721fd804c9d227d204950bb2a7064f8579fd138a4dee"
+    },
+    {
+      "archivo": "titulo-valido-03.pdf",
+      "caso": "valido",
+      "bytes": 4357,
+      "sha256": "ab688525ba09f157a48dcd0e4c8e5605642f293692b070e80b424921dc59789f"
+    },
+    {
+      "archivo": "titulo-valido-04.pdf",
+      "caso": "valido",
+      "bytes": 4349,
+      "sha256": "5a8015a263b4d2b9774c0f2429dd7e4672ac1c87f7f5db71247e1263b1b76a3b"
+    },
+    {
+      "archivo": "titulo-valido-05.pdf",
+      "caso": "valido",
+      "bytes": 4353,
+      "sha256": "e5baf3dff0597d3f63408ba2a336c342c09f558aefb3eff6f16227e9ecad067b"
+    }
+  ]
+}
