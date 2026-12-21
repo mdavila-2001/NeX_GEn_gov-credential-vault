@@ -212,7 +212,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.3 · Mapa de impacto v2 en el cliente — Must
-- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. Falta que Fernando entregue el volcado de cuentas reales (5.4) y confirme H-1, H-2, H-4 y H-6.
+- **Estado:** `[~]` borrador listo en la sección 5 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md): decisión (codecs manuales primero, Codama después), 21 puntos de cambio, tests que cambian, vectores de prueba y riesgos. Falta que Fernando entregue el volcado de cuentas reales (5.4) y cierre H-6 (texto que firma la wallet), H-9, H-10 y H-11.
 - **Nota (C-1):** Fernando pide para la Sem 4 "estructura de componentes y mocks de v2". Hasta el 22 ene se hace **en documentos** (lista de componentes, estados y fixtures JSON en `docs/`); el código se escribe desde el 22 ene.
 - **Entregable:** sección en `docs/esquemas-cliente-v2.md` con lo que se toca el Día 1:
   - `web/src/lib/solana/codecs.ts`: layouts v2 y discriminadores.

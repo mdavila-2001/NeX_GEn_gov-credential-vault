@@ -495,13 +495,23 @@ Revisado el 21 dic 2026 contra `docs/contrato-onchain-v2.md` (PR #20, aún sin m
 | E-6 | **Confirmado.** Nombres de cuentas e instrucciones; discriminadores recalculados con SHA-256, todos coinciden. |
 | E-7 | **Pendiente.** El contrato deja `<PROGRAM_ID_V2_DEVNET>` hasta el 22 ene. |
 | H-3 | **Resuelto.** `issue_credential` recibe `expires_at: i64` como último argumento (`0` = sin vencimiento). |
-| H-1, H-2, H-4 | **Siguen abiertos.** El contrato no define listar Passkeys, estado de la verificación de dominio ni el destino de `issuers.is_verified`. |
+| H-1 | **Resuelto.** `GET /api/webauthn/passkeys?wallet_address=…` (Must) devuelve `{ has_passkey, passkeys: [{ id, device_label, created_at }] }`. |
+| H-2 | **Resuelto.** `GET /api/issuers/verify-domain?wallet_address=…` (Should) devuelve `status` (`NONE`, `PENDING`, `VERIFIED`, `REJECTED`, `FAILED`); si no se implementa, se lee el tier on-chain. |
+| H-4 | **Resuelto.** En v2 la confianza del emisor es 100 % on-chain: `verification_tier != SelfClaimed` e `is_active == true`. `public.issuers` queda como directorio de nombres y caché. |
 
-Preguntas nuevas que dejó la revisión:
+Respuestas de Fernando a las preguntas de la revisión (21 dic):
 
-- **H-6 · Texto que firma la wallet (SIWS).** El contrato pide `nonce` y `signature_b58`, pero no dice qué mensaje se firma. Hoy el cliente firma `gov-credential-vault:upload\ndoc_hash_hex:…\nwallet:…\nissued_at:…` (v1). Hay que fijar el texto nuevo (propósito, nonce, wallet, y `doc_hash_hex` cuando aplique) antes del día 1.
-- **H-7 · `OperatorAccount`.** Los seeds usan la PDA del emisor, pero el campo `issuer` guarda la wallet `authority`.
-- **H-8 · `webauthn_assertion_hash`** aparece en `/api/verification-logs`, que es público.
+| # | Pregunta | Respuesta |
+|---|---|---|
+| H-7 | `OperatorAccount`: seeds con la PDA del emisor, campo `issuer` con la wallet | **A propósito.** El cliente deriva con `["operator", issuer_pda, operator]` y compara `OperatorAccount.issuer` con la `authority`. |
+| H-8 | `webauthn_assertion_hash` en el log público | **Se sacó.** Queda en `issuance_audit_logs` (cerrada), que se llena en `POST /api/credentials/upload` y en `POST /api/issuance-logs` (revocar y renovar). |
+
+Preguntas que siguen abiertas:
+
+- **H-6 · Texto que firma la wallet (SIWS).** El contrato pide `nonce` y `signature_b58`, pero no dice qué se firma: ni si es el texto o los bytes de `challenge_b64u`. Hoy el cliente firma `gov-credential-vault:upload\ndoc_hash_hex:…\nwallet:…\nissued_at:…` (v1). Hay que fijarlo antes del día 1.
+- **H-9 · Etiquetas de dispositivo públicas.** `GET /api/webauthn/passkeys` no pide firma, así que cualquiera que conozca una wallet puede ver las etiquetas ("Laptop de Posgrado"). Conviene exigir SIWS o limitar la respuesta.
+- **H-10 · Emisor suspendido.** Con `is_active == false`, ¿`/verificar` muestra "EMISOR NO VERIFICADO" o un mensaje propio de institución suspendida?
+- **H-11 · Dos firmas al revocar.** Revocar pide la firma del mensaje (SIWS), la de la transacción y luego `POST /api/issuance-logs`. Los wireframes muestran una sola confirmación; hay que decidir si el log de revocación puede ir sin firma extra de mensaje.
 
 ---
 
@@ -538,13 +548,13 @@ Contexto comprobado el 21 dic en npm: existen `codama` 1.11.1, `@codama/nodes-fr
 | 8 | `lib/solana/repository.ts` | `IssueCredentialParams` suma `expiresAt`. `VaultErrorCode` suma los errores 6005–6010. La interfaz suma `getClusterTime()`. | S | 1 |
 | 9 | `lib/solana/rpc.ts` | `CREDENTIAL_ACCOUNT_SIZE` pasa de `223n` a `263n`. `ANCHOR_ERROR_BY_CODE` suma 6005–6010. Implementa `getClusterTime()` (sysvar `Clock` o `getBlockTime`). El filtro `memcmp` del emisor no cambia. | M | 1 |
 | 10 | `lib/solana/mock.ts` | Guarda los campos nuevos, valida `expires_at`, tiene un reloj simulado inyectable y un `tier` por emisor (`setMockIssuer` acepta tier). Por defecto, el emisor de demo debe quedar en un tier que permita probar `SelfClaimed` y `DomainVerified`. | M | 1 |
-| 11 | `components/verifier/verify.ts` | Nuevo veredicto `EXPIRED`. Orden: emisor no verificado, revocado, expirado, válido. La confianza del emisor sale del tier on-chain, no de `issuers.is_verified` (depende de H-4). Necesita la hora del cluster. | L | 2 |
+| 11 | `components/verifier/verify.ts` | Nuevo veredicto `EXPIRED`. Orden: emisor no verificado, revocado, expirado, válido. La confianza del emisor sale del tier on-chain (`tier != SelfClaimed` e `is_active`), no de `issuers.is_verified` (H-4, resuelto). Necesita leer la `IssuerAccount`. Necesita la hora del cluster. | L | 2 |
 | 12 | `components/verifier/VerificationResultCard.tsx`, `VoiceReadButton.tsx` | Tarjeta nueva para `EXPIRED`, fila "Vigente hasta", etiqueta del tier. Texto nuevo para el audio. | M | 2 |
 | 13 | `components/vault/openVault.ts`, `CredentialView.tsx` | `issuerVerified` y `revoked` pasan a derivarse del tier y suman `expired`. | M | 2 |
 | 14 | `lib/crypto/index.ts` (línea 148) y `components/vault/VaultViewer.tsx` (línea 99) | **C3.** `importKeyB64u` importa con `extractable = true` y `["encrypt","decrypt"]`. Para la bóveda debe ser `extractable = false` y `["decrypt"]`. Probablemente dos funciones: una para emitir (necesita cifrar) y otra para abrir. | M | 2 |
-| 15 | `lib/api/schemas.ts` (línea 45), `lib/api/client.ts` | `verificationResultSchema` suma `"EXPIRED"`; campo opcional `webauthn_assertion_hash` según H-8. | S | 2 |
-| 16 | `lib/api/verificationVerdict.ts`, `lib/api/issuerDirectory.ts`, `app/api/verification-logs/route.ts` | El veredicto del servidor repite las reglas del cliente (incluido el orden y el reloj de Solana). `isVerifiedIssuer` cambia según H-4. Debe coincidir con la restricción SQL nueva de Fernando. | L | 2 |
-| 17 | `lib/api/uploadAuth.ts`, `uploadAuthServer.ts`, `app/api/credentials/upload/route.ts`, `components/issuance/issueFlow.ts` | Hoy la firma lleva `issued_at` con ventana de 5 minutos. v2 usa un `nonce` pedido a `/api/auth/challenge` (60 s, un solo uso) **y** un `webauthn_token`. Cambia el mensaje firmado (H-6), el formulario y los dos lados. | L | 1–2 |
+| 15 | `lib/api/schemas.ts` (línea 45), `lib/api/client.ts` | `verificationResultSchema` suma `"EXPIRED"`; sin `webauthn_assertion_hash` (H-8: se sacó del log público). | S | 2 |
+| 16 | `lib/api/verificationVerdict.ts`, `lib/api/issuerDirectory.ts`, `app/api/verification-logs/route.ts` | El veredicto del servidor repite las reglas del cliente (incluido el orden y el reloj de Solana). `isVerifiedIssuer` pasa a leer la cadena (tier e `is_active`); Supabase solo da el nombre (H-4). Debe coincidir con la restricción SQL nueva de Fernando. | L | 2 |
+| 17 | `lib/api/uploadAuth.ts`, `uploadAuthServer.ts`, `app/api/credentials/upload/route.ts`, `components/issuance/issueFlow.ts` | Hoy la firma lleva `issued_at` con ventana de 5 minutos. v2 usa un `nonce` pedido a `/api/auth/challenge` (60 s, un solo uso) **y** un `webauthn_token`. Cambia el mensaje firmado (H-6), el formulario y los dos lados. Revocar suma una llamada a `POST /api/issuance-logs` después de la transacción (H-11). | L | 1–2 |
 | 18 | `components/issuance/IssuanceFlow.tsx`, `IssueSuccess.tsx` | Campo "Vigencia" (permanente o fecha) y `expiresAt` en la emisión. | M | 2 |
 | 19 | `components/panel/PanelClient.tsx`, `panelLogic.ts`, `RevokeDialog.tsx` | Estado "Expirada" en la insignia y en los filtros; contadores; confirmación con Passkey antes de revocar; insignia del tier del emisor. | L | 2 |
 | 20 | Archivos nuevos: cliente WebAuthn, panel de Seguridad del operador, diálogo de confirmación | Falta la dependencia `@simplewebauthn/browser`; no está en `package.json`. | L | 1–2 |
@@ -584,7 +594,7 @@ El mayor riesgo del día 1 es un offset equivocado que solo se nota contra la re
 ### 5.6 Riesgos que salen del mapa
 
 - **Los documentos de v1 no se verán en v2.** Las PDAs dependen del Program ID, así que los PDF emitidos en v1 no existen en el programa nuevo. Hay que reemitir los PDF de demo con el programa v2 (ver M2.2). v1 sigue vivo en su despliegue congelado.
-- **Quién decide la confianza del emisor.** Hoy es `issuers.is_verified` en Supabase (H-4). Si pasa a ser el tier on-chain, `SelfClaimed` debe seguir mostrando "EMISOR NO VERIFICADO": la huella sola no prueba autenticidad institucional.
+- **Quién decide la confianza del emisor.** Decidido (H-4): el tier on-chain. `SelfClaimed` debe seguir mostrando "EMISOR NO VERIFICADO": la huella sola no prueba autenticidad institucional. El servidor y el cliente deben aplicar la misma regla.
 - **Reloj.** Verificar en el cliente y en el servidor con el reloj de Solana, no con `Date.now()`, para que coincida con lo que decide el programa.
 - **Variable de entorno en Netlify.** Si `NEXT_PUBLIC_PROGRAM_ID` está definida allí, hay que cambiarla o borrarla; si no, el sitio sigue hablando con v1.
 - **Presupuesto de tests.** La suite hoy tarda unos 2,7 s; los tests nuevos deben mantenerla bajo 10 s (M2.1).
