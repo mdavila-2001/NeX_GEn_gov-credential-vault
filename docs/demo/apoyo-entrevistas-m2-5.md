@@ -36,7 +36,7 @@ Se levantó la demo v1 en local en **modo mock** (`NEXT_PUBLIC_USE_MOCKS=true`),
 
 ## 3. Hallazgos en la demo v1 que afectan a las entrevistas
 
-1. **En el teléfono, el veredicto queda debajo de la primera pantalla.** Antes del resultado van la navegación a cuatro botones, el título "Verificador Criptográfico Público", los avisos y el bloque de explicación. El recuadro del veredicto empieza a unos 700 px del borde superior. Quien verifica desde el celular tiene que bajar para ver la respuesta. En v2 esto lo resuelve la estructura de los wireframes (S2, C3): veredicto en la primera pantalla.
+1. **En el teléfono, el veredicto queda debajo de la primera pantalla.** Antes del resultado van la navegación de cinco botones, el título "Verificador Criptográfico Público", los avisos y el bloque de explicación. El recuadro del veredicto empieza a unos 700 px del borde superior. Quien verifica desde el celular tiene que bajar para ver la respuesta. En v2 esto lo resuelve la estructura de los wireframes (S2, C3): veredicto en la primera pantalla.
 2. **El botón "Conectar wallet" se ve en `/verificar`.** El texto dice "No necesitas wallet", pero el botón está arriba a la derecha. Una persona curiosa puede tocarlo y salirse del guion. El guion debe decir que no lo toquen.
 3. **Hay mucha jerga** (ver sección 5). La entrevista es "sin jerga técnica" (plan maestro §6.2); el guion tiene que traducir en voz alta.
 4. **La guía de dictámenes lista tres estados.** En v1 no existe `EXPIRADO`. Si el guion habla de vigencia, es v2.
