@@ -83,6 +83,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** demo validada + kit de entrevista + hoja de métricas.
 
 ### M0.1 · Validar la demo v1 en Netlify (PRE-02) — Must
+- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla; antes hay que emitir el PDF válido en v1 (M0.2) y resolver quién controla la wallet del emisor demo de v1.
 - **Entregable:** registro corto de la prueba en `docs/demo/validacion-v1.md` (fecha, URL, navegador, resultado, capturas).
 - **CA:**
   ```gherkin
