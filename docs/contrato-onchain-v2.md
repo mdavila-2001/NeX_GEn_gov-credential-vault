@@ -107,8 +107,12 @@
 
 ### 1.4 Reglas de Tiempo, Expiración y Precedencia (`D1.4`–`D1.6`)
 
-1. **Precedencia de estados en `/verificar` y `/boveda` (`D1.4`):**
-   `Revoked` > `Expired` > `Active`. Si una credencial está revocada y además vencida, gana **`REVOCADO`**.
+1. **Precedencia de estados en `/verificar` y `/boveda` (`D1.4`, `A5.9`, `H-10`):**
+   **`EMISOR NO VERIFICADO` > `REVOCADO` > `EXPIRADO` > `EMISOR SUSPENDIDO` > `VÁLIDO`**.
+   - `verification_tier == SelfClaimed` ⇒ siempre **`EMISOR NO VERIFICADO`** (nunca insignia verde).
+   - `DomainVerified | FederatedRoot` + `status == Revoked` ⇒ **`REVOCADO`**.
+   - `DomainVerified | FederatedRoot` + `status == Active` + expirado ⇒ **`EXPIRADO`**.
+   - `DomainVerified | FederatedRoot` + `status == Active` + vigente + `IssuerAccount.is_active == false` ⇒ **`EMISOR SUSPENDIDO`** *(mensaje propio: institución verificada actualmente suspendida para nuevas operaciones; se distingue de `SelfClaimed`)*.
 2. **Regla estricta de vencimiento (`D1.5`):**
    Una credencial `Active` se considera **`EXPIRADO`** si y solo si:
    ```text
@@ -298,20 +302,40 @@ Formato JSON UTF-8 servido directamente con HTTP `200`, `Content-Type: applicati
   - `SelfClaimed (0)` ⇒ **`EMISOR NO VERIFICADO`** en `/verificar` y `/boveda` (nunca insignia verde).
 - La tabla `public.issuers` queda como **directorio de nombres y caché de metadatos** para `GET /api/issuers` (sincronizada automáticamente cuando `verify-domain` aprueba un dominio). `POST /api/credentials/upload` valida emisor/operador activo contra la cadena (o caché sincronizada), no por activación manual en BD.
 
-### 2.3 API Routes (`web/src/app/api/**`) — Payloads, TTL y Códigos HTTP
+### 2.3 Formato Canónico de Firma SIWS (`H-6`) y Sin Doble Firma en Revocación (`H-11`)
+
+1. **Mensaje exacto firmado por la wallet (`H-6`):**
+   `POST /api/auth/challenge` devuelve `{ nonce, expires_at, message }` (TTL 60 s). El cliente **no reconstruye** ni firma bytes binarios crudos de un challenge: firma directamente los bytes UTF-8 del campo `message` recibido (`signMessage(new TextEncoder().encode(message))`), generado determinísticamente por el servidor siguiendo la convención de `v1`:
+   ```text
+   gov-credential-vault:auth
+   purpose:<siws|webauthn|dns>
+   wallet:<wallet_address>
+   nonce:<nonce_64_hex>
+   expires_at:<unix_seconds>
+   doc_hash_hex:<doc_hash_hex|none>
+   ```
+   El servidor verifica la firma Ed25519 contra `TextEncoder().encode(stored_message)`, comprueba `used_at IS NULL && now <= expires_at` y marca `used_at = now`.
+
+2. **Una sola firma de wallet al revocar o renovar (`H-11`):**
+   `POST /api/issuance-logs` **no pide un segundo popup de firma SIWS** tras firmar la transacción en Solana. Autentica exigiendo `{ doc_hash_hex, wallet_address, action: "revoke" | "renew", tx_signature, webauthn_token }`, donde el servidor valida:
+   - Que `webauthn_token` sea válido, no usado y ligado a `(wallet_address, doc_hash_hex, action)`.
+   - Que `tx_signature` corresponda a una transacción confirmada en Devnet sobre `PROGRAM_ID_V2` firmada por `wallet_address` sobre la PDA `credential`.
+
+### 2.4 API Routes (`web/src/app/api/**`) — Payloads, TTL y Códigos HTTP
 
 | Ruta | Request | Response éxito | TTL / Reglas de seguridad | Códigos de error |
 |---|---|---|---|---|
-| `POST /api/auth/challenge` | `{ wallet_address, purpose: "siws" \| "webauthn" \| "dns", doc_hash_hex? }` | `200 { nonce, challenge_b64u, expires_at }` | `nonce` aleatorio de 32 bytes; **TTL 60 s**, un solo uso (`used_at`) | `400`, `429` |
-| `GET /api/webauthn/passkeys` *(Must)* | Query: `?wallet_address=<pubkey>` | `200 { has_passkey, passkeys: [{ id, device_label, created_at }] }` | Permite al cliente saber si mostrar `"Primero registra tu dispositivo"` antes de emitir/revocar; **nunca expone `public_key` ni PII** | `400` |
-| `POST /api/webauthn/register/options` | `{ wallet_address, nonce, signature_b58 }` | `200 { options }` | Exige SIWS válido (emisor/operador activo) | `400`, `401`, `403`, `410` (nonce expirado) |
-| `POST /api/webauthn/register/verify` | `{ wallet_address, nonce, device_label, attestation }` | `201 { id, credential_id, device_label }` | Guarda solo `credential_id`, `public_key`, `counter` (0 PII); permite **múltiples passkeys por operador** (`B1.6`) | `400`, `401`, `409` (cred_id duplicado), `410` |
-| `POST /api/webauthn/authenticate/options` | `{ wallet_address, doc_hash_hex, action: "issue" \| "revoke" \| "renew" }` | `200 { options, nonce, expires_at }` | Reto ligado a `wallet_address + doc_hash_hex`, **TTL 60 s** | `400`, `403` (sin passkey), `429` |
-| `POST /api/webauthn/authenticate/verify` | `{ wallet_address, nonce, doc_hash_hex, assertion }` | `200 { webauthn_token, webauthn_assertion_hash, expires_at }` | Token efímero de un solo uso (**TTL 60 s**); `webauthn_assertion_hash` = SHA-256 hex (64 chars) | `400`, `401`, `409` (ya usado), `410` (expirado) |
-| `POST /api/issuers/verify-domain` | `{ wallet_address, domain, nonce, signature_b58 }` | `200 { domain, verification_tier: "DomainVerified", tx_signature }` | SIWS válido + FQDN estricto + **anti-SSRF** (`lookup` rechaza loopback/RFC1918/link-local/IPv6 privadas, solo HTTPS, `redirect: "error"`, `AbortSignal.timeout(5000)`) + firma on-chain con `domain_verifier` y sincroniza `issuers` | `400`, `401`, `403`, `409`, `410`, `502`/`503` |
+| `POST /api/auth/challenge` | `{ wallet_address, purpose: "siws" \| "webauthn" \| "dns", doc_hash_hex? }` | `201 { nonce, expires_at, message }` | `nonce` aleatorio de 32 bytes; **TTL 60 s**, un solo uso (`used_at`); devuelve el `message` UTF-8 exacto a firmar (`H-6`) | `400`, `429` |
+| `GET /api/webauthn/passkeys` *(Must — H-9)* | Query: `?wallet_address=<pubkey>` | `200 { has_passkey, count }` | Público sin firma para saber si mostrar *"Primero registra tu dispositivo"* sin exponer etiquetas (`device_label`), `credential_id` ni `public_key` | `400` |
+| `POST /api/webauthn/passkeys` *(Should — H-9)* | `{ wallet_address, nonce, signature }` | `200 { has_passkey, passkeys: [{ id, device_label, created_at }] }` | Solo cuando `/panel` requiere mostrar etiquetas o gestionar dispositivos; exige SIWS válido | `400`, `401`, `410` |
+| `POST /api/webauthn/register/options` | `{ wallet_address, nonce, signature }` | `200 { options }` | Exige SIWS válido (emisor/operador activo) | `400`, `401`, `403`, `410` (nonce expirado) |
+| `POST /api/webauthn/register/verify` | `{ wallet_address, nonce, device_label, response }` | `201 { credential_id, device_label, created_at }` | Guarda solo `credential_id`, `public_key`, `counter` (0 PII); permite **múltiples passkeys por operador** (`B1.6`) | `400`, `401`, `409` (cred_id duplicado), `410` |
+| `POST /api/webauthn/authenticate/options` | `{ wallet_address, doc_hash_hex, action: "issue" \| "revoke" \| "renew" }` | `200 { options, nonce, expires_at }` | Reto ligado a `wallet_address + doc_hash_hex`, **TTL 60 s** | `400`, `404` (sin passkey), `429` |
+| `POST /api/webauthn/authenticate/verify` | `{ wallet_address, doc_hash_hex, action, response }` | `200 { token, expires_at }` | Token efímero de un solo uso (**TTL 60 s**); el servidor calcula y guarda `webauthn_assertion_hash` sin exponerlo como PII | `400`, `401`, `409` (ya usado), `410` (expirado) |
+| `POST /api/issuers/verify-domain` | `{ wallet_address, domain, nonce, signature }` | `200 { status: "verified", tier: "DomainVerified", verified_at, domain, tx_signature }` | SIWS válido + FQDN estricto + **anti-SSRF** (`lookup` rechaza loopback/RFC1918/link-local/IPv6 privadas, solo HTTPS, `redirect: "error"`, `AbortSignal.timeout(5000)`) + firma on-chain con `domain_verifier` y sincroniza `issuers` | `400`, `401`, `422`, `409`, `410`, `502`/`503` |
 | `GET /api/issuers/verify-domain` *(Should — opcional)* | Query: `?wallet_address=<pubkey>` | `200 { status: "NONE" \| "PENDING" \| "VERIFIED" \| "REJECTED" \| "FAILED", domain?, tx_signature?, verified_at? }` | Consulta el último estado en `domain_verifications` para mostrar *"Verificando dominio…"* en `/panel` (si no se implementa, se lee directo `IssuerAccount` on-chain) | `400` |
-| `POST /api/credentials/upload` | `multipart/form-data`: `file` (`.enc`), `doc_hash_hex`, `wallet_address`, `nonce`, `signature_b58`, `webauthn_token` | `201 { encrypted_uri }` | Check `Content-Length` previo a `arrayBuffer()` (`<= 4 MiB`); **exige SIWS + `webauthn_token` válido de un solo uso (C-3)** y registra `webauthn_assertion_hash` en `issuance_audit_logs` | `400`, `401`, `403`, `409` (token/nonce reusado), `410` (expirado), `413` (>4 MiB) |
-| `POST /api/issuance-logs` *(Should — B3)* | `{ doc_hash_hex, wallet_address, action: "revoke" \| "renew", tx_signature, nonce, signature_b58, webauthn_token }` | `201 { id }` | Auditoría interna de revocación/renovación con `webauthn_assertion_hash` (sin PII); separado de los logs públicos de `/verificar` | `400`, `401`, `403`, `409`, `410` |
+| `POST /api/credentials/upload` | `multipart/form-data`: `file` (`.enc`), `doc_hash_hex`, `wallet_address`, `nonce`, `signature`, `webauthn_token` | `201 { encrypted_uri }` | Check `Content-Length` previo a `arrayBuffer()` (`<= 4 MiB`); **exige SIWS + `webauthn_token` válido de un solo uso (C-3)** y registra `webauthn_assertion_hash` en `issuance_audit_logs` | `400`, `401`, `403`, `409` (token/nonce reusado), `410` (expirado), `413` (>4 MiB) |
+| `POST /api/issuance-logs` *(Should — B3, H-11)* | `{ doc_hash_hex, wallet_address, action: "revoke" \| "renew", tx_signature, webauthn_token }` | `201 { id }` | Auditoría interna de revocación/renovación; valida `webauthn_token` + confirmación de `tx_signature` on-chain (**sin segunda firma de mensaje**) | `400`, `401`, `403`, `409`, `410` |
 | `POST /api/verification-logs` | `{ doc_hash_hex, credential_type, verification_result: "VALID" \| "TAMPERED" \| "REVOKED" \| "EXPIRED" }` | `201` | Auditoría pública de `/verificar` (sin `webauthn_assertion_hash`); revalida consenso contra Solana y limita frecuencia por IP (`429`) | `400`, `409`, `422`, `429`, `503` |
 | `GET /api/actions/verify/[doc_hash_hex]` *(Could — D3b)* | – | `200` JSON Solana Action / Blink | Cabeceras CORS de Solana Actions; sin exponer PII | `400`, `404` |
 
