@@ -1,0 +1,25 @@
+name: Keep Supabase Demo Alive
+
+on:
+  schedule:
+    # Consulta cada 3 días a las 12:00 UTC para evitar la pausa automática de Supabase (7 días).
+    - cron: "0 12 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping /api/issuers on production demo
+        run: |
+          status=$(curl -sS --max-time 25 -o /tmp/issuers.json -w "%{http_code}" "https://nex-gen-governance-credentials.netlify.app/api/issuers")
+          echo "HTTP status: $status"
+          if [ "$status" -ne 200 ]; then
+            cat /tmp/issuers.json || true
+            exit 1
+          fi
+          echo "Supabase directory active and responding 200 OK."
