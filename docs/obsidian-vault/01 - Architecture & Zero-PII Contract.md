@@ -43,7 +43,7 @@ flowchart LR
 - **`.enc` Wire Format**:
   - Byte `0`: format version `0x01`
   - Bytes `1..12`: fresh CSPRNG 12-byte AES-GCM IV
-  - Bytes `13..`: AES-256-GCM ciphertext + 16-byte authentication tag (`MIN_ENCRYPTED_BLOB_BYTES = 29`, `MAX_ENCRYPTED_BLOB_BYTES = 4 MiB`, bounded by Vercel's 4.5 MB function body limit)
+  - Bytes `13..`: AES-256-GCM ciphertext + 16-byte authentication tag (`MIN_ENCRYPTED_BLOB_BYTES = 29`, `MAX_ENCRYPTED_BLOB_BYTES = 4 MiB`, bounded by Netlify's serverless function payload limit)
 - **Key Fragment**: `#c=<64-hex>&k=<43-char-canonical-base64url>` handled strictly via `location.hash`.
 
 ---

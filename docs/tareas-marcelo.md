@@ -15,7 +15,6 @@ junto con el programa Anchor desplegado en Devnet, las API Routes y el esquema d
 Contrato entre capas: `docs/contrato-onchain.md`.
 
 ## Pendientes conocidos
-- Unificar la plataforma de despliegue: el repo tiene `netlify.toml`, pero el README y los mensajes de límite de subida (4 MiB) hablan de Vercel.
 - Completar en el README la URL de producción y el enlace al video de la demo.
 - Sustituir `codecs.ts` e `instructions/*` manuales por un cliente generado con Codama a partir de `anchor/idl/gov_credential_vault.json`.
 - Modelo de confianza v2: `ConfigAccount` con admin on-chain (hoy `register_issuer` es abierto y la validez depende del directorio off-chain `issuers.is_verified`).

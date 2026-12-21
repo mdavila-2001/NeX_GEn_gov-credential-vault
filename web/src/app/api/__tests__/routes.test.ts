@@ -342,7 +342,7 @@ describe("POST /api/credentials/upload: autorización y cuotas (A-02 / A-03)", (
     expect(storageUploadMock).not.toHaveBeenCalled();
   });
 
-  it("Given un .enc mayor a 4 MiB (límite de Vercel), When se envía, Then responde 413", async () => {
+  it("Given un .enc mayor a 4 MiB (límite de Netlify), When se envía, Then responde 413", async () => {
     const issuer = await createIssuer(true);
     const res = await postUpload(await uploadForm({ issuer, file: makeValidEncBlob(MAX_ENCRYPTED_BLOB_BYTES + 1) }));
     expect(res.status).toBe(413);
