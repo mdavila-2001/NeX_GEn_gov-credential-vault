@@ -25,15 +25,18 @@ El PDF válido tiene que estar **emitido en Devnet con el Program ID v1** (`3Z5F
 - **PDFs:** [`pdfs/titulo-valido-05.pdf`](pdfs/titulo-valido-05.pdf) para emitir y [`pdfs/titulo-alterado-05.pdf`](pdfs/titulo-alterado-05.pdf) para el caso alterado (no se emite). Difieren en un carácter (nota 78 → 79).
 - **Emisión:** desde `/emitir`, con una wallet cuyo emisor esté registrado en v1 y figure como verificado en el directorio (tabla `issuers` de Supabase). La demo v1 tiene un emisor registrado (README del repo, "TX Registro Emisor Demo MinEdu", cuenta `632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv`).
 - **Quién emite (respuesta de Fernando, 21 dic):** la wallet del emisor demo MinEdu es de Fernando. La emisión de `titulo-valido-05` en v1 la hace él con su propia llave y le pasa la firma de la transacción a Marcelo. **Nadie comparte llaves privadas**; solo se comparte la firma, que es pública.
-- **Bloqueo actual:** hasta que se reactive Supabase (sección 2.1) la emisión no sirve de nada, porque `/verificar` mostraría el PDF válido como `EMISOR NO VERIFICADO`.
+- **Estado (21 dic):** Fernando informó que el Supabase de producción volvió a responder (MinEdu Demo sigue con `is_verified = true`) y que emitió `titulo-valido-05` en v1. Los datos están abajo. Falta que Marcelo confirme que `/api/issuers` responde `200` y haga la prueba de la sección 3.
 - Al emitir, anotar la firma de la transacción y marcar el uso en la tabla "Control de uso" de [`pdfs/README.md`](pdfs/README.md).
 
 | Dato | Valor |
 |---|---|
-| Wallet emisora | |
-| Firma de la transacción (Devnet) | |
-| Fecha de emisión | |
-| Verificada en Solana Explorer | Sí / No |
+| Wallet emisora (MinEdu Demo, de Fernando) | `J1yL8oK4gejBQquTzmLDr1htsoW7dFnqn6eFhDB2x5hV` |
+| PDA del emisor | `632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv` |
+| Huella SHA-256 del PDF | `e5baf3dff0597d3f63408ba2a336c342c09f558aefb3eff6f16227e9ecad067b` |
+| PDA de la credencial | `LJL7nv5JfYwJHiQiGsSS3iuCSPsBkW3s3Xujxrj8BnQ` |
+| Firma de la transacción (Devnet) | `4qbPNVitfGNfuo1h6Rhoef596HwLUup3Ck9MSWg12r6ze9wi38Ch5FaC4iJmFwDikRD6XScnR3LVMdsNaWDZBcFf` |
+| Fecha de emisión | 21 dic 2026 (según Fernando) |
+| Verificada en Solana Explorer | Pendiente (Marcelo). Comprobado sin red el 21 dic: la huella del PDF del repo coincide con la informada y ambas PDA salen de `["credential", huella]` y `["issuer", wallet]` con el Program ID v1 |
 
 ### 2.1 Antes de emitir y de probar: Supabase tiene que responder
 
@@ -58,7 +61,7 @@ Los proyectos pausados se pueden restaurar desde el panel durante un tiempo limi
 | Fecha | Quién | Qué se hizo |
 |---|---|---|
 | 21 dic | Fernando | Detectó el 500 en `/api/issuers` |
-| | | Proyecto restaurado |
+| 21 dic | Fernando | Proyecto de producción arriba; MinEdu Demo con `is_verified = true` |
 | | | `/api/issuers` responde 200 |
 
 ## 3. Casos de la prueba
