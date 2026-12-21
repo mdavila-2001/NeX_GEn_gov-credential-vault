@@ -1,391 +1,414 @@
 <!doctype html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="claude:viewport-fit-sides" content="cover">
 <title>Wireframes cliente v2</title>
-<meta name="claude:search" content="Wireframes de baja fidelidad del cliente v2 de GovCredential Vault: registro de Passkey en el panel, compuerta biométrica antes de emitir o revocar, insignias de confianza del emisor y estados EXPIRADO y REVOCADO en la pantalla de verificación, con versión móvil. Sirve para revisar flujos, textos y estados de error antes de programar.">
+<meta name="description" content="Wireframes del cliente v2 de GovCredential Vault: estructura base (barra lateral, encabezado y contenido), Passkey del operador, confirmación antes de emitir o revocar y verificación pública.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
-/* Concepto: láminas de revisión. Cada pantalla es un recuadro de baja fidelidad con su nota de criterio de aceptación al pie. */
-:root{
-  --bg:#F8F8FA; --surface:#FFFFFF; --subtle:#F2F1F6; --line:#E4E2EC; --line-strong:#C9C5D8;
-  --ink:#111019; --ink-2:#4A475C; --ink-3:#706C84;
-  --brand:#5B21B6; --brand-soft:#F5F3FF; --brand-line:#DDD6FE; --on-brand:#FFFFFF;
-  --ok-ink:#065F46; --ok-bg:#ECFDF5; --ok-line:#A7F3D0;
-  --err-ink:#991B1B; --err-bg:#FEF2F2; --err-line:#FECACA;
-  --warn-ink:#92400E; --warn-bg:#FFFBEB; --warn-line:#FDE68A;
-  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0F0E15; --surface:#171621; --subtle:#1E1D2A; --line:#2E2C3E; --line-strong:#434058;
-  --ink:#F2F1F8; --ink-2:#C4C1D6; --ink-3:#928FA8;
-  --brand:#A78BFA; --brand-soft:#221B3D; --brand-line:#4C3A8A; --on-brand:#14102A;
-  --ok-ink:#6EE7B7; --ok-bg:#0D2A21; --ok-line:#14573F;
-  --err-ink:#FCA5A5; --err-bg:#2C1214; --err-line:#6B2326;
-  --warn-ink:#FCD34D; --warn-bg:#2A2008; --warn-line:#6B5311; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0F0E15; --surface:#171621; --subtle:#1E1D2A; --line:#2E2C3E; --line-strong:#434058;
-  --ink:#F2F1F8; --ink-2:#C4C1D6; --ink-3:#928FA8;
-  --brand:#A78BFA; --brand-soft:#221B3D; --brand-line:#4C3A8A; --on-brand:#14102A;
-  --ok-ink:#6EE7B7; --ok-bg:#0D2A21; --ok-line:#14573F;
-  --err-ink:#FCA5A5; --err-bg:#2C1214; --err-line:#6B2326;
-  --warn-ink:#FCD34D; --warn-bg:#2A2008; --warn-line:#6B5311; color-scheme:dark}
 
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;
-  padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
-h1,h2,h3{text-wrap:balance;margin:0}
-h1{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.15}
-h2{font-size:1.25rem;letter-spacing:-.01em}
-p{margin:0}
-.lead{color:var(--ink-2);max-width:68ch}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{font-family:var(--font-mono);font-size:12px;border:1px solid var(--line-strong);border-radius:4px;padding:2px 8px;color:var(--ink-2);background:var(--surface)}
-.chip.must{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
-section{display:flex;flex-direction:column;gap:16px}
-.sec-head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line-strong);padding-top:16px}
-.sec-head .eyebrow{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
-.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-figure.wf{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
-figcaption{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:600;font-size:14px}
-figcaption .tag{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-3)}
-.screen{border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);overflow:hidden;min-width:0}
-.bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--subtle);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
-.bar i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:block}
-.bar span{margin-left:8px}
-.body{padding:16px;display:flex;flex-direction:column;gap:12px}
-.note{font-size:13px;color:var(--ink-2);border-left:2px solid var(--brand-line);padding-left:10px}
-.note b{color:var(--ink)}
-.h{font-weight:600;font-size:15px}
-.t{font-size:13.5px;color:var(--ink-2)}
-.mono{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13.5px;font-weight:600;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:8px 14px;min-height:38px}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.btn.danger{background:var(--err-ink);border-color:var(--err-ink);color:var(--surface)}
-.btn.link{border-color:transparent;background:none;color:var(--brand);padding-inline:4px}
-.btn[disabled]{opacity:.45}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.callout{border:1px solid;border-radius:6px;padding:10px 12px;font-size:13.5px;display:flex;gap:10px}
-.callout b{display:block;font-size:13.5px}
-.callout.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
-.callout.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
-.callout.err{background:var(--err-bg);border-color:var(--err-line);color:var(--err-ink)}
-.callout.info{background:var(--brand-soft);border-color:var(--brand-line);color:var(--ink)}
-.ic{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px;font-weight:700;line-height:1}
-.skel{height:10px;border-radius:3px;background:var(--line)}
-.skel.w60{width:60%}.skel.w40{width:40%}.skel.w80{width:80%}
-.ring{width:72px;height:72px;border-radius:50%;border:5px solid var(--brand-line);border-top-color:var(--brand);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:15px;margin-inline:auto}
-.ring.dead{border-color:var(--warn-line);border-top-color:var(--warn-line);color:var(--warn-ink)}
-.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
-.steps li{list-style:none;border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px;color:var(--ink-3)}
-.steps li.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600}
-.steps li.done{border-color:var(--ok-line);color:var(--ok-ink);background:var(--ok-bg)}
-.steps{padding:0;margin:0}
-.modal{background:var(--subtle);padding:16px}
-.modal .card{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
-.modal .card .row{justify-content:center}
-.result{border:1px solid;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.result.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
-.result.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
-.result.err{background:var(--err-bg);border-color:var(--err-line);color:var(--err-ink)}
-.result .title{font-weight:800;font-size:17px;letter-spacing:.02em;display:flex;gap:8px;align-items:center}
-.result .t{color:inherit}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;color:var(--ink)}
-.kv dt{color:var(--ink-3)}.kv dd{margin:0;overflow-wrap:anywhere}
-.badge{display:inline-flex;gap:6px;align-items:center;border:1px solid;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;width:fit-content}
-.badge.ok{background:var(--surface);border-color:var(--ok-line);color:var(--ok-ink)}
-.badge.fed{background:var(--surface);border-color:var(--brand-line);color:var(--brand)}
-.badge.none{background:var(--surface);border-color:var(--warn-line);color:var(--warn-ink)}
-.phone{width:min(100%,300px);margin-inline:auto;border:6px solid var(--line-strong);border-radius:26px;background:var(--surface);overflow:hidden}
-.phone .body{padding:14px}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding:0;margin:0;list-style:none}
-.rules li{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);font-size:13.5px;color:var(--ink-2)}
-.rules li b{display:block;color:var(--ink);margin-bottom:2px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--ink-3);font-weight:600}
-.tw{overflow-x:auto}
-@media (prefers-reduced-motion:no-preference){.btn{transition:background-color .12s}}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.5;color:#111019;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+a{text-decoration:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:13px;font-weight:600;line-height:20px}
+.ok{background:#ECFDF5;color:#065F46}.wn{background:#FFFBEB;color:#92400E}.er{background:#FEF2F2;color:#991B1B}.br{background:#F5F3FF;color:#5B21B6}.nt{background:#F2F1F6;color:#4A475C}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:6px;border:1px solid #C9C5D8;background:#fff;color:#111019;font:600 14px 'Inter',sans-serif}
+.btn.p{border-color:#5B21B6;background:#5B21B6;color:#fff}
+.btn.d{border-color:#991B1B;background:#991B1B;color:#fff}
+.btn[disabled]{color:#706C84;background:#F2F1F6;border-color:#E4E2EC}
+.btn.s{height:36px;padding:0 14px}
+.lnk{color:#5B21B6;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.dl{display:grid;grid-template-columns:170px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid #E4E2EC;margin:0}
+.dl dt{color:#4A475C}.dl dd{margin:0}
+.dl.l{border-bottom:1px solid #E4E2EC}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+.mut{color:#706C84}
+.sb{width:232px;flex:none;box-sizing:border-box;background:#FFFFFF;border-right:1px solid #E4E2EC;display:flex;flex-direction:column}
+.sb-brand{height:56px;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;border-bottom:1px solid #E4E2EC;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.sb-nav{padding:16px 12px;display:flex;flex-direction:column;gap:20px;flex:1}
+.grp{font-size:12px;color:#706C84;padding:0 10px 6px}
+.it{display:block;padding:7px 10px;border-radius:6px;color:#4A475C;border-left:2px solid transparent}
+.it.sub{margin-left:12px;font-size:13.5px}
+.it.on{background:#F5F3FF;color:#5B21B6;font-weight:600;border-left-color:#5B21B6;border-radius:0 6px 6px 0}
+.sb-foot{padding:14px 20px;border-top:1px solid #E4E2EC;font-size:13px;color:#4A475C;display:flex;flex-direction:column;gap:2px}
+.hd{height:56px;flex:none;box-sizing:border-box;padding:0 32px;border-bottom:1px solid #E4E2EC;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff}
+.crumb{font-size:13px;color:#706C84}.crumb b{color:#111019;font-weight:500}
+.pill{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #C9C5D8;border-radius:16px;font-size:13px;color:#111019;background:#fff}
+.ct{flex:1;min-width:0;padding:40px 48px;box-sizing:border-box}
+.col{max-width:760px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.col>*{max-width:100%}
+.h1{font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.lead{color:#4A475C;max-width:58ch}
+.dev{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #E4E2EC}
+
+.doc{max-width:1360px;margin:0 auto;padding:40px 24px 80px;background:#F8F8FA}
+.doc h1.t{font-size:28px;margin:0 0 8px}
+.doc h2.s{font-size:20px;font-weight:600;margin:56px 0 4px;padding-top:24px;border-top:1px solid #C9C5D8}
+.bd{margin:28px 0 0}
+.bd .cap{font-size:13px;font-weight:600;margin-bottom:8px}
+.bd .frame{width:fit-content;overflow:auto;border:1px solid #C9C5D8;background:#fff;max-width:100%}
+.bd .inner{display:inline-block;vertical-align:top}
+.bd .nt2{max-width:72ch;margin-top:10px;color:#4A475C;font-size:13.5px}
+.mob{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 </style>
-
-<div class="page">
-
-<header>
-  <p class="chip" style="display:inline-block;margin-bottom:12px">M1.1 · PRE-06 · Sprint 1</p>
-  <h1>Wireframes cliente v2</h1>
-  <p class="lead">Passkey en el panel, compuerta biométrica al emitir y revocar, insignias de confianza del emisor y los estados <b>EXPIRADO</b> y <b>REVOCADO</b> en la verificación pública. Baja fidelidad: sirven para aprobar flujos, textos y errores antes de escribir código el 22 de enero.</p>
-  <div class="meta">
-    <span class="chip must">B1 · registro de Passkey</span>
-    <span class="chip must">B2 · compuerta biométrica</span>
-    <span class="chip must">A5 · insignias</span>
-    <span class="chip must">D1 · EXPIRADO</span>
-  </div>
-</header>
-
-<!-- ============ A ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Wireframe A · /panel</span><h2>Registrar la Passkey del operador</h2>
-  <p class="lead">El operador vincula su huella, rostro o PIN del dispositivo. El navegador hace la biometría en local; el servidor solo guarda la llave pública.</p></div>
-  <div class="grid">
-    <figure class="wf"><figcaption>A1 · Sin Passkey<span class="tag">estado inicial</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="body">
-        <div class="h">Seguridad del operador</div>
-        <div class="callout warn"><span class="ic">!</span><div><b>Aún no registraste tu dispositivo</b>Sin tu huella, rostro o PIN no podrás emitir ni revocar credenciales.</div></div>
-        <div class="row"><span class="btn primary">Registrar mi dispositivo</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> el aviso aparece solo si el operador no tiene Passkey. Emitir y revocar quedan bloqueados (ver B5).</p>
-    </figure>
-
-    <figure class="wf"><figcaption>A2 · Esperando confirmación<span class="tag">carga</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="body">
-        <div class="h">Seguridad del operador</div>
-        <div class="callout info"><span class="ic">…</span><div><b>Confirma en tu dispositivo</b>Usa tu huella, rostro o PIN cuando el sistema te lo pida.</div></div>
-        <div class="row"><span class="btn" aria-disabled="true">Cancelar</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> el cuadro de huella/rostro lo dibuja el sistema, no la app. El botón principal queda oculto mientras espera.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>A3 · Dispositivo registrado<span class="tag">éxito</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="body">
-        <div class="h">Seguridad del operador</div>
-        <div class="callout ok"><span class="ic">✓</span><div><b>Dispositivo registrado</b>Ya puedes emitir y revocar con tu huella, rostro o PIN.</div></div>
-        <dl class="kv"><dt>Dispositivo</dt><dd>Laptop de Posgrado</dd><dt>Registrado</dt><dd>23 ene 2027</dd></dl>
-        <div class="row"><span class="btn">Registrar otro dispositivo</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> muestra la etiqueta del dispositivo y la fecha. <b>Nunca</b> muestra ni guarda datos biométricos; el servidor solo conserva <span class="mono">credential_id</span>, <span class="mono">public_key</span> y <span class="mono">counter</span>.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>A4 · Registro cancelado<span class="tag">error</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="body">
-        <div class="h">Seguridad del operador</div>
-        <div class="callout err"><span class="ic">×</span><div><b>No se completó el registro</b>Cancelaste la confirmación del dispositivo. Puedes intentarlo de nuevo.</div></div>
-        <div class="row"><span class="btn primary">Intentar de nuevo</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> no se guarda nada en el servidor. El mensaje no culpa a la persona.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>A5 · Navegador sin soporte<span class="tag">error</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="body">
-        <div class="h">Seguridad del operador</div>
-        <div class="callout err"><span class="ic">×</span><div><b>Este navegador no permite huella o rostro</b>Abre el panel en una versión actual de Chrome, Edge o Safari.</div></div>
-        <div class="row"><span class="btn" aria-disabled="true">Registrar mi dispositivo</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> se detecta antes de pedir nada; el botón queda deshabilitado, con la razón visible.</p>
-    </figure>
-  </div>
-</section>
-
-<!-- ============ B ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Wireframe B · /emitir y /panel</span><h2>Compuerta biométrica antes de emitir o revocar</h2>
-  <p class="lead">Antes de subir el archivo cifrado y de pedir la firma de la wallet, el operador confirma con su huella, rostro o PIN. El reto dura 60 segundos y sirve una sola vez.</p></div>
-
-  <ol class="steps" aria-label="Pasos de la compuerta">
-    <li class="done">1 · Revisar</li><li class="on">2 · Confirmar con huella o rostro</li><li>3 · Firmar en la wallet</li><li>4 · Listo</li>
-  </ol>
-
-  <div class="grid">
-    <figure class="wf"><figcaption>B1 · Confirmar emisión<span class="tag">reto activo</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/emitir</span></div>
-      <div class="modal"><div class="card">
-        <div class="h">Confirma que eres tú</div>
-        <div class="ring" aria-label="Quedan 52 segundos">0:52</div>
-        <p class="t">Vas a <b>emitir</b> un certificado.</p>
-        <p class="mono">Documento 9f2c…a41e</p>
-        <div class="row"><span class="btn primary">Usar huella o rostro</span><span class="btn link">Cancelar</span></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> muestra la acción y los primeros y últimos caracteres del hash. La cuenta regresiva se ve en texto, no solo en el anillo.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>B2 · Identidad confirmada<span class="tag">éxito</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/emitir</span></div>
-      <div class="modal"><div class="card">
-        <div class="callout ok" style="text-align:left;width:100%"><span class="ic">✓</span><div><b>Identidad confirmada</b>Ahora firma en tu wallet para registrar el certificado.</div></div>
-        <p class="t">Esperando la firma en tu wallet…</p>
-        <div class="skel w60"></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> recién aquí se habilitan la subida del archivo cifrado y la firma en Solana. El token de la confirmación se usa una sola vez.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>B3 · Confirmar revocación<span class="tag">acción destructiva</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/panel</span></div>
-      <div class="modal"><div class="card">
-        <div class="h">Confirma la revocación</div>
-        <div class="ring" aria-label="Quedan 48 segundos">0:48</div>
-        <p class="t">Vas a <b>revocar</b> este certificado. Quien lo verifique verá “REVOCADO”.</p>
-        <p class="mono">Documento 9f2c…a41e</p>
-        <div class="row"><span class="btn danger">Revocar con huella o rostro</span><span class="btn link">Cancelar</span></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> mismo flujo que emitir, con botón de peligro y texto que explica la consecuencia.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>B4 · Reto vencido<span class="tag">error</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/emitir</span></div>
-      <div class="modal"><div class="card">
-        <div class="ring dead" aria-label="Tiempo agotado">0:00</div>
-        <div class="callout warn" style="text-align:left;width:100%"><span class="ic">!</span><div><b>Pasó 1 minuto</b>Por seguridad, pedimos confirmar de nuevo. No se subió ni firmó nada.</div></div>
-        <div class="row"><span class="btn primary">Pedir un nuevo reto</span></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> el reto vencido no se puede reutilizar. Un token ya usado también se rechaza (test de regresión).</p>
-    </figure>
-
-    <figure class="wf"><figcaption>B5 · Sin Passkey registrada<span class="tag">bloqueo</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/emitir</span></div>
-      <div class="modal"><div class="card">
-        <div class="callout warn" style="text-align:left;width:100%"><span class="ic">!</span><div><b>Primero registra tu dispositivo</b>Para emitir o revocar necesitas tu huella, rostro o PIN vinculados al panel.</div></div>
-        <div class="row"><span class="btn primary">Ir al panel</span></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> no se abre ningún reto. El botón lleva a A1.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>B6 · Confirmación cancelada<span class="tag">error</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/emitir</span></div>
-      <div class="modal"><div class="card">
-        <div class="callout err" style="text-align:left;width:100%"><span class="ic">×</span><div><b>Cancelaste la confirmación</b>No se subió ni firmó nada. Tu documento sigue en tu equipo.</div></div>
-        <div class="row"><span class="btn primary">Volver a intentar</span><span class="btn link">Salir</span></div>
-      </div></div></div>
-      <p class="note"><b>CA:</b> el archivo cifrado nunca sale antes de confirmar la identidad.</p>
-    </figure>
-  </div>
-</section>
-
-<!-- ============ C ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Wireframe C · /verificar</span><h2>Insignias de confianza del emisor</h2>
-  <p class="lead">Debajo del veredicto VÁLIDO, la insignia dice qué tan comprobado está el emisor. Cada insignia lleva icono y texto, no solo color.</p></div>
-  <div class="grid">
-    <figure class="wf"><figcaption>C1 · Dominio verificado<span class="tag">DomainVerified</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result ok">
-        <div class="title"><span class="ic">✓</span>VÁLIDO</div>
-        <span class="badge ok"><span class="ic">✓</span>Dominio .edu.bo verificado</span>
-        <dl class="kv"><dt>Emisor</dt><dd>Universidad Ejemplo · universidad-ejemplo.edu.bo</dd><dt>Emitido</dt><dd>23 ene 2027</dd></dl>
-        <span class="btn link" style="justify-content:flex-start">Ver en Solana Explorer ↗</span>
-      </div></div></div>
-      <p class="note"><b>CA:</b> el dominio se muestra como texto. La insignia verde solo aparece si el emisor está en el nivel “dominio verificado”.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>C2 · Validado por federación<span class="tag">FederatedRoot</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result ok">
-        <div class="title"><span class="ic">✓</span>VÁLIDO</div>
-        <span class="badge fed"><span class="ic">★</span>Validado por federación</span>
-        <dl class="kv"><dt>Emisor</dt><dd>Red Universitaria Ejemplo</dd><dt>Emitido</dt><dd>23 ene 2027</dd></dl>
-        <span class="btn link" style="justify-content:flex-start">Ver en Solana Explorer ↗</span>
-      </div></div></div>
-      <p class="note"><b>CA:</b> color de marca, no verde, para distinguirla del dominio verificado.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>C3 · Emisor no verificado<span class="tag">SelfClaimed</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result ok">
-        <div class="title"><span class="ic">✓</span>VÁLIDO</div>
-        <span class="badge none"><span class="ic">!</span>Emisor no verificado</span>
-        <p class="t" style="color:var(--ink-2)">El documento está registrado, pero este emisor se inscribió por su cuenta y aún no comprobó su dominio institucional.</p>
-        <dl class="kv"><dt>Emisor</dt><dd>Instituto Ejemplo</dd><dt>Emitido</dt><dd>23 ene 2027</dd></dl>
-      </div></div></div>
-      <p class="note"><b>CA:</b> un emisor sin verificar <b>nunca</b> muestra la insignia verde. Una wallet cualquiera no puede hacerse pasar por una universidad.</p>
-    </figure>
-  </div>
-</section>
-
-<!-- ============ D ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Wireframe D · /verificar y /boveda</span><h2>VÁLIDO, EXPIRADO y REVOCADO</h2>
-  <p class="lead">Vencida y revocada son cosas distintas: la primera cumplió su plazo; la segunda la anuló el emisor. Cada una tiene su color, su icono y su fecha.</p></div>
-  <div class="grid">
-    <figure class="wf"><figcaption>D1 · Vigente<span class="tag">expires_at en el futuro</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result ok">
-        <div class="title"><span class="ic">✓</span>VÁLIDO</div>
-        <span class="badge ok"><span class="ic">✓</span>Dominio .edu.bo verificado</span>
-        <dl class="kv"><dt>Vigente hasta</dt><dd>12 dic 2027</dd><dt>Emitido</dt><dd>23 ene 2027</dd></dl>
-        <span class="btn link" style="justify-content:flex-start">Ver en Solana Explorer ↗</span>
-      </div></div></div>
-      <p class="note"><b>CA:</b> con <span class="mono">expires_at = 0</span> se lee “Sin vencimiento” en lugar de una fecha.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>D2 · Vencida<span class="tag">nuevo en v2</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result warn">
-        <div class="title"><span class="ic">⏱</span>EXPIRADO</div>
-        <p class="t">El documento es auténtico, pero su vigencia terminó.</p>
-        <dl class="kv"><dt>Venció el</dt><dd>15 mar 2027</dd><dt>Emisor</dt><dd>Universidad Ejemplo</dd></dl>
-        <span class="btn link" style="justify-content:flex-start">Ver en Solana Explorer ↗</span>
-      </div></div></div>
-      <p class="note"><b>CA:</b> aparece cuando <span class="mono">expires_at ≠ 0</span> y es anterior al reloj de Solana. Incluye la fecha de vencimiento y el enlace a Explorer.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>D3 · Revocada<span class="tag">ya existía</span></figcaption>
-      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result err">
-        <div class="title"><span class="ic">×</span>REVOCADO</div>
-        <p class="t">El emisor anuló este documento. No debe aceptarse.</p>
-        <dl class="kv"><dt>Revocado el</dt><dd>2 feb 2027</dd><dt>Emisor</dt><dd>Universidad Ejemplo</dd></dl>
-        <span class="btn link" style="justify-content:flex-start">Ver en Solana Explorer ↗</span>
-      </div></div></div>
-      <p class="note"><b>CA:</b> rojo y aspa. Si un documento está revocado y además vencido, gana REVOCADO.</p>
-    </figure>
-  </div>
-
-  <div class="tw"><table>
-    <thead><tr><th>Estado</th><th>Color</th><th>Icono</th><th>Qué significa</th><th>Fecha que se muestra</th></tr></thead>
-    <tbody>
-      <tr><td><b>VÁLIDO</b></td><td>Verde</td><td>✓</td><td>Auténtico y vigente</td><td>“Vigente hasta” o “Sin vencimiento”</td></tr>
-      <tr><td><b>EXPIRADO</b></td><td>Ámbar</td><td>⏱</td><td>Auténtico, pero venció</td><td>“Venció el”</td></tr>
-      <tr><td><b>REVOCADO</b></td><td>Rojo</td><td>×</td><td>El emisor lo anuló</td><td>“Revocado el”</td></tr>
-      <tr><td><b>ALTERADO / NO REGISTRADO</b></td><td>Rojo</td><td>×</td><td>El archivo no coincide con ningún registro</td><td>—</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ============ E ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Wireframe E · móvil (360 px)</span><h2>/verificar en el teléfono</h2>
-  <p class="lead">Es la pantalla que usan las personas entrevistadas: sin wallet, un solo botón, el veredicto arriba.</p></div>
-  <div class="grid">
-    <figure class="wf"><figcaption>E1 · Arrastrar o elegir archivo<span class="tag">inicio</span></figcaption>
-      <div class="phone"><div class="body">
-        <div class="h">Verificar documento</div>
-        <p class="t">Sube el PDF. Se procesa en tu dispositivo; no sale de aquí.</p>
-        <div style="border:2px dashed var(--line-strong);border-radius:8px;padding:28px 12px;text-align:center;color:var(--ink-3);font-size:13.5px">Toca para elegir un PDF</div>
-        <div class="row"><span class="btn primary" style="flex:1">Elegir archivo</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> no pide conectar wallet. El botón ocupa todo el ancho.</p>
-    </figure>
-
-    <figure class="wf"><figcaption>E2 · Resultado EXPIRADO con insignia<span class="tag">resultado</span></figcaption>
-      <div class="phone"><div class="body">
-        <div class="result warn">
-          <div class="title"><span class="ic">⏱</span>EXPIRADO</div>
-          <span class="badge ok"><span class="ic">✓</span>Dominio .edu.bo verificado</span>
-          <p class="t">Auténtico, pero su vigencia terminó.</p>
-          <dl class="kv"><dt>Venció</dt><dd>15 mar 2027</dd><dt>Emisor</dt><dd>Universidad Ejemplo</dd></dl>
-          <span class="btn link" style="justify-content:flex-start;padding-inline:0">Ver en Explorer ↗</span>
-        </div>
-        <div class="row"><span class="btn" style="flex:1">Verificar otro</span></div>
-      </div></div>
-      <p class="note"><b>CA:</b> el veredicto, la insignia y la fecha caben en la primera pantalla, sin desplazarse.</p>
-    </figure>
-  </div>
-</section>
-
-<!-- ============ Preguntas ============ -->
-<section>
-  <div class="sec-head"><span class="eyebrow">Para decidir en el equipo</span><h2>Preguntas abiertas</h2></div>
-  <ul class="rules">
-    <li><b>¿Qué gana si está revocado y vencido?</b>Propuesta: REVOCADO, porque es la acción deliberada del emisor.</li>
-    <li><b>¿Dónde se renueva una credencial?</b>La instrucción <span class="mono">renew_credential</span> existe en el contrato, pero el plan no define su pantalla. Propuesta: botón “Renovar” en el panel, solo si sobra tiempo.</li>
-    <li><b>¿Cómo se llama el dispositivo?</b>Propuesta: el operador escribe una etiqueta libre, con aviso de no usar su nombre completo.</li>
-    <li><b>¿Cuántas Passkeys por operador?</b>Propuesta: varias, para que perder un teléfono no bloquee la emisión.</li>
-  </ul>
-</section>
-
+</head>
+<body>
+<div class="doc">
+<h1 class="t">Wireframes del cliente v2</h1>
+<p class="lead" style="max-width:80ch">Borrador de baja fidelidad (M1.1) con la estructura base de la aplicación: barra lateral, encabezado y contenido. Estilo sobrio: una columna, listas separadas por líneas finas y estados como etiquetas de texto. La versión navegable está en el lienzo de diseño compartido con el equipo.</p>
+<p class="mut" style="max-width:80ch;margin-top:8px;font-size:13px">Criterios de este diseño. Una columna, listas de resumen con filas separadas por líneas finas, estados como etiquetas de texto sobre fondo claro (sin mayúsculas), sin tarjetas de color ni íconos decorativos. Referencias: resúmenes de búsqueda de GOV.UK (etiquetas solo para estado, panel de confirmación), Credly y Accredible (verificación en una URL pública con datos del emisor) y guías FIDO y Google (explicar con huella, rostro o bloqueo de pantalla; “Ahora no” tan visible como el botón principal; sin jerga como FIDO2). No pude abrir las páginas completas.</p>
+<h2 class="s">S · Estructura base de toda la aplicación</h2>
+<div class="bd"><div class="cap">S1 · Estructura base</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:720px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it  on">Panel institucional</a><a href="#" class="it sub">Credenciales emitidas</a><a href="#" class="it sub">Seguridad del operador</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb">Sección / <b>Página actual</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div style="height:100%;box-sizing:border-box;border:1px dashed #C9C5D8;border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:12px">
+        <span class="h1">Título de la página</span>
+        <span class="lead">Una frase que explica para qué sirve esta pantalla.</span>
+        <span class="mut" style="margin-top:8px">Contenido: una sola columna, ancho máximo 760 px, alineada a la izquierda.</span>
+      </div></main>
+  </div><span class="m mut" style="position:absolute;left:20px;top:600px;font-size:11.5px;background:#fff;padding:0 4px">barra lateral · 232 px</span><span class="m mut" style="position:absolute;left:520px;top:18px;font-size:11.5px;background:#fff;padding:0 4px">← ruta de navegación</span><span class="m mut" style="position:absolute;right:32px;top:60px;font-size:11.5px;background:#fff;padding:0 4px">encabezado · 56 px</span><span class="m mut" style="position:absolute;left:272px;top:90px;font-size:11.5px;background:#fff;padding:0 4px">contenido</span>
 </div>
+</div></div><p class="nt2">Punto de partida de todas las pantallas. Barra lateral fija de 232 px con las dos zonas que ya existen (Verificación y ciudadanía; Operación institucional), encabezado de 56 px con la ruta de navegación a la izquierda y el estado de la wallet a la derecha, y debajo el contenido en una sola columna de hasta 760 px. La barra lateral no lleva íconos ni insignias; la página activa se marca con texto en color de marca y una línea a la izquierda.</p></div>
+<div class="mob"><div class="bd"><div class="cap">S2 · Móvil</div><div class="frame"><div class="inner">
+<div style="position:relative;width:390px;height:844px;background:#fff;overflow:hidden"><header style="height:56px;box-sizing:border-box;padding:0 20px;border-bottom:1px solid #E4E2EC;display:flex;align-items:center;justify-content:space-between;background:#fff">
+  <span style="font-weight:600;font-size:15px;letter-spacing:-.01em">GovCredential Vault</span>
+  <a href="#" style="color:#5B21B6;font-weight:600">Menú</a>
+</header><main style="padding:24px 20px;display:flex;flex-direction:column;gap:12px">
+  <span class="h1" style="font-size:22px">Título de la página</span>
+  <span class="lead">Una frase que explica para qué sirve esta pantalla.</span>
+  <div style="margin-top:8px;border:1px dashed #C9C5D8;border-radius:6px;padding:20px" class="mut">Contenido en una columna, ancho completo, con 20 px de margen.</div>
+</main></div>
+</div></div><p class="nt2">En móvil la barra lateral desaparece: queda el encabezado con el nombre y un botón Menú. El menú abre la misma barra como panel desde la izquierda, sobre una capa oscura. Verificar sigue sin pedir cuenta ni wallet: en esas páginas el encabezado dice que no hace falta, y el botón Conectar wallet solo aparece donde se necesita.</p></div>
+<div class="bd"><div class="cap">S3 · Móvil con menú abierto</div><div class="frame"><div class="inner">
+<div style="position:relative;width:390px;height:844px;background:#fff;overflow:hidden"><header style="height:56px;box-sizing:border-box;padding:0 20px;border-bottom:1px solid #E4E2EC;display:flex;align-items:center;justify-content:space-between;background:#fff">
+  <span style="font-weight:600;font-size:15px;letter-spacing:-.01em">GovCredential Vault</span>
+  <a href="#" style="color:#5B21B6;font-weight:600">Menú</a>
+</header><main style="padding:24px 20px;display:flex;flex-direction:column;gap:12px">
+  <span class="h1" style="font-size:22px">Título de la página</span>
+  <span class="lead">Una frase que explica para qué sirve esta pantalla.</span>
+  <div style="margin-top:8px;border:1px dashed #C9C5D8;border-radius:6px;padding:20px" class="mut">Contenido en una columna, ancho completo, con 20 px de margen.</div>
+</main>
+  <div style="position:absolute;inset:0;background:rgba(17,16,25,.45)"></div>
+  <div style="position:absolute;left:0;top:0;bottom:0;width:300px;display:flex">
+    <aside class="sb" style="width:300px" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it  on">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it ">Panel institucional</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  </div>
+</div>
+</div></div></div>
+</div>
+<h2 class="s">A · Seguridad del operador (Panel institucional)</h2>
+<div class="bd"><div class="cap">A1 · Sin dispositivo</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:640px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it ">Panel institucional</a><a href="#" class="it sub">Credenciales emitidas</a><a href="#" class="it sub on">Seguridad del operador</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb">Panel institucional / <b>Seguridad del operador</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col"><h1 class="h1">Seguridad del operador</h1>
+  <p class="lead">Para emitir y revocar credenciales confirmas con la huella, el rostro o el PIN de tu dispositivo.</p>
+  <span class="tag wn">Sin dispositivo registrado</span>
+  <dl class="dl l" style="width:100%;box-sizing:border-box"><dt>Dispositivos</dt><dd>Ninguno</dd></dl>
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    <button type="button" class="btn p">Registrar mi dispositivo</button>
+    <span class="mut" style="font-size:13px">Tu huella o tu rostro no salen de tu dispositivo.</span>
+  </div></div></main>
+  </div>
+</div>
+</div></div><p class="nt2">Seguridad del operador vive dentro del Panel institucional como subpágina (propuesta: hoy el panel es una sola pantalla). Sin dispositivo registrado, emitir y revocar quedan bloqueados. Una sola acción principal.</p></div>
+<div class="bd"><div class="cap">A2 · Dispositivo registrado</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:700px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it ">Panel institucional</a><a href="#" class="it sub">Credenciales emitidas</a><a href="#" class="it sub on">Seguridad del operador</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb">Panel institucional / <b>Seguridad del operador</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col"><h1 class="h1">Seguridad del operador</h1>
+  <p class="lead">Para emitir y revocar credenciales confirmas con la huella, el rostro o el PIN de tu dispositivo.</p>
+  <span class="tag ok">Dispositivo registrado</span>
+  <div style="width:100%">
+    <div class="dev"><div><div style="font-weight:500">Laptop de Posgrado</div><div class="mut" style="font-size:13px">Registrado el 23 de enero de 2027</div></div><a href="#" class="lnk">Quitar</a></div>
+    <div class="dev" style="border-bottom:1px solid #E4E2EC"><div><div style="font-weight:500">Celular de Registros</div><div class="mut" style="font-size:13px">Registrado el 23 de enero de 2027</div></div><a href="#" class="lnk">Quitar</a></div>
+  </div>
+  <button type="button" class="btn">Registrar otro dispositivo</button>
+  <p class="mut" style="font-size:13px;max-width:52ch">Guardamos solo una llave pública y un contador. No guardamos tu huella ni tu rostro.</p></div></main>
+  </div>
+</div>
+</div></div><p class="nt2">Solo se muestran la etiqueta y la fecha. El servidor guarda credential_id, public_key y counter; nunca datos biométricos. Varios dispositivos por operador es una propuesta. Hoy no existe un endpoint para listar los dispositivos (brecha H-1).</p></div>
+<div class="bd"><div class="cap">A3 · Cancelado y sin soporte</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:760px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it ">Panel institucional</a><a href="#" class="it sub">Credenciales emitidas</a><a href="#" class="it sub on">Seguridad del operador</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb">Panel institucional / <b>Seguridad del operador</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col"><h1 class="h1">Seguridad del operador</h1>
+  <span class="tag er">No se completó el registro</span>
+  <p class="lead">Cancelaste la confirmación del dispositivo. No se guardó nada; puedes intentarlo de nuevo.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button type="button" class="btn p">Intentar de nuevo</button>
+    <button type="button" class="btn">Ahora no</button>
+  </div>
+  <div style="width:100%;border-top:1px solid #E4E2EC;margin-top:8px;padding-top:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+    <span class="mut" style="font-size:13px">Si tu navegador no es compatible</span>
+    <span class="tag nt">Navegador no compatible</span>
+    <p class="lead">Este navegador no permite huella o rostro. Abre el panel en una versión actual de Chrome, Edge o Safari.</p>
+    <button type="button" class="btn" disabled>Registrar mi dispositivo</button>
+  </div></div></main>
+  </div>
+</div>
+</div></div><p class="nt2">Cancelar no guarda nada y el mensaje no culpa a la persona. Sin soporte del navegador, el botón queda deshabilitado y dice por qué.</p></div>
+<h2 class="s">B · Confirmar antes de emitir o revocar</h2>
+<div class="bd"><div class="cap">B1 · Confirmar emisión</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:640px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it  on">Emitir credencial</a><a href="#" class="it ">Panel institucional</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb"><b>Emitir credencial</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col">
+  <h1 class="h1">Emitir credencial</h1>
+  <p class="lead">Sube el PDF, elige el tipo y la vigencia. Se cifra en tu navegador antes de guardarse.</p>
+  <div style="width:100%">
+    <dl class="dl" style="grid-template-columns:130px 1fr"><dt>Documento</dt><dd>certificado-titulo.pdf <span class="mut">· 184 KB</span></dd></dl>
+    <dl class="dl" style="grid-template-columns:130px 1fr"><dt>Tipo</dt><dd>Título académico</dd></dl>
+    <dl class="dl l" style="grid-template-columns:130px 1fr"><dt>Vigencia</dt><dd>Hasta el 12 de diciembre de 2027</dd></dl>
+  </div>
+  <button type="button" class="btn p">Emitir certificado</button>
+</div></main>
+  </div><div style="position:absolute;inset:0;background:rgba(17,16,25,.45);display:flex;align-items:center;justify-content:center"><div role="dialog" aria-labelledby="t" style="width:480px;box-sizing:border-box;background:#fff;border:1px solid #C9C5D8;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px">
+      <h2 id="t" style="font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em">Confirma que eres tú</h2>
+      <p style="color:#4A475C">Vas a emitir un certificado. Usa la huella, el rostro o el PIN de tu dispositivo.</p>
+    </div>
+    <div>
+      <dl class="dl" style="grid-template-columns:130px 1fr"><dt style="">Acción</dt><dd>Emitir certificado</dd></dl>
+      <dl class="dl" style="grid-template-columns:130px 1fr"><dt>Documento</dt><dd><span class="m">9f2c4e1a…a41e</span></dd></dl>
+      <dl class="dl l" style="grid-template-columns:130px 1fr"><dt>Tiempo restante</dt><dd><span style="font-weight:500">0:52</span><div style="margin-top:6px;height:4px;border-radius:2px;background:#E4E2EC"><div style="width:87%;height:4px;border-radius:2px;background:#5B21B6"></div></div></dd></dl>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <button type="button" class="btn p">Usar huella, rostro o PIN</button>
+      <a href="#" class="lnk">Cancelar</a>
+    </div></div></div>
+</div>
+</div></div><p class="nt2">Diálogo sobre la página de emisión. Reto de 60 s, de un solo uso y atado al documento. Nada se sube ni se firma antes de confirmar. Revocar usa el mismo diálogo, con el botón rojo Revocar. El campo Vigencia de la página de fondo es una propuesta (brecha H-3).</p></div>
+<div class="bd"><div class="cap">B2 · Reto vencido</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:640px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it  on">Emitir credencial</a><a href="#" class="it ">Panel institucional</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb"><b>Emitir credencial</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col">
+  <h1 class="h1">Emitir credencial</h1>
+  <p class="lead">Sube el PDF, elige el tipo y la vigencia. Se cifra en tu navegador antes de guardarse.</p>
+  <div style="width:100%">
+    <dl class="dl"><dt>Documento</dt><dd>certificado-titulo.pdf <span class="mut">· 184 KB</span></dd></dl>
+    <dl class="dl"><dt>Tipo</dt><dd>Título académico</dd></dl>
+    <dl class="dl l"><dt>Vigencia</dt><dd>Hasta el 12 de diciembre de 2027</dd></dl>
+  </div>
+  <button type="button" class="btn p">Emitir certificado</button>
+</div></main>
+  </div><div style="position:absolute;inset:0;background:rgba(17,16,25,.45);display:flex;align-items:center;justify-content:center"><div role="dialog" aria-labelledby="t" style="width:480px;box-sizing:border-box;background:#fff;border:1px solid #C9C5D8;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:16px"><span class="tag wn" style="align-self:flex-start">Tiempo agotado</span>
+    <h2 id="t" style="font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em">El tiempo para confirmar terminó</h2>
+    <p style="color:#4A475C">Pasó 1 minuto. Por seguridad, hay que confirmar de nuevo. No se subió ni se firmó nada.</p>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <button type="button" class="btn p">Pedir un nuevo reto</button>
+      <a href="#" class="lnk">Salir</a>
+    </div></div></div>
+</div>
+</div></div><p class="nt2">Reto vencido o confirmación cancelada: no se subió ni firmó nada. Se pide un reto nuevo.</p></div>
+<div class="bd"><div class="cap">B3 · Sin dispositivo registrado</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:640px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it ">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it  on">Emitir credencial</a><a href="#" class="it ">Panel institucional</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb"><b>Emitir credencial</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
+    <main class="ct"><div class="col">
+  <h1 class="h1">Emitir credencial</h1>
+  <p class="lead">Sube el PDF, elige el tipo y la vigencia. Se cifra en tu navegador antes de guardarse.</p>
+  <div style="width:100%">
+    <dl class="dl"><dt>Documento</dt><dd>certificado-titulo.pdf <span class="mut">· 184 KB</span></dd></dl>
+    <dl class="dl"><dt>Tipo</dt><dd>Título académico</dd></dl>
+    <dl class="dl l"><dt>Vigencia</dt><dd>Hasta el 12 de diciembre de 2027</dd></dl>
+  </div>
+  <button type="button" class="btn p">Emitir certificado</button>
+</div></main>
+  </div><div style="position:absolute;inset:0;background:rgba(17,16,25,.45);display:flex;align-items:center;justify-content:center"><div role="dialog" aria-labelledby="t" style="width:480px;box-sizing:border-box;background:#fff;border:1px solid #C9C5D8;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:16px"><span class="tag wn" style="align-self:flex-start">Falta un paso</span>
+    <h2 id="t" style="font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em">Primero registra tu dispositivo</h2>
+    <p style="color:#4A475C">Para emitir o revocar necesitas vincular la huella, el rostro o el PIN de tu dispositivo en el panel.</p>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <button type="button" class="btn p">Ir a Seguridad del operador</button>
+      <a href="#" class="lnk">Ahora no</a>
+    </div></div></div>
+</div>
+</div></div><p class="nt2">Sin Passkey no se abre ningún reto; el botón lleva a Seguridad del operador (A1).</p></div>
+<h2 class="s">C · Verificación pública (/verificar)</h2>
+<div class="bd"><div class="cap">C1 · Verificar: documento válido</div><div class="frame"><div class="inner">
+<div style="position:relative;width:1280px;height:880px;display:flex;background:#fff;overflow:hidden">
+  <aside class="sb" aria-label="Navegación principal">
+    <div class="sb-brand">GovCredential Vault</div>
+    <nav class="sb-nav">
+      <div><div class="grp">Verificación y ciudadanía</div><a href="#" class="it  on">Verificar documento</a><a href="#" class="it ">Mi bóveda</a></div>
+      <div><div class="grp">Operación institucional</div><a href="#" class="it ">Emitir credencial</a><a href="#" class="it ">Panel institucional</a></div>
+    </nav>
+    <div class="sb-foot"><span class="mut">Red</span><span>Solana Devnet</span></div>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header class="hd"><span class="crumb"><b>Verificar documento</b></span><span style="display:flex;align-items:center;gap:12px"><span class="mut" style="font-size:13px">Verificar no requiere cuenta ni wallet</span></span></header>
+    <main class="ct"><div class="col" style="gap:28px">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h1 class="h1">Verificar documento</h1>
+    <p class="lead">Elige el PDF original. Se analiza en tu navegador; el archivo no se envía a ningún servidor.</p>
+  </div>
+  <div style="width:100%;box-sizing:border-box;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #E4E2EC;border-bottom:1px solid #E4E2EC">
+    <span><span style="font-weight:500">certificado-titulo.pdf</span> <span class="mut">· 184 KB</span></span>
+    <a href="#" class="lnk">Elegir otro archivo</a>
+  </div>
+  <section aria-labelledby="veredicto" style="width:100%;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+      <span class="tag ok">Válido</span>
+      <h2 id="veredicto" class="h1">Documento auténtico y vigente</h2>
+      <p class="lead">Coincide con un registro hecho en Solana por una institución verificada. No fue modificado desde su emisión.</p>
+    </div>
+    <div>
+      <dl class="dl"><dt>Institución emisora</dt><dd>Universidad Ejemplo</dd></dl>
+      <dl class="dl"><dt>Verificación del emisor</dt><dd><span class="tag ok">Dominio .edu.bo verificado</span> <span style="color:#4A475C;margin-left:4px">universidad-ejemplo.edu.bo</span></dd></dl>
+      <dl class="dl"><dt>Tipo de documento</dt><dd>Título académico</dd></dl>
+      <dl class="dl"><dt>Emitido el</dt><dd>23 de enero de 2027</dd></dl>
+      <dl class="dl"><dt>Vigente hasta</dt><dd>12 de diciembre de 2027</dd></dl>
+      <dl class="dl"><dt>Huella del documento</dt><dd><span class="m">9f2c4e1a…a41e</span> <a href="#" class="lnk" style="margin-left:8px">Copiar</a></dd></dl>
+      <dl class="dl l"><dt>Registro público</dt><dd><a href="#" class="lnk">Ver en Solana Explorer</a></dd></dl>
+    </div>
+    <div><button type="button" class="btn">Verificar otro documento</button></div>
+  </section>
+</div></main>
+  </div>
+</div>
+</div></div><p class="nt2">Orden del veredicto: emisor no verificado, revocado, expirado, válido. El dominio verificado acompaña al emisor, no al veredicto.</p></div>
+<div class="bd"><div class="cap">C2 · Los cinco veredictos</div><div class="frame"><div class="inner">
+<div style="width: 1280px; height: 470px; box-sizing: border-box; padding: 40px 32px; background: #FFFFFF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+  <div class="col">
+    <span class="tag ok">Válido</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Auténtico y vigente</h2>
+    <p style="color: #4A475C; font-size: 13.5px">Coincide con un registro de una institución verificada.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Vigente hasta</b>12 dic 2027</div>
+      <div class="row"><b>Emisor</b>Universidad Ejemplo</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>Puedes aceptarlo.</div>
+    </div>
+  </div>
+  <div class="col">
+    <span class="tag wn">Expirado</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Auténtico, pero vencido</h2>
+    <p style="color: #4A475C; font-size: 13.5px">La vigencia terminó. El documento no fue alterado.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Venció el</b>15 mar 2027</div>
+      <div class="row"><b>Emisor</b>Universidad Ejemplo</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>Pide una versión renovada.</div>
+    </div>
+  </div>
+  <div class="col">
+    <span class="tag er">Revocado</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Anulado por el emisor</h2>
+    <p style="color: #4A475C; font-size: 13.5px">La institución revocó esta credencial.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Revocado el</b>2 feb 2027</div>
+      <div class="row"><b>Emisor</b>Universidad Ejemplo</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>No lo aceptes.</div>
+    </div>
+  </div>
+  <div class="col">
+    <span class="tag er">Emisor no verificado</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Emisor sin verificar</h2>
+    <p style="color: #4A475C; font-size: 13.5px">La huella está registrada, pero el emisor aún no comprobó su dominio.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Emisor</b>Instituto Ejemplo</div>
+      <div class="row"><b>Verificación</b>Se inscribió por su cuenta</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>No lo aceptes como válido.</div>
+    </div>
+  </div>
+  <div class="col">
+    <span class="tag er">Alterado o no registrado</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Huella no registrada</h2>
+    <p style="color: #4A475C; font-size: 13.5px">Ningún registro coincide. El archivo cambió o nunca se registró.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Emisor</b>No se puede determinar</div>
+      <div class="row"><b>Registro público</b>Sin coincidencias</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>Pide el original a la institución.</div>
+    </div>
+  </div>
+</div>
+</div></div><p class="nt2">Comparación del bloque de resultado, no una pantalla completa. Cada estado se distingue por su palabra, no solo por el color, y dice qué hacer.</p></div>
+<div class="mob"><div class="bd"><div class="cap">C3 · Móvil: expirado</div><div class="frame"><div class="inner">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column">
+  <header style="height: 56px; box-sizing: border-box; padding: 0 20px; border-bottom: 1px solid #E4E2EC; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em">GovCredential Vault</span>
+    <a href="#" style="color: #5B21B6; font-weight: 600; text-decoration: none">Menú</a>
+  </header>
+  <main style="padding: 24px 20px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+      <span class="tag wn">Expirado</span>
+      <h1 style="font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em">Auténtico, pero su vigencia terminó</h1>
+      <p style="color: #4A475C">El documento no fue alterado. Pide a la institución una versión renovada.</p>
+    </div>
+    <div>
+      <div class="row"><b>Venció el</b>15 de marzo de 2027</div>
+      <div class="row"><b>Institución emisora</b>Universidad Ejemplo</div>
+      <div class="row"><b>Verificación del emisor</b><span class="tag ok">Dominio .edu.bo verificado</span></div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Registro público</b><a href="#" class="lnk">Ver en Solana Explorer</a></div>
+    </div>
+    <button type="button" style="height: 48px; width: 100%; border-radius: 6px; border: 1px solid #C9C5D8; background: #FFFFFF; color: #111019; font: 600 14px 'Inter', sans-serif">Verificar otro documento</button>
+  </main>
+</div>
+</div></div><p class="nt2">Móvil: veredicto, fecha y emisor caben en la primera pantalla, sin wallet y con un solo botón.</p></div>
+</div>
+</div>
+</body>
+</html>
