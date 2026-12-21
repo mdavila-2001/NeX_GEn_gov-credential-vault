@@ -65,14 +65,14 @@
 ---
 
 #### 3) `OperatorAccount` *(A4 — Should Have, Día 3)*
-- **Seeds:** `[b"operator", issuer_pda.key().as_ref(), operator.key().as_ref()]`
+- **Seeds:** `[b"operator", issuer_pda.key().as_ref(), operator.key().as_ref()]` *(el cliente deriva la PDA usando **`issuer_pda` = PDA `["issuer", authority]`**, no la `authority` en crudo)*
 - **Discriminador:** `[65, 8, 134, 32, 87, 254, 91, 212]`
 - **Space fijo:** `8 + 32 + 32 + 1 + 1 + 1 + 1 = 76` bytes (`OPERATOR_ACCOUNT_SIZE = 76n`)
 
 | Offset | Campo | Tipo Rust | Borsh | Bytes | Notas |
 |---|---|---|---|---|---|
 | `0` | `discriminator` | `[u8; 8]` | fijo | `8` | `[65, 8, 134, 32, 87, 254, 91, 212]` |
-| `8` | `issuer` | `Pubkey` | fijo | `32` | Pubkey de `IssuerAccount.authority` |
+| `8` | `issuer` | `Pubkey` | fijo | `32` | Guarda **`IssuerAccount.authority`** (a propósito: mantiene paridad con `CredentialAccount.issuer` y checks `has_one = issuer`) |
 | `40` | `operator` | `Pubkey` | fijo | `32` | Wallet personal/institucional del operador |
 | `72` | `can_issue` | `bool` | `u8` | `1` | Autorizado a ejecutar `issue_credential` y `renew_credential` |
 | `73` | `can_revoke` | `bool` | `u8` | `1` | Autorizado a ejecutar `revoke_credential` |
@@ -291,18 +291,28 @@ Formato JSON UTF-8 servido directamente con HTTP `200`, `Content-Type: applicati
 }
 ```
 
-### 2.2 API Routes (`web/src/app/api/**`) — Payloads, TTL y Códigos HTTP
+### 2.2 Rol de `public.issuers` en `v2` (Fuente de Confianza On-Chain)
+- En `v1`, `issuers.is_verified` en Supabase decidía `"EMISOR NO VERIFICADO"`.
+- **En `v2`, la autoridad de confianza es on-chain (`IssuerAccount.verification_tier` y `IssuerAccount.is_active`):**
+  - `DomainVerified (1)` o `FederatedRoot (2)` + `is_active == true` ⇒ veredicto **`VÁLIDO`** (o `EXPIRADO`/`REVOCADO`) con su insignia.
+  - `SelfClaimed (0)` ⇒ **`EMISOR NO VERIFICADO`** en `/verificar` y `/boveda` (nunca insignia verde).
+- La tabla `public.issuers` queda como **directorio de nombres y caché de metadatos** para `GET /api/issuers` (sincronizada automáticamente cuando `verify-domain` aprueba un dominio). `POST /api/credentials/upload` valida emisor/operador activo contra la cadena (o caché sincronizada), no por activación manual en BD.
+
+### 2.3 API Routes (`web/src/app/api/**`) — Payloads, TTL y Códigos HTTP
 
 | Ruta | Request | Response éxito | TTL / Reglas de seguridad | Códigos de error |
 |---|---|---|---|---|
 | `POST /api/auth/challenge` | `{ wallet_address, purpose: "siws" \| "webauthn" \| "dns", doc_hash_hex? }` | `200 { nonce, challenge_b64u, expires_at }` | `nonce` aleatorio de 32 bytes; **TTL 60 s**, un solo uso (`used_at`) | `400`, `429` |
+| `GET /api/webauthn/passkeys` *(Must)* | Query: `?wallet_address=<pubkey>` | `200 { has_passkey, passkeys: [{ id, device_label, created_at }] }` | Permite al cliente saber si mostrar `"Primero registra tu dispositivo"` antes de emitir/revocar; **nunca expone `public_key` ni PII** | `400` |
 | `POST /api/webauthn/register/options` | `{ wallet_address, nonce, signature_b58 }` | `200 { options }` | Exige SIWS válido (emisor/operador activo) | `400`, `401`, `403`, `410` (nonce expirado) |
-| `POST /api/webauthn/register/verify` | `{ wallet_address, nonce, device_label, attestation }` | `201 { credential_id, device_label }` | Guarda solo `credential_id`, `public_key`, `counter` (0 PII); permite **múltiples passkeys por operador** (`B1.6`) | `400`, `401`, `409` (cred_id duplicado), `410` |
+| `POST /api/webauthn/register/verify` | `{ wallet_address, nonce, device_label, attestation }` | `201 { id, credential_id, device_label }` | Guarda solo `credential_id`, `public_key`, `counter` (0 PII); permite **múltiples passkeys por operador** (`B1.6`) | `400`, `401`, `409` (cred_id duplicado), `410` |
 | `POST /api/webauthn/authenticate/options` | `{ wallet_address, doc_hash_hex, action: "issue" \| "revoke" \| "renew" }` | `200 { options, nonce, expires_at }` | Reto ligado a `wallet_address + doc_hash_hex`, **TTL 60 s** | `400`, `403` (sin passkey), `429` |
-| `POST /api/webauthn/authenticate/verify` | `{ wallet_address, nonce, doc_hash_hex, assertion }` | `200 { webauthn_token, webauthn_assertion_hash, expires_at }` | Token efímero HMAC/nonce de un solo uso (**TTL 60 s**); `webauthn_assertion_hash` = SHA-256 hex (64 chars) | `400`, `401`, `409` (ya usado), `410` (expirado) |
-| `POST /api/issuers/verify-domain` | `{ wallet_address, domain, nonce, signature_b58 }` | `200 { domain, verification_tier: "DomainVerified", tx_signature }` | SIWS válido + FQDN estricto + **anti-SSRF** (`lookup` rechaza loopback/RFC1918/link-local/IPv6 privadas, solo HTTPS, `redirect: "error"`, `AbortSignal.timeout(5000)`) + firma on-chain con `domain_verifier` | `400`, `401`, `403`, `409`, `410`, `502`/`503` |
-| `POST /api/credentials/upload` | `multipart/form-data`: `file` (`.enc`), `doc_hash_hex`, `wallet_address`, `nonce`, `signature_b58`, `webauthn_token` | `201 { encrypted_uri }` | Check `Content-Length` previo a `arrayBuffer()` (`<= 4 MiB`); **exige SIWS + `webauthn_token` válido de un solo uso (C-3)** | `400`, `401`, `403`, `409` (token/nonce reusado), `410` (expirado), `413` (>4 MiB) |
-| `POST /api/verification-logs` | `{ doc_hash_hex, credential_type, verification_result: "VALID" \| "TAMPERED" \| "REVOKED" \| "EXPIRED", webauthn_assertion_hash? }` | `201` | Revalida consenso contra Solana; `rate limit` por IP (`429`) | `400`, `409`, `422`, `429`, `503` |
+| `POST /api/webauthn/authenticate/verify` | `{ wallet_address, nonce, doc_hash_hex, assertion }` | `200 { webauthn_token, webauthn_assertion_hash, expires_at }` | Token efímero de un solo uso (**TTL 60 s**); `webauthn_assertion_hash` = SHA-256 hex (64 chars) | `400`, `401`, `409` (ya usado), `410` (expirado) |
+| `POST /api/issuers/verify-domain` | `{ wallet_address, domain, nonce, signature_b58 }` | `200 { domain, verification_tier: "DomainVerified", tx_signature }` | SIWS válido + FQDN estricto + **anti-SSRF** (`lookup` rechaza loopback/RFC1918/link-local/IPv6 privadas, solo HTTPS, `redirect: "error"`, `AbortSignal.timeout(5000)`) + firma on-chain con `domain_verifier` y sincroniza `issuers` | `400`, `401`, `403`, `409`, `410`, `502`/`503` |
+| `GET /api/issuers/verify-domain` *(Should — opcional)* | Query: `?wallet_address=<pubkey>` | `200 { status: "NONE" \| "PENDING" \| "VERIFIED" \| "REJECTED" \| "FAILED", domain?, tx_signature?, verified_at? }` | Consulta el último estado en `domain_verifications` para mostrar *"Verificando dominio…"* en `/panel` (si no se implementa, se lee directo `IssuerAccount` on-chain) | `400` |
+| `POST /api/credentials/upload` | `multipart/form-data`: `file` (`.enc`), `doc_hash_hex`, `wallet_address`, `nonce`, `signature_b58`, `webauthn_token` | `201 { encrypted_uri }` | Check `Content-Length` previo a `arrayBuffer()` (`<= 4 MiB`); **exige SIWS + `webauthn_token` válido de un solo uso (C-3)** y registra `webauthn_assertion_hash` en `issuance_audit_logs` | `400`, `401`, `403`, `409` (token/nonce reusado), `410` (expirado), `413` (>4 MiB) |
+| `POST /api/issuance-logs` *(Should — B3)* | `{ doc_hash_hex, wallet_address, action: "revoke" \| "renew", tx_signature, nonce, signature_b58, webauthn_token }` | `201 { id }` | Auditoría interna de revocación/renovación con `webauthn_assertion_hash` (sin PII); separado de los logs públicos de `/verificar` | `400`, `401`, `403`, `409`, `410` |
+| `POST /api/verification-logs` | `{ doc_hash_hex, credential_type, verification_result: "VALID" \| "TAMPERED" \| "REVOKED" \| "EXPIRED" }` | `201` | Auditoría pública de `/verificar` (sin `webauthn_assertion_hash`); revalida consenso contra Solana y limita frecuencia por IP (`429`) | `400`, `409`, `422`, `429`, `503` |
 | `GET /api/actions/verify/[doc_hash_hex]` *(Could — D3b)* | – | `200` JSON Solana Action / Blink | Cabeceras CORS de Solana Actions; sin exponer PII | `400`, `404` |
 
 ---
@@ -346,7 +356,7 @@ create table if not exists public.domain_verifications (
   issuer_wallet text not null check (issuer_wallet ~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'),
   domain text not null check (char_length(domain) between 3 and 64),
   checked_url text not null,
-  status text not null check (status in ('VERIFIED', 'REJECTED', 'FAILED')),
+  status text not null check (status in ('PENDING', 'VERIFIED', 'REJECTED', 'FAILED')),
   tx_signature text null,
   verified_at timestamptz not null default now()
 );
@@ -360,7 +370,26 @@ create policy "domain_verifications_public_read"
   to anon, authenticated
   using (status = 'VERIFIED');
 
--- 4. Extensión de issuers y verification_logs (C-4: webauthn_assertion_hash)
+-- 4. Auditoría interna de emisión / revocación / renovación con evidencia FIDO2 (B3, sin PII)
+-- Separada de public.verification_logs para no mezclar verificaciones públicas con acciones de operadores.
+create table if not exists public.issuance_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  doc_hash_hex text not null check (doc_hash_hex ~ '^[0-9a-f]{64}$'),
+  issuer_wallet text not null check (issuer_wallet ~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'),
+  operator_wallet text not null check (operator_wallet ~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'),
+  action text not null check (action in ('issue', 'revoke', 'renew')),
+  webauthn_assertion_hash text not null check (webauthn_assertion_hash ~ '^[0-9a-f]{64}$'),
+  tx_signature text null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_issuance_audit_logs_doc_hash
+  on public.issuance_audit_logs (doc_hash_hex);
+
+alter table public.issuance_audit_logs enable row level security;
+-- Sin políticas públicas: acceso exclusivo vía Service Role en API Routes autenticadas.
+
+-- 5. Extensión de issuers (caché directorio) y verification_logs (+ EXPIRED, sin webauthn_assertion_hash)
 alter table public.issuers
   add column if not exists domain text null check (domain is null or char_length(domain) <= 64),
   add column if not exists verification_tier text not null default 'SelfClaimed'
@@ -371,7 +400,5 @@ alter table public.verification_logs
 
 alter table public.verification_logs
   add constraint verification_logs_verification_result_check
-    check (verification_result in ('VALID', 'TAMPERED', 'REVOKED', 'EXPIRED')),
-  add column if not exists webauthn_assertion_hash text null
-    check (webauthn_assertion_hash is null or webauthn_assertion_hash ~ '^[0-9a-f]{64}$');
+    check (verification_result in ('VALID', 'TAMPERED', 'REVOKED', 'EXPIRED'));
 ```
