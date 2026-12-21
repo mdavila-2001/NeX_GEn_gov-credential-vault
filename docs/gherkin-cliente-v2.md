@@ -44,8 +44,8 @@ Característica: Insignia de confianza del emisor en /verificar
     Dado una credencial activa cuyo emisor tiene verification_tier "DomainVerified" y dominio "universidad-ejemplo.edu.bo"
     Cuando arrastro el PDF original
     Entonces veo el veredicto "VÁLIDO"
-    Y veo la insignia "Dominio .edu.bo verificado" con icono de visto
-    Y veo el dominio "universidad-ejemplo.edu.bo" como texto
+    Y veo la insignia "Dominio verificado" con icono de visto
+    Y veo el dominio "universidad-ejemplo.edu.bo" como texto debajo de la insignia
 
   @unit
   Escenario: A5.2 Emisor validado por la federación
@@ -68,7 +68,7 @@ Característica: Insignia de confianza del emisor en /verificar
     Dado un emisor "SelfClaimed" que se registró con el nombre "Universidad Ejemplo"
     Y otro emisor "DomainVerified" con el mismo nombre
     Cuando verifico un documento de cada uno
-    Entonces solo el segundo muestra "Dominio .edu.bo verificado"
+    Entonces solo el segundo muestra "Dominio verificado"
     Y el primero muestra el veredicto "EMISOR NO VERIFICADO"
 
   @unit
@@ -110,7 +110,7 @@ Característica: Insignia de confianza del emisor en /verificar
     Y el archivo /.well-known/gov-vault.json publicado en ese dominio declara su wallet
     Cuando en /panel pulso "Verificar mi dominio" y firmo el reto con la wallet
     Entonces veo "Verificando dominio…" mientras el servidor responde
-    Y luego veo la insignia "Dominio .edu.bo verificado"
+    Y luego veo la insignia "Dominio verificado"
 
   @unit
   Escenario: A5.8 El dominio no se pudo comprobar

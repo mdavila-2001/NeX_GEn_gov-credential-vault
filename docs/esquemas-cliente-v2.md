@@ -599,8 +599,9 @@ Ajustes a los esquemas por el contrato actualizado: `renew` entra en las accione
 
 Preguntas nuevas:
 
-- **H-12 · Registro de `EMISOR SUSPENDIDO`.** `verification_logs` solo admite `VALID`, `TAMPERED`, `REVOKED` y `EXPIRED`. Igual que `UNVERIFIED_ISSUER`, `SUSPENDED_ISSUER` no se registra salvo que se amplíe el `CHECK`. ¿Se deja sin registrar?
-- **H-13 · Lista de dispositivos.** Ver las etiquetas cuesta una firma de wallet. Propuesta del cliente: mostrar la cantidad sin firmar y la lista detrás de un botón. Si no, hay que firmar al abrir Seguridad del operador.
+- **H-12 · Registro de `EMISOR SUSPENDIDO`.** **Cerrado el 21 dic.** No se registra en `/api/verification-logs`, igual que `EMISOR NO VERIFICADO`. El `CHECK` de `verification_logs` queda en `VALID`, `TAMPERED`, `REVOKED` y `EXPIRED`.
+- **H-13 · Lista de dispositivos.** **Cerrado el 21 dic.** Se muestra el conteo ("2 dispositivos") sin firma con el `GET /api/webauthn/passkeys` público, y la lista con nombres queda detrás del botón "Ver mis dispositivos" (`POST /api/webauthn/passkeys` con SIWS).
+- **Dominio en `verify-domain`.** **Confirmado el 21 dic.** No exige el sufijo `.edu.bo`: valida cualquier FQDN válido (con anti-SSRF) que sirva `/.well-known/gov-vault.json`. La insignia en `/verificar` dice "Dominio verificado" y muestra el dominio debajo.
 
 ---
 
