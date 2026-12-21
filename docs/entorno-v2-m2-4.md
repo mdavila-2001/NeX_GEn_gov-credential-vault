@@ -9,7 +9,7 @@
 | Criterio (plan §M2.4) | Estado | Dónde |
 |---|---|---|
 | `.env.example` v2 redactado, sin secretos | **Hecho:** nombres y formatos confirmados por Fernando | Sección 2 |
-| Wallets de prueba en Devnet con fondos, coordinadas con Fernando | Roles y custodia acordados; faltan generar las wallets y los fondos (18–21 ene) | Sección 3 |
+| Wallets de prueba en Devnet con fondos, coordinadas con Fernando | Roles y custodia acordados (también W3); faltan generar las wallets y los fondos (18–21 ene) | Sección 3 |
 | Dependencias candidatas revisadas (versión, licencia, `yarn npm audit`) | **Hecho el 21 dic** | Sección 4 |
 | Supabase de desarrollo accesible desde local | Decidido: proyecto separado. Falta crearlo y ejecutar la prueba de humo | Sección 5 |
 
@@ -79,12 +79,12 @@ Un emisor es una PDA `["issuer", authority]`, así que **cada emisor necesita su
 | W0 | Wallet de deploy v2 | Desplegar el programa (buffer y renta del `.so`) | Fernando | 2 a 2,5 SOL (el mínimo de renta del `.so` actual es unos 0,58 SOL) |
 | W1 | `admin` de `RootConfig` | `initialize_config`, pausa, `FederatedRoot`. Nunca en el servidor | Fernando | 0,5 SOL |
 | W2 | `domain_verifier` | `verify_issuer(DomainVerified)` desde el servidor | Fernando (llave en Netlify) | 0,5 SOL (solo comisiones) |
-| W3 | Emisor "Universidad Ejemplo" (verificado) | `register_issuer`, `register_operator` | Se coordina entre ambos | 1 SOL |
+| W3 | Emisor "Universidad Ejemplo" (verificado) | `register_issuer`, SIWS de `verify-domain`, `register_operator` (habilita a W4) y `set_issuer_status(false)` para probar EMISOR SUSPENDIDO | Marcelo (la genera en Phantom, Solflare o CLI) | 1 SOL |
 | W4 | Operador de la universidad | Emitir y revocar los 18 PDFs | Marcelo | 1 SOL |
 | W5 | Emisor "Instituto Técnico Ejemplo" (queda sin verificar) | Caso EMISOR NO VERIFICADO | Marcelo | 0,2 SOL |
 | W6 | Operador suspendible (opcional) | Probar `set_operator_status` (operador suspendido) | Marcelo | 0,2 SOL |
 
-El veredicto EMISOR SUSPENDIDO (H-10) no usa W6: se prueba suspendiendo un emisor verificado con `set_issuer_status(false)`. Fernando custodia y fondea W0, W1 y W2; Marcelo genera y fondea W4, W5 y W6.
+El veredicto EMISOR SUSPENDIDO (H-10) no usa W6: se prueba suspendiendo un emisor verificado con `set_issuer_status(false)`. Fernando custodia y fondea W0, W1 y W2; Marcelo genera, custodia y fondea W3, W4, W5 y W6. De W3 solo se comparte la **dirección pública** con Fernando (nunca la llave privada), que la pone en `/.well-known/gov-vault.json` y en el `seed.sql` de desarrollo. `W1` (admin) también puede suspender y reactivar emisores si hace falta.
 
 Para `/verificar` no hace falta wallet. Para `/boveda` basta una wallet cualquiera con Phantom o Solflare en Devnet.
 
@@ -164,7 +164,8 @@ curl -s -o /dev/null -w "%{http_code}\n" "$SUPABASE_URL/rest/v1/issuers?select=w
 | 1 | Nombres de variables | Confirmados: `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME`, `WEBAUTHN_ORIGIN` y `DOMAIN_VERIFIER_SECRET_KEY`. El 22 ene fija Node 22 o 24 LTS en Netlify. |
 | 2 | Formato de la llave del verificador | Arreglo JSON de 64 bytes (`[12,34,...]`), el que exporta `solana-keygen new`; el servidor lo lee con `JSON.parse`. |
 | 3 | Dominio de la demo | `nex-gen-governance-credentials.netlify.app`, fijo desde ya (RP ID y origen en 2). |
-| 4 | Wallets y faucet | De acuerdo con los roles. Fernando custodia y fondea W1, W2 y la wallet de deploy (W0). Marcelo genera y fondea W4, W5 y W6. W3 se coordina entre ambos. |
+| 4 | Wallets y faucet | De acuerdo con los roles. Fernando custodia y fondea W1, W2 y la wallet de deploy (W0). Marcelo genera, custodia y fondea W3, W4, W5 y W6. |
+| 4b | W3 ("Universidad Ejemplo") | Se genera en local (Phantom, Solflare o CLI) y a Fernando solo le llega la dirección pública. Así Marcelo firma directo en el panel y Fernando publica la pubkey en `/.well-known/gov-vault.json` y en el `seed.sql` de desarrollo. |
 | 5 | Supabase | Proyecto separado para desarrollo. Corrección a la prueba de humo: la clave primaria de `issuers` es `wallet_address`. |
 | 6 | WSL (PRE-05) | Todo al día: `solana-cli` 2.1.0 (platform-tools v1.57 para `anchor build --no-idl -- --tools-version v1.57`), `anchor-cli` 0.31.1, `solana config get` apuntando a `https://api.devnet.solana.com` y las 7 pruebas pasando en `solana-test-validator`. |
 
@@ -179,4 +180,5 @@ También confirmado: el volcado hexadecimal (5.4) llega apenas corra `anchor tes
 - [ ] El dominio de la demo está fijado y `WEBAUTHN_RP_ID` coincide con él.
 - [x] WSL con `solana-cli` 2.1.0, `anchor-cli` 0.31.1, `solana config get` en Devnet y las 7 pruebas contra `solana-test-validator`: confirmado por Fernando el 21 dic.
 - [ ] Proyecto de Supabase de desarrollo creado y con `001` y `seed.sql` aplicados.
-- [ ] Wallets W0 a W6 con saldo (W0, W1 y W2 las fondea Fernando).
+- [ ] Wallets W0 a W6 con saldo (W0, W1 y W2 las fondea Fernando; W3 a W6, Marcelo).
+- [ ] La dirección pública de W3 entregada a Fernando (para `/.well-known/gov-vault.json` y `seed.sql`).
