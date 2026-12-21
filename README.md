@@ -1,6 +1,20 @@
 # NeX_GEn Gov Credential Vault
 
-Bóveda soberana de credenciales gubernamentales para el **Track GovTech Bolivia (MinEdu / SEDUCA / SEGIP)** en la **Dev3pack Hackathon**, construida con arquitectura híbrida **Zero-Trust / Cero-PII** sobre **Solana Devnet**, **Anchor 0.31.1**, **Next.js 16**, **Web Crypto API** y **Supabase**.
+> 🏆 **2do Lugar — Track Bolivia (Dev3pack Hackathon + Accelerator Pass)** | **Arquitectura Zero-Trust / Cero-PII** para emitir, cifrar en cliente y verificar credenciales institucionales al instante sobre **Solana Devnet**, **Anchor 0.31.1**, **Next.js 16**, **Web Crypto API** y **Supabase**.
+
+- **Demo en vivo (Netlify):** https://nex-gen-governance-credentials.netlify.app/
+- **Video demo (YouTube):** https://www.youtube.com/watch?v=eKiPEb3BPZU&t=1s
+- **Postulación Dev3pack:** https://app.dev3pack.xyz/hackathon/projects/jx73gkky8xgp9a6m1ps9bymg6d8k41cc
+- **Program ID (`v1`, Solana Devnet):** [`3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko`](https://explorer.solana.com/address/3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko?cluster=devnet)
+
+### Qué ve cualquier tercero en `/verificar` (sin wallet, en < 3 segundos)
+
+| Estado en UI | Condición verificada on-chain + directorio | Qué garantiza |
+|---|---|---|
+| **`VÁLIDO`** | PDA `CredentialAccount` existe (`Active`) + emisor verificado en directorio (`is_verified = true`) | El PDF coincide byte a byte (`SHA-256`) y proviene de una institución autorizada. |
+| **`ALTERADO / NO REGISTRADO`** | No existe PDA para el `SHA-256` del archivo subido | Detecta cualquier modificación de 1 byte o archivo falso. |
+| **`REVOCADO`** | PDA `CredentialAccount` existe con estado `Revoked` y `revoked_at` | La institución emisora anuló el documento on-chain. |
+| **`EMISOR NO VERIFICADO`** | PDA `CredentialAccount` existe pero su wallet no está validada en directorio oficial | Impide suplantación en `v1` mientras `register_issuer` sigue abierto *(en `v2` pasa a `RootConfig` + DNS `.edu.bo` on-chain)*. |
 
 ---
 
@@ -35,7 +49,54 @@ La validación de diplomas de bachiller, títulos académicos universitarios, ce
 
 ---
 
-## Flujo de Capas
+## Arquitectura C4 (Contexto y Contenedores)
+
+### Nivel 1 — Diagrama de Contexto
+
+```mermaid
+flowchart LR
+    Institucion["Institucion Emisora (Wallet + Navegador)"] -->|"1. Calcula SHA-256 y cifra AES-256-GCM en cliente"| App["NeX_GEn Gov Credential Vault (Next.js 16 / Netlify)"]
+    Ciudadano["Ciudadano (/boveda#c=...&k=...)"] -->|"Descarga .enc y descifra localmente en navegador"| App
+    Verificador["Tercero / RRHH / Universidad (/verificar sin wallet)"] -->|"Arrastra PDF para comparar SHA-256"| App
+    App -->|"Registra o consulta solo doc_hash y estado (Cero-PII)"| Solana["Solana Devnet (gov_credential_vault Anchor 0.31.1)"]
+    App -->|"Almacena blob cifrado .enc y directorio off-chain"| Supabase["Supabase (Storage privado + PostgreSQL RLS)"]
+```
+
+### Nivel 2 — Contenedores y Flujo de Capas
+
+```mermaid
+flowchart TD
+    subgraph Browser["Navegador (Web Crypto API - Cero PII en transito)"]
+        EmisorUI["/emitir y /panel (firma wallet + SHA-256 + AES-256-GCM)"]
+        VerifUI["/verificar (solo SHA-256 local, sin wallet)"]
+        BovedaUI["/boveda (extrae llave AES desde fragmento #k= sin enviarla al servidor)"]
+    end
+
+    subgraph NextAPI["Next.js 16 App & API Routes (Netlify)"]
+        SolanaClient["Cliente @solana/kit (codecs Borsh + PDAs)"]
+        ApiUpload["POST /api/credentials/upload (Ed25519 + 4 MiB guard)"]
+        ApiFile["GET /api/credentials/hash/file"]
+        ApiLogs["POST/GET /api/verification-logs (rate limit + consenso on-chain)"]
+        ApiIssuers["GET /api/issuers"]
+    end
+
+    subgraph Chain["Solana Devnet (Programa Anchor 0.31.1)"]
+        PDACred["PDA CredentialAccount (223B, issuer en offset 40)"]
+        PDAIssuer["PDA IssuerAccount (111B)"]
+    end
+
+    subgraph Data["Supabase (Service Role solo en servidor)"]
+        Bucket["Bucket privado credentials (.enc)"]
+        Tables["Tablas issuers y verification_logs (RLS)"]
+    end
+
+    EmisorUI -->|"Hash 32B + tx firmada"| SolanaClient --> PDACred
+    EmisorUI -->|"Blob .enc + firma Ed25519"| ApiUpload --> Bucket
+    VerifUI --> SolanaClient --> PDAIssuer
+    VerifUI -->|"Auditoria anonima"| ApiLogs --> Tables
+    VerifUI --> ApiIssuers --> Tables
+    BovedaUI -->|"Descarga .enc"| ApiFile --> Bucket
+```
 
 ```text
 [PDF/Imagen Ciudadano]
@@ -56,8 +117,11 @@ La validación de diplomas de bachiller, títulos académicos universitarios, ce
 | `web/` | Next.js 16, Web Crypto, `@solana/kit` (Capa 1), API Routes Supabase & Voz (Capa 3) | Marcelo (Frontend) / Fernando (Backend) |
 | `anchor/` | Programa Rust/Anchor `gov_credential_vault`, IDL y suite de pruebas en TypeScript | Fernando |
 | `supabase/` | Migración SQL (`issuers`, `verification_logs`, RLS, Storage privado) y `seed.sql` | Fernando |
-| `docs/contrato-onchain.md` | Contrato compartido entre capas: cuentas, offsets, instrucciones y endpoints | Ambos |
-| `docs/tareas-marcelo.md` | Plan de desarrollo frontend (Capa 1) | Marcelo |
+| `docs/contrato-onchain.md` | Contrato compartido `v1` entre capas: cuentas, offsets, instrucciones y endpoints | Ambos |
+| `docs/plan-maestro-v2-sprints.md` | Planificación y arquitectura objetivo `v2` (Solana Latam Hackathon, código desde el 22 ene) | Equipo |
+| `docs/plan-marcelo-v2.md` | Hitos `0–3` del cliente `v2`, criterios de aceptación y Gherkin (`docs/gherkin-cliente-v2.md`) | Marcelo |
+| `docs/plan-v2-seguridad-y-cuentas.md` | Propuesta de seguridad, biometría WebAuthn y gobernanza institucional `v2` | Fernando |
+| `docs/tareas-marcelo.md` | Estado de Capa 1 y guía de desarrollo local | Marcelo |
 
 ---
 
@@ -107,11 +171,12 @@ Ejecutar en el SQL Editor de Supabase:
 
 ---
 
-## Checklist Final de Entrega (Completar al desplegar)
+## Checklist Final de Entrega `v1.0.0-baseline`
 
-- **URL Demo en Producción (Netlify):** `[TODO: agregar URL de Netlify]`
+- **URL Demo en Producción (Netlify):** https://nex-gen-governance-credentials.netlify.app/
+- **Video Demo (YouTube):** https://www.youtube.com/watch?v=eKiPEb3BPZU&t=1s
+- **Postulación Dev3pack (2do Lugar Bolivia Track):** https://app.dev3pack.xyz/hackathon/projects/jx73gkky8xgp9a6m1ps9bymg6d8k41cc
 - **Program ID en Solana Devnet:** [`3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko`](https://explorer.solana.com/address/3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko?cluster=devnet)
 - **TX Upgrade Contrato Alineado (Devnet):** [`3VbSQbxjxTx2ZQGvbhdTxXLRvKLjESqmupmUDvgwbkS9c35z17E2VCPkEuujAk3F8GRSjje5Ch3Jx5qfdbbDrPHm`](https://explorer.solana.com/tx/3VbSQbxjxTx2ZQGvbhdTxXLRvKLjESqmupmUDvgwbkS9c35z17E2VCPkEuujAk3F8GRSjje5Ch3Jx5qfdbbDrPHm?cluster=devnet)
 - **TX Registro Emisor Demo MinEdu (Devnet):** [`iWcKJsqXj7BfA8CWbwj96BY2pfk69uhjzmm6b4UDhSg81b8t3GTC1ocXyAEnUDVbqDfmLiF1LVxPLBDCXihhYL6`](https://explorer.solana.com/tx/iWcKJsqXj7BfA8CWbwj96BY2pfk69uhjzmm6b4UDhSg81b8t3GTC1ocXyAEnUDVbqDfmLiF1LVxPLBDCXihhYL6?cluster=devnet) *(PDA [`632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv`](https://explorer.solana.com/address/632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv?cluster=devnet))*
 - **TX Demo Revocación (Suite Devnet 7/7):** [`4Bkt6LzaRczhECgJxfJDZpearZC21nragWK3HvMqfiu3wSazErqY8TvcY1CHVSr1AAHdCvsUy6cmcJubRzJebUbD`](https://explorer.solana.com/tx/4Bkt6LzaRczhECgJxfJDZpearZC21nragWK3HvMqfiu3wSazErqY8TvcY1CHVSr1AAHdCvsUy6cmcJubRzJebUbD?cluster=devnet)
-- **Video Demo (2-3 min):** `[TODO: agregar enlace de video]`
