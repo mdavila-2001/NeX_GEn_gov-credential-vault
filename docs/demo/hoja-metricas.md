@@ -100,7 +100,7 @@ Aplicar en `Datos → Validación de datos → Menú desplegable` y activar "Rec
 
 ## 5. Pestaña `Resumen`
 
-Colocar la etiqueta en la columna A y la fórmula en la B. Las fórmulas están con nombres de función en inglés y comas; si la hoja está en español, Google Sheets las traduce solo, y si se usa `;` como separador, cambiar las comas.
+Poner en la fila 1 los títulos "Indicador" y "Valor", y desde la fila 2 colocar la etiqueta en la columna A y la fórmula en la B, en el orden de la tabla (las fórmulas de las metas se refieren a `B2` y `B3`). Las fórmulas están con nombres de función en inglés y comas; si la hoja está en español, Google Sheets las traduce solo, y si se usa `;` como separador, cambiar las comas.
 
 | A (etiqueta) | B (fórmula) |
 |---|---|
