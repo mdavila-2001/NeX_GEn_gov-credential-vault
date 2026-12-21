@@ -205,10 +205,12 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** resultado anotado aquí con fecha y commit.
 
 ### M2.2 · PDFs ficticios institucionales para la demo final — Must
+- **Estado:** `[~]` set generado en [`docs/demo/pdfs/`](demo/pdfs/README.md): 18 PDF de una universidad ficticia (5 válidos con su copia alterada, 3 para revocar, 3 para expirar y 2 de un instituto sin dominio verificado). Generación reproducible con `generar.py` y huellas en `HUELLAS.json`. Falta emitirlos en Devnet (22 ene en adelante) y el visto bueno del equipo.
+- **Nota (dominio):** el plan habla de "Dominio .edu.bo verificado", pero ningún `.edu.bo` es nuestro: la demo usará un dominio propio para publicar `/.well-known/gov-vault.json`. Los PDF no incluyen el dominio. Hay que confirmar con Fernando que `verify-domain` no exige el sufijo `.edu.bo` y decidir el texto de la insignia en la demo.
 - **Entregable:** set de PDFs de una universidad ficticia: uno válido, uno alterado, uno para revocar y uno para el caso `EXPIRADO` (vencimiento corto).
 - **CA:**
-  - [ ] Ningún PDF tiene nombres, CI ni datos reales.
-  - [ ] Cubren las tomas del video (§4, Día 3): `.edu.bo` → Passkey → emisión → QR/verificar → alteración de 1 byte → expirado/revocado.
+  - [x] Ningún PDF tiene nombres, CI ni datos reales.
+  - [x] Cubren las tomas del video (§4, Día 3): `.edu.bo` → Passkey → emisión → QR/verificar → alteración de 1 byte → expirado/revocado.
 - **DoD:** DoD general.
 
 ### M2.3 · Mapa de impacto v2 en el cliente — Must
@@ -360,7 +362,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [~] |
 | M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
 | M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
-| M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
+| M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [~] |
 | M2.3 | Mapa de impacto v2 en el cliente | DoR | 2 | Must | 21 ene | M1.2 | [~] |
 | M2.4 | Entorno cero fricción | DoR | 2 | Must | 21 ene | Fernando | [ ] |
 | M2.5 | Apoyo 2.ª ola + guion | PRE-03/07 | 2 | Should | 16 ene | M0.2 | [ ] |
