@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEPLOYED_PROGRAM_ID, resolveSolanaConfig } from "./config";
+import { DEPLOYED_PROGRAM_ID, detectDeployEnv, resolveSolanaConfig } from "./config";
 
 describe("resolveSolanaConfig (A-01: sin fallback silencioso a mock)", () => {
   it("Given variables ausentes, When se resuelve, Then usa Devnet real y el Program ID desplegado", () => {
@@ -30,5 +30,27 @@ describe("resolveSolanaConfig (A-01: sin fallback silencioso a mock)", () => {
     expect(() => resolveSolanaConfig({ useMocks: "yes" })).toThrow();
     expect(() => resolveSolanaConfig({ rpcUrl: "no-es-url" })).toThrow();
     expect(() => resolveSolanaConfig({ programId: "no-base58!" })).toThrow();
+  });
+});
+
+describe("detectDeployEnv (mocks prohibidos también en Netlify)", () => {
+  it("Given Vercel, Then usa VERCEL_ENV (NEXT_PUBLIC_VERCEL_ENV tiene prioridad)", () => {
+    expect(detectDeployEnv({ VERCEL_ENV: "production" })).toBe("production");
+    expect(detectDeployEnv({ NEXT_PUBLIC_VERCEL_ENV: "preview", VERCEL_ENV: "production" })).toBe("preview");
+  });
+
+  it("Given Netlify, Then usa CONTEXT sólo si NETLIFY=true", () => {
+    expect(detectDeployEnv({ NETLIFY: "true", CONTEXT: "production" })).toBe("production");
+    expect(detectDeployEnv({ NETLIFY: "true", CONTEXT: "deploy-preview" })).toBe("deploy-preview");
+    expect(detectDeployEnv({ CONTEXT: "production" })).toBeUndefined();
+  });
+
+  it("Given desarrollo local, Then no hay entorno de despliegue", () => {
+    expect(detectDeployEnv({})).toBeUndefined();
+  });
+
+  it("Given mocks en producción de Netlify, Then el build falla", () => {
+    const deployEnv = detectDeployEnv({ NETLIFY: "true", CONTEXT: "production" });
+    expect(() => resolveSolanaConfig({ useMocks: "true", deployEnv })).toThrow(/prohibido en producción/);
   });
 });

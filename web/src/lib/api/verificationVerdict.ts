@@ -20,18 +20,22 @@ const CREDENTIAL_TYPE_NAMES: Record<CredentialType, CredentialTypeName> = {
 export type ServerVerdict =
   | { result: "TAMPERED"; credentialType: null }
   | { result: "VALID" | "REVOKED"; credentialType: CredentialTypeName }
-  /** Huella anclada por un emisor fuera del directorio oficial: no es un resultado auditable. */
+  /** Huella anclada por un emisor fuera del directorio oficial o suspendido on-chain: no es auditable. */
   | { result: "UNVERIFIED_ISSUER" };
 
 export interface VerdictDeps {
   getCredential(docHash: Uint8Array): Promise<CredentialRecord | null>;
   isVerifiedIssuer(wallet: Address): Promise<boolean>;
+  /** `IssuerAccount.is_active` on-chain: un emisor suspendido o sin cuenta no respalda credenciales. */
+  isIssuerActive(wallet: Address): Promise<boolean>;
 }
 
 export async function resolveVerificationVerdict(docHash: Uint8Array, deps: VerdictDeps): Promise<ServerVerdict> {
   const record = await deps.getCredential(docHash);
   if (!record) return { result: "TAMPERED", credentialType: null };
-  if (!(await deps.isVerifiedIssuer(record.account.issuer))) return { result: "UNVERIFIED_ISSUER" };
+  const { issuer } = record.account;
+  if (!(await deps.isVerifiedIssuer(issuer))) return { result: "UNVERIFIED_ISSUER" };
+  if (!(await deps.isIssuerActive(issuer))) return { result: "UNVERIFIED_ISSUER" };
 
   const credentialType = CREDENTIAL_TYPE_NAMES[record.account.credentialType];
   const result = record.account.status === CredentialStatus.Revoked ? "REVOKED" : "VALID";

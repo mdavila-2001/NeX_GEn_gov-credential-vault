@@ -37,12 +37,16 @@ const HEADINGS = {
   },
 } as const;
 
+const SUSPENDED_ISSUER_TEXT =
+  "La huella está registrada en Solana, pero la institución que la emitió está suspendida (o ya no figura registrada) en el programa. No aceptes este documento como válido sin confirmarlo con la institución.";
+
 export function VerificationResultCard({
   outcome,
   fileName,
 }: Readonly<{ outcome: VerificationOutcome; fileName: string }>) {
   const h = HEADINGS[outcome.status];
   const StatusIcon = h.icon;
+  const text = outcome.status === "UNVERIFIED_ISSUER" && outcome.reason === "suspended" ? SUSPENDED_ISSUER_TEXT : h.text;
   return (
     <section
       className={`${styles.result} ${styles[h.cls]}`}
@@ -57,7 +61,7 @@ export function VerificationResultCard({
           <div>
             <p className={styles.verdictCode}>{h.code}</p>
             <h2 id="result-title">{h.title}</h2>
-            <p>{h.text}</p>
+            <p>{text}</p>
           </div>
         </div>
         <VoiceReadButton outcome={outcome} />

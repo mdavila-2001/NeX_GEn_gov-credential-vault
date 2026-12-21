@@ -95,6 +95,7 @@ export function VaultViewer() {
       {
         getCredential: (h) => getCredentialRepository().getCredential(h),
         getIssuerProfile: (w) => getVaultApi().getIssuerProfile(w),
+        getIssuer: (a) => getCredentialRepository().getIssuer(a),
         downloadEncrypted: (h) => getVaultApi().downloadEncrypted(h),
         importKey: importKeyB64u,
         decrypt: decryptFile,

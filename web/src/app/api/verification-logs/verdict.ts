@@ -10,5 +10,6 @@ export function computeServerVerdict(docHashHex: string, supabase: SupabaseClien
   return resolveVerificationVerdict(fromHex(docHashHex), {
     getCredential: (docHash) => repo.getCredential(docHash),
     isVerifiedIssuer: (wallet) => isVerifiedIssuer(supabase, wallet),
+    isIssuerActive: async (wallet) => (await repo.getIssuer(wallet))?.isActive === true,
   });
 }

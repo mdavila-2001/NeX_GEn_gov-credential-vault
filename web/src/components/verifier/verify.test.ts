@@ -95,6 +95,38 @@ describe("verifyDocHash", () => {
     expect(out.status).toBe("UNVERIFIED_ISSUER");
   });
 
+  it("Given un emisor verificado pero suspendido on-chain, Then UNVERIFIED_ISSUER (reason suspended), aunque esté activa", async () => {
+    const { repo, docHash } = await seed();
+    const suspended = { ...repo, getIssuer: async () => ({ ...(await repo.getIssuer(MOCK_AUTHORITY))!, isActive: false }) };
+    const out = await verifyDocHash(docHash, { repo: suspended, api: createMockApi() });
+    expect(out).toMatchObject({ status: "UNVERIFIED_ISSUER", reason: "suspended" });
+  });
+
+  it("Given un emisor verificado cuya cuenta on-chain no existe, Then UNVERIFIED_ISSUER (suspended)", async () => {
+    const { repo, docHash } = await seed();
+    const out = await verifyDocHash(docHash, { repo: { ...repo, getIssuer: async () => null }, api: createMockApi() });
+    expect(out).toMatchObject({ status: "UNVERIFIED_ISSUER", reason: "suspended" });
+  });
+
+  it("Given emisor suspendido que además revocó, Then prevalece UNVERIFIED_ISSUER", async () => {
+    const { repo, docHash } = await seed();
+    await repo.revokeCredential({ signer, docHash });
+    const suspended = { ...repo, getIssuer: async () => ({ ...(await repo.getIssuer(MOCK_AUTHORITY))!, isActive: false }) };
+    expect((await verifyDocHash(docHash, { repo: suspended, api: createMockApi() })).status).toBe("UNVERIFIED_ISSUER");
+  });
+
+  it("Given que falla la consulta del emisor on-chain, Then la verificación lanza (no inventa VALID)", async () => {
+    const { repo, docHash } = await seed();
+    const down = { ...repo, getIssuer: async () => Promise.reject(new Error("RPC caído")) };
+    await expect(verifyDocHash(docHash, { repo: down, api: createMockApi() })).rejects.toThrow("RPC caído");
+  });
+
+  it("C-01: el no-verificado en directorio conserva reason not-in-directory", async () => {
+    const { repo, docHash } = await seed();
+    const out = await verifyDocHash(docHash, { repo, api: { ...createMockApi(), getIssuerProfile: async () => null } });
+    expect(out).toMatchObject({ status: "UNVERIFIED_ISSUER", reason: "not-in-directory" });
+  });
+
   it("propaga el error si falla la consulta a Solana", async () => {
     const repo = { ...createMockRepository(), getCredential: async () => Promise.reject(new Error("RPC caído")) };
     await expect(verifyDocHash(new Uint8Array(32), { repo, api: createMockApi() })).rejects.toThrow("RPC caído");
@@ -126,6 +158,7 @@ describe("logOutcome", () => {
     const logVerification = vi.fn(async () => undefined);
     const outcome = {
       status: "UNVERIFIED_ISSUER" as const,
+      reason: "not-in-directory" as const,
       docHashHex: "ab",
       pda: "p",
       credentialTypeLabel: "Título académico",

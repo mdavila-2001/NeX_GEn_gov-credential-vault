@@ -3,7 +3,7 @@
  * dependencias se inyectan para poder probarla con implementaciones falsas.
  * La llave `k` sólo se usa en memoria para descifrar; nunca se registra ni se envía.
  */
-import { CredentialStatus, type CredentialRecord, type IssuerProfile } from "@/types/credential";
+import { CredentialStatus, type CredentialRecord, type IssuerAccount, type IssuerProfile } from "@/types/credential";
 
 export interface VaultLink {
   docHashHex: string;
@@ -13,6 +13,8 @@ export interface VaultLink {
 export interface OpenVaultDeps {
   getCredential(docHash: Uint8Array): Promise<CredentialRecord | null>;
   getIssuerProfile(walletAddress: string): Promise<IssuerProfile | null>;
+  /** Cuenta del emisor on-chain (`is_active`); null si no está registrado. */
+  getIssuer(authority: CredentialRecord["account"]["issuer"]): Promise<IssuerAccount | null>;
   downloadEncrypted(docHashHex: string): Promise<Uint8Array>;
   importKey(keyB64u: string): Promise<CryptoKey>;
   decrypt(key: CryptoKey, enc: Uint8Array): Promise<Uint8Array>;
@@ -34,8 +36,10 @@ export interface VaultSuccess {
   pdf: Uint8Array;
   record: CredentialRecord;
   issuerName: string | null;
-  /** true sólo si el emisor figura en el directorio oficial con `is_verified` (falla cerrado). */
+  /** true sólo si el emisor figura en el directorio oficial con `is_verified` Y está activo on-chain (falla cerrado). */
   issuerVerified: boolean;
+  /** Estado `is_active` on-chain del emisor; null si no se pudo consultar o no tiene cuenta. */
+  issuerActive: boolean | null;
   revoked: boolean;
 }
 
@@ -91,14 +95,19 @@ export async function openVault(link: VaultLink, deps: OpenVaultDeps): Promise<V
   if (!matchesHash) return fail("hash-mismatch");
 
   // Si el directorio no responde se muestra la dirección y el emisor queda como NO verificado.
-  const profile = await deps.getIssuerProfile(record.account.issuer).catch(() => null);
+  const [profile, issuerAccount] = await Promise.all([
+    deps.getIssuerProfile(record.account.issuer).catch(() => null),
+    deps.getIssuer(record.account.issuer).catch(() => null),
+  ]);
+  const issuerActive = issuerAccount ? issuerAccount.isActive : null;
 
   return {
     ok: true,
     pdf,
     record,
     issuerName: profile?.legal_name ?? null,
-    issuerVerified: profile?.is_verified === true,
+    issuerVerified: profile?.is_verified === true && issuerActive === true,
+    issuerActive,
     revoked: record.account.status === CredentialStatus.Revoked,
   };
 }

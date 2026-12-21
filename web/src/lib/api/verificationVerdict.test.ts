@@ -21,9 +21,10 @@ function record(status: CredentialStatus, credentialType = CredentialType.SegipC
   };
 }
 
-const deps = (rec: CredentialRecord | null, verified = true) => ({
+const deps = (rec: CredentialRecord | null, verified = true, active = true) => ({
   getCredential: vi.fn(async () => rec),
   isVerifiedIssuer: vi.fn(async () => verified),
+  isIssuerActive: vi.fn(async () => active),
 });
 
 describe("resolveVerificationVerdict (M-03)", () => {
@@ -50,6 +51,20 @@ describe("resolveVerificationVerdict (M-03)", () => {
   it("Given emisor no verificado (C-01), Then UNVERIFIED_ISSUER aunque esté activa", async () => {
     const verdict = await resolveVerificationVerdict(new Uint8Array(32), deps(record(CredentialStatus.Active), false));
     expect(verdict).toEqual({ result: "UNVERIFIED_ISSUER" });
+  });
+
+  it("Given emisor verificado pero suspendido on-chain, Then UNVERIFIED_ISSUER aunque esté activa", async () => {
+    const verdict = await resolveVerificationVerdict(
+      new Uint8Array(32),
+      deps(record(CredentialStatus.Active), true, false),
+    );
+    expect(verdict).toEqual({ result: "UNVERIFIED_ISSUER" });
+  });
+
+  it("Given emisor no verificado, Then no consulta el estado on-chain del emisor", async () => {
+    const d = deps(record(CredentialStatus.Active), false);
+    await resolveVerificationVerdict(new Uint8Array(32), d);
+    expect(d.isIssuerActive).not.toHaveBeenCalled();
   });
 
   it("Given un fallo de RPC, Then propaga el error (no se inventa un resultado)", async () => {

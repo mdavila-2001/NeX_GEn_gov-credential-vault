@@ -19,11 +19,14 @@ interface OutcomeBase {
 /**
  * `UNVERIFIED_ISSUER`: la huella existe on-chain, pero quien la emitió no figura como institución
  * verificada en el directorio oficial (`issuers.is_verified`). El registro de emisores del programa
- * es abierto, así que una PDA por sí sola NO prueba autenticidad institucional (C-01).
+ * es abierto, así que una PDA por sí sola NO prueba autenticidad institucional (C-01). También se usa
+ * cuando el emisor está suspendido on-chain (`IssuerAccount.is_active = false`) o no tiene cuenta.
  */
+export type UnverifiedReason = "not-in-directory" | "suspended";
+
 export type VerificationOutcome =
   | (OutcomeBase & { status: "TAMPERED" })
-  | (OutcomeBase & CredentialDetails & { status: "UNVERIFIED_ISSUER" })
+  | (OutcomeBase & CredentialDetails & { status: "UNVERIFIED_ISSUER"; reason: UnverifiedReason })
   | (OutcomeBase & CredentialDetails & { status: "VALID" })
   | (OutcomeBase & CredentialDetails & { status: "REVOKED"; revokedAt: Date });
 
@@ -70,7 +73,11 @@ export async function verifyDocHash(
   if (!record) return { status: "TAMPERED", docHashHex };
 
   const { account } = record;
-  const trust = await resolveIssuerTrust(deps.api, account.issuer);
+  // El estado on-chain del emisor se consulta sin capturar errores: si la RPC falla, la verificación lanza.
+  const [trust, issuerAccount] = await Promise.all([
+    resolveIssuerTrust(deps.api, account.issuer),
+    deps.repo.getIssuer(account.issuer),
+  ]);
   const details: CredentialDetails = {
     pda: record.address,
     credentialTypeLabel: typeLabel(record),
@@ -79,7 +86,8 @@ export async function verifyDocHash(
     issuedAt: fromUnixSeconds(account.issuedAt),
   };
 
-  if (!trust.verified) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER" };
+  if (!trust.verified) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER", reason: "not-in-directory" };
+  if (!issuerAccount?.isActive) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER", reason: "suspended" };
   if (account.status === CredentialStatus.Revoked) {
     return { ...details, docHashHex, status: "REVOKED", revokedAt: fromUnixSeconds(account.revokedAt) };
   }

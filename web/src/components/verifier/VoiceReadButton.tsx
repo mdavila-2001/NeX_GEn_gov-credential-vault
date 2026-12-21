@@ -14,7 +14,9 @@ function buildSummaryText(outcome: VerificationOutcome): string {
     case "REVOKED":
       return `Advertencia: credencial revocada. ${outcome.credentialTypeLabel} emitida por ${outcome.issuerName} fue revocada y ya no tiene validez oficial.`;
     case "UNVERIFIED_ISSUER":
-      return `Alerta: emisor no verificado. La huella existe en la cadena pero la entidad emisora no figura en el directorio oficial verificado.`;
+      return outcome.reason === "suspended"
+        ? `Alerta: emisor suspendido. La huella existe en la cadena pero la entidad emisora está suspendida en el programa.`
+        : `Alerta: emisor no verificado. La huella existe en la cadena pero la entidad emisora no figura en el directorio oficial verificado.`;
     case "TAMPERED":
       return `Alerta: documento alterado o no registrado. No existe ninguna credencial en Solana con esta huella SHA-256.`;
   }

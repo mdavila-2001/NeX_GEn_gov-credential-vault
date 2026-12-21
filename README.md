@@ -22,7 +22,7 @@ La validación de diplomas de bachiller, títulos académicos universitarios, ce
      - `IssuerAccount` (111 bytes, PDA `["issuer", authority]`): institución verificada (`MinEdu`, `University`, `Segip`), nombre legal y estado `is_active`.
      - `CredentialAccount` (223 bytes, PDA `["credential", doc_hash]`): huella `doc_hash`, wallet `issuer` (offset 40 para filtros `memcmp`), `credential_type`, `encrypted_uri`, estado `Active | Revoked`, `issued_at` y `revoked_at`.
    - Instrucciones: `register_issuer`, `set_issuer_status`, `issue_credential`, `revoke_credential`.
-   - **Modelo de confianza v1:** `register_issuer` es abierto (cualquier wallet puede crear su `IssuerAccount`), así que una PDA por sí sola no prueba autenticidad institucional. El verificador y la bóveda sólo muestran `VÁLIDO` si el emisor figura en el directorio oficial off-chain (`issuers.is_verified = true`, escrito únicamente con la service role); si no, muestran `EMISOR NO VERIFICADO`. Un `ConfigAccount` con admin on-chain queda para v2.
+   - **Modelo de confianza v1:** `register_issuer` es abierto (cualquier wallet puede crear su `IssuerAccount`), así que una PDA por sí sola no prueba autenticidad institucional. El verificador, la bóveda y la auditoría del servidor sólo muestran `VÁLIDO` si el emisor figura en el directorio oficial off-chain (`issuers.is_verified = true`, escrito únicamente con la service role) **y** su `IssuerAccount` está activa on-chain (`is_active`); si no, muestran `EMISOR NO VERIFICADO` (o suspendido). Un `ConfigAccount` con admin on-chain queda para v2.
 
 3. **Backend API & Almacenamiento (`web/src/app/api/*` + `supabase/`)**
    - Next.js 16 Route Handlers validados con `zod` que actúan como proxy con `SUPABASE_SERVICE_ROLE_KEY` (solo servidor):

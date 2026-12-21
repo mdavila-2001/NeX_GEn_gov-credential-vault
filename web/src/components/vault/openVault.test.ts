@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CredentialStatus, CredentialType, type CredentialRecord } from "@/types/credential";
+import { CredentialStatus, CredentialType, InstitutionCategory, type CredentialRecord } from "@/types/credential";
 import { credentialFileName, extractFragment, openVault, type OpenVaultDeps } from "./openVault";
 
 const HASH = "ab".repeat(32);
@@ -31,6 +31,13 @@ function deps(over: Partial<OpenVaultDeps> = {}): OpenVaultDeps {
       institution_category: "University",
       is_verified: true,
     })),
+    getIssuer: vi.fn(async () => ({
+      authority: "Issuer" as never,
+      category: InstitutionCategory.University,
+      name: "Universidad X",
+      isActive: true,
+      bump: 1,
+    })),
     downloadEncrypted: vi.fn(async () => new Uint8Array([9])),
     importKey: vi.fn(async () => ({}) as CryptoKey),
     decrypt: vi.fn(async () => pdf),
@@ -45,6 +52,38 @@ describe("openVault", () => {
   it("abre una credencial activa", async () => {
     const r = await openVault(link, deps());
     expect(r).toMatchObject({ ok: true, issuerName: "Universidad X", revoked: false });
+  });
+
+  it("emisor verificado y activo on-chain → issuerVerified true", async () => {
+    expect(await openVault(link, deps())).toMatchObject({ ok: true, issuerVerified: true, issuerActive: true });
+  });
+
+  it("emisor verificado pero suspendido on-chain → issuerVerified false (issuerActive false)", async () => {
+    const suspended = async () => ({
+      authority: "Issuer" as never,
+      category: InstitutionCategory.University,
+      name: "Universidad X",
+      isActive: false,
+      bump: 1,
+    });
+    expect(await openVault(link, deps({ getIssuer: suspended }))).toMatchObject({
+      ok: true,
+      issuerVerified: false,
+      issuerActive: false,
+    });
+  });
+
+  it("si no se puede consultar el emisor on-chain → falla cerrado (issuerVerified false, issuerActive null)", async () => {
+    const down = async () => Promise.reject(new Error("rpc"));
+    expect(await openVault(link, deps({ getIssuer: down }))).toMatchObject({
+      ok: true,
+      issuerVerified: false,
+      issuerActive: null,
+    });
+    expect(await openVault(link, deps({ getIssuer: async () => null }))).toMatchObject({
+      issuerVerified: false,
+      issuerActive: null,
+    });
   });
 
   it("marca revocada pero entrega el PDF", async () => {
