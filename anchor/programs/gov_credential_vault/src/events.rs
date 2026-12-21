@@ -28,3 +28,28 @@ pub struct CredentialRevoked {
     pub issuer: Pubkey,
     pub revoked_at: i64,
 }
+
+#[event]
+pub struct IssuerApproved {
+    pub authority: Pubkey,
+    pub approved_at: i64,
+}
+
+#[event]
+pub struct IssuerApprovalChanged {
+    pub authority: Pubkey,
+    pub approved: bool,
+    pub changed_at: i64,
+}
+
+#[event]
+pub struct AdminProposed {
+    pub admin: Pubkey,
+    pub new_admin: Pubkey,
+}
+
+#[event]
+pub struct AdminChanged {
+    pub old_admin: Pubkey,
+    pub new_admin: Pubkey,
+}

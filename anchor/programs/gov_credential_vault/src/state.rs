@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use crate::errors::VaultError;
 
 /// Authorized public institution allowed to issue and revoke credentials.
 /// PDA seeds: ["issuer", authority]
@@ -44,6 +45,57 @@ pub struct CredentialAccount {
     pub bump: u8,
 }
 
+/// Program-wide configuration: who may approve issuers.
+/// PDA seeds: ["config"]
+/// Space: 8 + 32 + (1 + 32) + 1 = 74 bytes
+#[account]
+#[derive(InitSpace)]
+pub struct ConfigAccount {
+    /// Administrator allowed to approve / suspend issuers (use a multisig in production).
+    pub admin: Pubkey,
+    /// Proposed successor; becomes `admin` once it signs `accept_admin`.
+    pub pending_admin: Option<Pubkey>,
+    /// Canonical PDA bump.
+    pub bump: u8,
+}
+
+/// Admin approval that lets an issuer authority call `issue_credential`.
+/// Kept in its own PDA so `IssuerAccount` / `CredentialAccount` layouts stay untouched.
+/// PDA seeds: ["approval", authority]
+/// Space: 8 + 32 + 8 + 8 + 1 = 57 bytes
+#[account]
+#[derive(InitSpace)]
+pub struct IssuerApproval {
+    /// Issuer authority wallet this approval belongs to.
+    pub authority: Pubkey,
+    /// Unix timestamp of the first approval (seconds).
+    pub approved_at: i64,
+    /// Unix timestamp the approval was withdrawn (seconds), or 0 while in force.
+    pub revoked_at: i64,
+    /// Canonical PDA bump.
+    pub bump: u8,
+}
+
+impl IssuerApproval {
+    /// An approval is in force while it has not been withdrawn.
+    pub fn is_in_force(&self) -> bool {
+        self.revoked_at == 0
+    }
+
+    /// Validates the (unchecked) approval account passed to `issue_credential`:
+    /// owned by this program, correct discriminator, belongs to `authority` and still in force.
+    pub fn require_in_force(info: &AccountInfo, authority: &Pubkey) -> Result<()> {
+        require_keys_eq!(*info.owner, crate::ID, VaultError::IssuerNotApproved);
+        let data = info.try_borrow_data()?;
+        let mut slice: &[u8] = &data;
+        let approval = IssuerApproval::try_deserialize(&mut slice)
+            .map_err(|_| error!(VaultError::IssuerNotApproved))?;
+        require_keys_eq!(approval.authority, *authority, VaultError::IssuerNotApproved);
+        require!(approval.is_in_force(), VaultError::IssuerNotApproved);
+        Ok(())
+    }
+}
+
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
 pub enum InstitutionCategory {
     MinEdu,
@@ -81,6 +133,56 @@ mod tests {
             CredentialAccount::DISCRIMINATOR,
             [163, 33, 82, 244, 191, 35, 220, 78]
         );
+    }
+
+    #[test]
+    fn v2_account_space_and_discriminators_match_design() {
+        assert_eq!(8 + ConfigAccount::INIT_SPACE, 74);
+        assert_eq!(8 + IssuerApproval::INIT_SPACE, 57);
+        assert_eq!(
+            ConfigAccount::DISCRIMINATOR,
+            [189, 255, 97, 70, 186, 189, 24, 102]
+        );
+        assert_eq!(
+            IssuerApproval::DISCRIMINATOR,
+            [213, 122, 197, 171, 200, 192, 85, 127]
+        );
+    }
+
+    #[test]
+    fn existing_account_layouts_are_unchanged_by_v2() {
+        // docs/diseno-aprobacion-emisores-onchain.md §2: layouts v1 must not move.
+        assert_eq!(8 + IssuerAccount::INIT_SPACE, 111);
+        assert_eq!(8 + CredentialAccount::INIT_SPACE, 223);
+    }
+
+    #[test]
+    fn approval_in_force_until_revoked() {
+        let mut approval = IssuerApproval {
+            authority: Pubkey::new_from_array([9u8; 32]),
+            approved_at: 1_700_000_000,
+            revoked_at: 0,
+            bump: 253,
+        };
+        assert!(approval.is_in_force());
+        approval.revoked_at = 1_700_000_100;
+        assert!(!approval.is_in_force());
+    }
+
+    #[test]
+    fn config_borsh_roundtrip_with_and_without_pending_admin() {
+        let admin = Pubkey::new_from_array([1u8; 32]);
+        let next = Pubkey::new_from_array([2u8; 32]);
+        for pending in [None, Some(next)] {
+            let cfg = ConfigAccount { admin, pending_admin: pending, bump: 255 };
+            let mut buf = Vec::new();
+            cfg.try_serialize(&mut buf).expect("serialize config");
+            assert_eq!(&buf[0..8], ConfigAccount::DISCRIMINATOR);
+            assert!(buf.len() <= 74);
+            let decoded = ConfigAccount::try_deserialize(&mut buf.as_slice()).expect("deserialize");
+            assert_eq!(decoded.admin, admin);
+            assert_eq!(decoded.pending_admin, pending);
+        }
     }
 
     #[test]

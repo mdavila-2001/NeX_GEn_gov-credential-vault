@@ -1,9 +1,19 @@
+pub mod accept_admin;
+pub mod approve_issuer;
+pub mod initialize_config;
 pub mod issue_credential;
+pub mod propose_admin;
 pub mod register_issuer;
 pub mod revoke_credential;
+pub mod set_issuer_approval;
 pub mod set_issuer_status;
 
+pub use accept_admin::*;
+pub use approve_issuer::*;
+pub use initialize_config::*;
 pub use issue_credential::*;
+pub use propose_admin::*;
 pub use register_issuer::*;
 pub use revoke_credential::*;
+pub use set_issuer_approval::*;
 pub use set_issuer_status::*;

@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use crate::errors::VaultError;
 use crate::events::CredentialIssued;
-use crate::state::{CredentialAccount, CredentialStatus, CredentialType, IssuerAccount};
+use crate::state::{CredentialAccount, CredentialStatus, CredentialType, IssuerAccount, IssuerApproval};
 
 #[derive(Accounts)]
 #[instruction(doc_hash: [u8; 32], credential_type: CredentialType, encrypted_uri: String)]
@@ -27,6 +27,11 @@ pub struct IssueCredential<'info> {
     pub authority: Signer<'info>,
 
     pub system_program: Program<'info, System>,
+
+    /// CHECK: PDA `["approval", authority]`. Validated by hand in the handler so a missing approval
+    /// fails with `IssuerNotApproved` instead of the generic `AccountNotInitialized`.
+    #[account(seeds = [b"approval", authority.key().as_ref()], bump)]
+    pub issuer_approval: UncheckedAccount<'info>,
 }
 
 pub fn issue_credential_handler(
@@ -39,6 +44,11 @@ pub fn issue_credential_handler(
         !encrypted_uri.is_empty() && encrypted_uri.len() <= 128,
         VaultError::UriTooLong
     );
+
+    IssuerApproval::require_in_force(
+        &ctx.accounts.issuer_approval.to_account_info(),
+        &ctx.accounts.authority.key(),
+    )?;
 
     let credential = &mut ctx.accounts.credential;
     let clock = Clock::get()?;

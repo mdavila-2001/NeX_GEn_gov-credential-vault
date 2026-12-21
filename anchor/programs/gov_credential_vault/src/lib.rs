@@ -29,6 +29,7 @@ pub mod gov_credential_vault {
     }
 
     /// Issues an immutable credential with a 32-byte SHA-256 document hash (Zero-PII on-chain).
+    /// Requires an admin-approved issuer (`IssuerApproval` in force).
     pub fn issue_credential(
         ctx: Context<IssueCredential>,
         doc_hash: [u8; 32],
@@ -41,6 +42,31 @@ pub mod gov_credential_vault {
             credential_type,
             encrypted_uri,
         )
+    }
+
+    /// Creates the program configuration. Only the program upgrade authority can execute this.
+    pub fn initialize_config(ctx: Context<InitializeConfig>, admin: Pubkey) -> Result<()> {
+        instructions::initialize_config::initialize_config_handler(ctx, admin)
+    }
+
+    /// Admin approves a registered issuer so it can call `issue_credential`.
+    pub fn approve_issuer(ctx: Context<ApproveIssuer>, authority: Pubkey) -> Result<()> {
+        instructions::approve_issuer::approve_issuer_handler(ctx, authority)
+    }
+
+    /// Admin withdraws or reinstates an issuer approval (admin-controlled suspension).
+    pub fn set_issuer_approval(ctx: Context<SetIssuerApproval>, approved: bool) -> Result<()> {
+        instructions::set_issuer_approval::set_issuer_approval_handler(ctx, approved)
+    }
+
+    /// Admin proposes a successor (step 1 of 2).
+    pub fn propose_admin(ctx: Context<ProposeAdmin>, new_admin: Pubkey) -> Result<()> {
+        instructions::propose_admin::propose_admin_handler(ctx, new_admin)
+    }
+
+    /// Proposed admin accepts the role (step 2 of 2).
+    pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
+        instructions::accept_admin::accept_admin_handler(ctx)
     }
 
     /// Revokes an existing credential. Only the issuing institution authority can execute this.

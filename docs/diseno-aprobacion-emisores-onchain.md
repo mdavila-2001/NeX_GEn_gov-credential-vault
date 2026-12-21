@@ -1,6 +1,14 @@
 # Diseño v2: aprobación on-chain de emisores (cierra el squatting de hashes)
 
-Estado: **propuesta, sin implementar**. Nada de lo descrito aquí está en el programa desplegado.
+Estado: **programa Rust implementado en esta rama; NO desplegado** y sin cliente/IDL/pruebas de integración.
+
+- Hecho: cuentas, instrucciones, error 6005, eventos y cambio de `issue_credential` en `anchor/programs/gov_credential_vault/src`.
+  Verificado con `cargo test --lib` (7 tests: espacios 74/57, discriminadores, layouts v1 intactos, roundtrip Borsh)
+  y con `idl-build` (las 9 instrucciones generan discriminadores correctos y `issue_credential` lleva `issuer_approval` al final).
+- Pendiente: pruebas on-chain en localnet (no hay `solana-test-validator` en este entorno), regenerar `anchor/idl`,
+  cliente web (§4), pruebas TS (`anchor/tests` sigue apuntando al programa v1 desplegado) y el despliegue (§6).
+- Diferencias con el diseño original: `set_issuer_approval(approved)` deriva la PDA desde la propia cuenta de aprobación
+  (no recibe `authority`); `approve_issuer(authority)` sí la recibe. Se añadió el evento `AdminProposed`.
 Contrato vigente: [`contrato-onchain.md`](./contrato-onchain.md).
 
 ## 1. Problema
@@ -54,7 +62,7 @@ cerrar la cuenta.
 - `register_issuer` / `set_issuer_status`: sin cambios de firma. `register_issuer` sigue abierto, pero sin
   aprobación la cuenta no sirve para emitir, así que deja de ser un vector.
 - Errores: se **añaden** al final (no reordenar 6000–6004). `Unauthorized` (6004) se reutiliza para "no eres admin".
-- Eventos nuevos: `IssuerApproved`, `IssuerApprovalChanged`, `AdminChanged`.
+- Eventos nuevos: `IssuerApproved`, `IssuerApprovalChanged`, `AdminProposed`, `AdminChanged`.
 
 ### 3.4 Qué queda cubierto y qué no
 
@@ -101,7 +109,7 @@ añadir un modo **localnet** (`solana-test-validator`), hermético y sin fondos 
 6. `propose_admin` / `accept_admin`: sólo el propuesto acepta; el admin anterior pierde permisos.
 7. Intento de squatting: wallet registrada pero no aprobada intenta anclar un hash → falla y el hash queda libre
    para el emisor aprobado.
-8. Rust: espacios (74 y 57) y discriminadores en `state.rs`, como los tests actuales.
+8. Rust: espacios (74 y 57) y discriminadores en `state.rs`, como los tests actuales (**hecho**).
 
 ## 6. Orden de despliegue (importa)
 

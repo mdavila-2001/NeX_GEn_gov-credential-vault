@@ -16,4 +16,7 @@ pub enum VaultError {
 
     #[msg("Unauthorized: The signer does not have authority to operate this account or document.")]
     Unauthorized,
+
+    #[msg("Issuer Not Approved: The issuer has no approval in force from the program administrator.")]
+    IssuerNotApproved,
 }
