@@ -111,6 +111,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Depende de:** M0.1.
 
 ### M0.3 · Hoja de métricas y agenda — Must
+- **Estado:** `[~]` diseño listo en [`demo/hoja-metricas.md`](demo/hoja-metricas.md) (pestañas, columnas, listas desplegables, fórmulas de resumen y reglas de privacidad) con los encabezados en CSV. Falta crear la hoja, anotar su enlace aquí y agendar las 5 entrevistas.
 - **Entregable:** hoja compartida (enlace anotado aquí) + 5 entrevistas agendadas.
 - **CA:**
   - [ ] Columnas para las 4 métricas obligatorias: certificados por semestre, tiempo de respuesta a verificaciones externas, casos de alteración/reimpresión/reposición y número de personas que aprueban.
