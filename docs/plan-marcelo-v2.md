@@ -226,6 +226,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.4 · Entorno cero fricción — Must
+- **Estado:** `[~]` borrador en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md): `.env.example` v2, roles y fondos de las wallets de Devnet, dependencias revisadas el 21 dic (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y pasos para Supabase. Falta que Fernando conteste las preguntas de la sección 6, conseguir los fondos (18–21 ene) y la prueba de humo del 21 ene.
 - **CA:**
   - [ ] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos.
   - [ ] Wallets de prueba en Devnet con fondos, coordinadas con Fernando.
