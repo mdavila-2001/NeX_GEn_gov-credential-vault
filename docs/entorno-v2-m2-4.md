@@ -130,9 +130,9 @@ En M2.3 anoté que no había probado si el cliente que genera Codama funciona co
 
 | Paso | Resultado |
 |---|---|
-| Instalar `codama` 1.11.1, `@codama/nodes-from-anchor` 1.5.7 y `@codama/renderers-js` 2.9.1 junto a `@solana/kit` 8.7.0 | Sin errores; `yarn npm audit` limpio |
+| Instalar `codama` 1.11.1, `@codama/nodes-from-anchor` 1.5.7 y `@codama/renderers-js` 2.9.1 junto a `@solana/kit` 8.7.0 (y de nuevo con 8.6.0, la versión que fija el `yarn.lock` del repo) | Sin errores; `yarn npm audit` limpio |
 | Generar el cliente desde `anchor/idl/gov_credential_vault.json` | 22 archivos `.ts` (cuentas, instrucciones, eventos, errores y tipos) |
-| `tsc` en modo estricto con `skipLibCheck: false` | **Sin errores** (hacen falta `@types/node` y `lib: ESNext`, como en cualquier proyecto con kit 8) |
+| `tsc` en modo estricto con `skipLibCheck: false` | **Sin errores** con kit 8.7.0 y con 8.6.0 (hacen falta `@types/node` y `lib: ESNext`, como en cualquier proyecto con kit 8) |
 
 Lo que **no** prueba: el IDL v2 (se publica el 22 ene), los vectores de prueba byte a byte ni el comportamiento en ejecución. El cliente generado declara `@solana/kit ^8.5.0` como peer y agrega una dependencia, `@solana/program-client-core`. La decisión de M2.3 no cambia (codecs manuales primero), pero la prueba de 30 minutos del 22 ene ya sabe que la compatibilidad de tipos no será el obstáculo.
 
