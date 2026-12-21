@@ -83,7 +83,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** demo validada + kit de entrevista + hoja de métricas.
 
 ### M0.1 · Validar la demo v1 en Netlify (PRE-02) — Must
-- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. Prueba A hecha el 21 dic en la URL pública, en navegador de la sesión (escritorio y móvil emulado): `/api/issuers` responde 200, el PDF válido da `VÁLIDO` y el alterado `ALTERADO / NO REGISTRADO`, sin errores de consola y en menos de 1 s; la credencial se comprobó por RPC en Devnet. Resultados en `validacion-v1.md`. **Falta la prueba B** (teléfono real, red de Marcelo) y la captura de Solana Explorer.
+- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. Prueba A hecha el 21 dic en la URL pública, en navegador de la sesión (escritorio y móvil emulado): `/api/issuers` responde 200, el PDF válido da `VÁLIDO` y el alterado `ALTERADO / NO REGISTRADO`, sin errores de consola y en menos de 1 s; la credencial se comprobó por RPC en Devnet. Resultados en `validacion-v1.md`. Prueba B **simulada** el mismo día (Pixel 7 e iPhone SE emulados, zona horaria de Bolivia, red de 4G a 1 s de latencia): sin errores; veredicto en 0,8 s hasta 300 ms de latencia y ≈2,3 s con 1 s, página hasta ≈10 s de carga en la red más lenta. **Sigue faltando la prueba con un teléfono real y la red de Marcelo**, y la captura de Solana Explorer.
 - **Entregable:** registro corto de la prueba en `docs/demo/validacion-v1.md` (fecha, URL, navegador, resultado, capturas).
 - **CA:**
   ```gherkin
