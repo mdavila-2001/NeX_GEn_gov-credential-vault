@@ -19,7 +19,7 @@
 
 | Historia | Escenarios | Tipo principal | Dónde vive el test (propuesta) |
 |---|---|---|---|
-| A5 · insignias | A5.1 – A5.8 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `web/src/components/vault/openVault.test.ts` |
+| A5 · insignias | A5.1 – A5.9 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `web/src/components/vault/openVault.test.ts` |
 | B1 · registro de Passkey | B1.1 – B1.6 | `@unit` + `@api` | `web/src/lib/webauthn/*.test.ts` (nuevo), `web/src/app/api/__tests__/routes.test.ts` |
 | B2 · compuerta biométrica | B2.1 – B2.9 | `@unit` + `@api` + `@e2e` | `web/src/components/issuance/issueFlow.test.ts`, `web/src/components/panel/panelLogic.test.ts`, `routes.test.ts` |
 | C3 · llave no extraíble | C3.1 – C3.5 | `@unit` | `web/src/lib/crypto/crypto.test.ts`, `web/src/components/vault/openVault.test.ts` |
@@ -59,9 +59,9 @@ Característica: Insignia de confianza del emisor en /verificar
   Escenario: A5.3 Un emisor que se inscribió solo nunca muestra insignia verde
     Dado una credencial activa cuyo emisor tiene verification_tier "SelfClaimed"
     Cuando arrastro el PDF original
-    Entonces veo la insignia "Emisor no verificado" con icono de aviso
-    Y veo el texto "se inscribió por su cuenta y aún no comprobó su dominio institucional"
-    Y no aparece ninguna insignia verde
+    Entonces veo el veredicto "EMISOR NO VERIFICADO"
+    Y veo el texto "No aceptes este documento como válido"
+    Y no veo "VÁLIDO" ni ninguna insignia verde
 
   @unit @seguridad
   Escenario: A5.4 El nombre no basta para suplantar a una universidad
@@ -69,15 +69,21 @@ Característica: Insignia de confianza del emisor en /verificar
     Y otro emisor "DomainVerified" con el mismo nombre
     Cuando verifico un documento de cada uno
     Entonces solo el segundo muestra "Dominio .edu.bo verificado"
-    Y el primero muestra "Emisor no verificado"
+    Y el primero muestra el veredicto "EMISOR NO VERIFICADO"
 
   @unit
-  Escenario: A5.5 El perfil del emisor no se puede leer
+  Escenario: A5.5 No se puede confirmar al emisor
     Dado una credencial activa y un fallo al leer el nivel del emisor
     Cuando arrastro el PDF original
-    Entonces veo el veredicto "VÁLIDO"
-    Y veo la insignia "Emisor no verificado"
+    Entonces veo el veredicto "EMISOR NO VERIFICADO"
     Pero no veo ningún error técnico en pantalla
+
+  @unit @seguridad
+  Escenario: A5.9 El emisor no verificado gana sobre revocado y vencido
+    Dado una credencial de un emisor "SelfClaimed" que además está revocada y vencida
+    Cuando la verifico
+    Entonces veo "EMISOR NO VERIFICADO"
+    Y no veo "REVOCADO" ni "EXPIRADO"
 
   @unit
   Escenario: A5.6 Un documento alterado no muestra insignia
@@ -356,7 +362,7 @@ Característica: Estado EXPIRADO en la verificación y en la bóveda
 
 > **Decisiones que cambian estos escenarios:**
 > - **B2.9:** depende de la decisión C-3 (el upload exige las dos autenticaciones).
-> - **D1.4:** que REVOCADO gane sobre EXPIRADO es una propuesta de los wireframes; falta la aprobación del equipo.
+> - **D1.4:** que REVOCADO gane sobre EXPIRADO es una propuesta de los wireframes; falta la aprobación del equipo. El orden completo propuesto es EMISOR NO VERIFICADO > REVOCADO > EXPIRADO > VÁLIDO (A5.9), el mismo de v1 con EXPIRADO al final.
 > - **D1.5:** el plan maestro dice "expires_at **menor** al reloj", así que en el instante exacto sigue vigente. Hay que confirmar con Fernando que `renew_credential` y el programa usan la misma regla.
 > - **D1.6:** el reloj de Solana se obtiene del cluster (hora del bloque), no de `Date.now()`. Falta confirmar con Fernando cómo se expone en el contrato v2.
 > - **B1.6:** varias Passkeys por operador es propuesta de los wireframes.
