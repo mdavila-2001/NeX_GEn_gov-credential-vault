@@ -263,7 +263,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.4 · Entorno cero fricción — Must
-- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo, generar y fondear W3, W4, W5 y W6 (18–21 ene), pasarle a Fernando la dirección pública de W3 y la prueba de humo del 21 ene.
+- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo en la cuenta gratuita de Marcelo (con `001` y `seed.sql`), generar y fondear W3, W4, W5 y W6 (18–21 ene), pasarle a Fernando la dirección pública de W3 por WhatsApp (no se escribe en el repo antes del 22 ene) y la prueba de humo del 21 ene.
 - **CA:**
   - [x] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos. Nombres y formatos confirmados por Fernando (21 dic).
   - [ ] Wallets de prueba en Devnet con fondos, coordinadas con Fernando.
@@ -272,6 +272,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.5 · Apoyo a la 2.ª ola de entrevistas y al guion — Should
+- **Estado:** `[~]` borrador en [`demo/apoyo-entrevistas-m2-5.md`](demo/apoyo-entrevistas-m2-5.md): prueba local de `/verificar` (escritorio y móvil), hallazgos de la demo v1, lista previa a cada entrevista, revisión de textos con vocabulario para el guion y columnas de métricas. Depende de M0.1 a M0.3, que siguen abiertas. Faltan la fecha y el formato de cada entrevista y el borrador del guion del video.
 - **CA:**
   - [ ] La demo `/verificar` funciona en cada entrevista agendada (5–16 ene).
   - [ ] Textos de interfaz revisados con el guion del video del 3.er integrante.
