@@ -120,7 +120,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 ### M0.4 · Tag `v1.0.0-baseline` (apoyo a PRE-01) — Must
 - **Entregable:** tag en `main`. Lo crea Fernando; Marcelo verifica.
 - **CA:**
-  - [ ] El tag `v1.0.0-baseline` existe en `origin` (al 21 dic **todavía no existe**).
+  - [x] El tag `v1.0.0-baseline` existe en `origin` (verificado el 21 dic).
   - [ ] Apunta al commit que está desplegado en Netlify.
 - **DoD:** el tag aparece con `git ls-remote --tags origin`.
 
@@ -133,7 +133,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** wireframes aprobados + esquemas de cliente v2 + Gherkin de las historias Must.
 
 ### M1.1 · Wireframes Passkey, insignias y EXPIRADO (PRE-06) — Must
-- **Estado:** `[~]` borrador listo en [`docs/wireframes/m1-1-wireframes-cliente-v2.html`](wireframes/m1-1-wireframes-cliente-v2.html) (ábrelo en el navegador). Falta la aprobación del equipo y, si se quiere, pasarlos a Figma o Canva.
+- **Estado:** `[~]` borrador listo en [`docs/wireframes/m1-1-wireframes-cliente-v2.html`](wireframes/m1-1-wireframes-cliente-v2.html) (ábrelo en el navegador). Segunda versión, con estructura base (barra lateral, encabezado y contenido) y estilo más sobrio. Falta la aprobación del equipo y, si se quiere, pasarlos a Figma o Canva.
 - **Entregable:** wireframes (Figma, Excalidraw o imágenes en `docs/wireframes/`) para:
   1. **Registro de Passkey** en `/panel`: sin passkey → registrar → registrado (con etiqueta de dispositivo).
   2. **Compuerta biométrica** antes de emitir (`/emitir`) y revocar (`/panel`): reto de 60 s → aserción OK → se habilita la firma en la wallet.
@@ -350,7 +350,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M0.1 | Validar demo v1 en Netlify | PRE-02 | 0 | Must | 18 dic (atrasado) | Deploy Netlify | [ ] |
 | M0.2 | Kit de demo (PDFs + guion) | PRE-02/03 | 0 | Must | 18 dic (atrasado) | M0.1 | [ ] |
 | M0.3 | Hoja de métricas + 5 entrevistas | PRE-03 | 0 | Must | 18 dic (atrasado) | — | [ ] |
-| M0.4 | Verificar tag `v1.0.0-baseline` | PRE-01 | 0 | Must | 18 dic (atrasado) | Fernando | [ ] |
+| M0.4 | Verificar tag `v1.0.0-baseline` | PRE-01 | 0 | Must | 18 dic (atrasado) | Fernando | [~] |
 | M1.1 | Wireframes Passkey / insignias / EXPIRADO | PRE-06 | 1 | Must | 4 ene | — | [~] |
 | M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
 | M1.3 | Revisión cliente del contrato v2 | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
