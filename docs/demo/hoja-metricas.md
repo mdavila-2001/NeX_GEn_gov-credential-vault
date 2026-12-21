@@ -1,12 +1,14 @@
 # Hoja de métricas y agenda de entrevistas (M0.3)
 
-> **Estado:** diseño del 21 dic 2026, listo para copiar. **La hoja todavía no existe:** la crea Marcelo en su cuenta (Google Sheets) y anota el enlace en el plan. Aquí está todo lo que lleva, para armarla en 10 minutos.
+> **Estado (21 dic 2026):** la hoja **ya está creada** en el Drive de Marcelo, con el nombre "NeX GEn · Entrevistas", las cuatro pestañas, los encabezados y las fórmulas de `Resumen` (calculan sin errores y dan 0 o "sin datos" mientras no haya filas). Está **sin compartir**. El enlace no se anota en el repositorio, para que no quede junto a una hoja que luego se comparta; vive en las notas privadas de Marcelo. Las secciones 1 a 5 describen lo que lleva, por si hay que rehacerla o revisarla.
+>
+> **Pendiente de comprobar a mano en Google Sheets:** que las listas desplegables de la sección 4 y la validación numérica de `Entrevistas!H:K` hayan quedado aplicadas (la hoja se creó importando un libro de Excel; el conector usado no permite leer las validaciones), y el formato de fecha en `Agenda!C` y `Entrevistas!C`. Si falta alguna, aplicarla con la tabla de la sección 4. Las fórmulas de `Resumen` leen hasta la fila 1000 de cada pestaña.
 
 **Qué pide el plan (M0.3):** una hoja compartida con las cuatro métricas obligatorias, fecha, unidad o carrera, cargo y siguiente paso, **sin datos de contacto personales**, y cinco entrevistas con fecha. El plan maestro (§6) apunta a 10–15 entrevistas en total y 1–2 cartas de intención firmadas.
 
 ## 1. Cómo crearla
 
-1. Crear una hoja nueva con el nombre **"NeX GEn · Entrevistas"** y cuatro pestañas: `Agenda`, `Entrevistas`, `Resumen` y `Palabras`.
+1. (Hecho el 21 dic.) Crear una hoja nueva con el nombre **"NeX GEn · Entrevistas"** y cuatro pestañas: `Agenda`, `Entrevistas`, `Resumen` y `Palabras`.
 2. En `Entrevistas` y en `Agenda`, importar la fila de encabezados desde [`hoja-metricas-entrevistas.csv`](hoja-metricas-entrevistas.csv) y [`hoja-metricas-agenda.csv`](hoja-metricas-agenda.csv) (Archivo → Importar → Subir → "Reemplazar hoja de cálculo actual"). Los archivos solo traen los títulos de columna.
 3. Aplicar las listas desplegables de la sección 4 (Datos → Validación de datos).
 4. Pegar las fórmulas de `Resumen` de la sección 5.
