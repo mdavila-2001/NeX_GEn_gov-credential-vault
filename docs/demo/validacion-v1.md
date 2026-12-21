@@ -1,6 +1,6 @@
 # Validación de la demo v1 en Netlify (M0.1)
 
-> **Estado (21 dic 2026):** **Prueba A hecha** en el navegador de la sesión de Claude Code (Chromium sin interfaz, contexto limpio, equivalente a incógnito), contra la URL pública y Devnet reales. **Prueba B pendiente:** un teléfono real y la red de Marcelo. Lo anotado abajo es lo que se vio y midió; nada está inventado.
+> **Estado (21 dic 2026):** **Prueba A hecha** en el navegador de la sesión de Claude Code (Chromium sin interfaz, contexto limpio, equivalente a incógnito), contra la URL pública y Devnet reales. **Prueba B simulada hecha** el mismo día (sección 5.1: Android e iPhone SE emulados, zona horaria y red de Bolivia simuladas). **Sigue pendiente la prueba B real:** un teléfono de verdad y la red de Marcelo. Lo anotado abajo es lo que se vio y midió; nada está inventado.
 
 **Límites de la prueba A:** el navegador corre en la nube, así que los tiempos no representan los de una persona en Bolivia; el "móvil" es un iPhone 13 emulado (pantalla y agente de usuario, no un teléfono real); no se abrió la página de Solana Explorer (la sesión no llega a ese sitio): la credencial se comprobó consultando el RPC de Devnet.
 
@@ -126,6 +126,34 @@ En un teléfono real la consola no está a mano: cronometrar con el reloj del te
 
 El código se probó el 21 dic contra la demo local en modo mock y funciona (imprimió `TAMPERED 61 ms`). Ese tiempo no vale: en mock no se consulta Solana. Los tiempos reales dependen del RPC de Devnet.
 
+### 5.1 Prueba B simulada (21 dic 2026)
+
+Misma URL pública y mismo Devnet, desde el mismo navegador de la nube, pero con: **Pixel 7 (Android)** e **iPhone SE (pantalla chica)** emulados, idioma `es-BO`, zona horaria `America/La_Paz` y la red limitada con el emulador de Chromium. Tres corridas por celda, con página nueva cada vez. Tiempo del veredicto en milisegundos; entre paréntesis, la carga de la página.
+
+| Red simulada | Válido (Pixel 7) | Alterado (Pixel 7) | Válido (iPhone SE) | Alterado (iPhone SE) |
+|---|---|---|---|---|
+| Sin límite | 814–815 (1,3–2,4 s) | 306–308 (1,2–1,3 s) | 807–815 (1,2–1,5 s) | 305–310 (1,2–1,3 s) |
+| 4G: 9 Mb/s, 170 ms | 811–816 (2,2 s) | 305–306 (2,2 s) | 805–811 (2,2 s) | 304–305 (2,1–2,2 s) |
+| 3G rápido: 1,6 Mb/s, 300 ms | 810–826 (4,3 s) | 808–815 (4,4–4,7 s) | 813–824 (4,3–4,5 s) | 808–811 (4,4–4,6 s) |
+| Lento: 1 Mb/s, 1000 ms | 2.319–2.833 (9,8 s) | 1.316–1.322 (9,8 s) | 2.320–2.837 (9,8 s) | 1.315–1.338 (9,8 s) |
+
+(En "sin límite" la primera corrida de cada celda salió más lenta que las otras dos, por ejemplo 3,8 s en el válido de Pixel 7: es el arranque en frío de la API y la caché del RPC.)
+
+**Qué se comprobó:**
+- Sin errores de consola ni peticiones fallidas en las 48 corridas.
+- `VÁLIDO` y `ALTERADO / NO REGISTRADO` en todos los dispositivos y redes.
+- **La hora ya sale bien con zona de Bolivia:** "21 de diciembre de 2026 a las 2:28 p. m." Antes salía 6:28 p. m. en UTC. Queda confirmado que la página convierte según el navegador; falta verlo en un teléfono real.
+- En el iPhone SE el recuadro del veredicto empieza a unos 760 px y la pantalla mide 568 px: **hay que bajar para ver la respuesta**. En el Pixel 7 empieza a 648 px de 839, así que se ve al empezar, pero cortado.
+- La insignia "Powered by Netlify" tapa texto en los dos teléfonos.
+
+**Cómo leer los tiempos:**
+- La verificación hace dos consultas seguidas: primero el RPC de Devnet y después el directorio de emisores (`/api/issuers/…`). Por eso el veredicto crece con la latencia: unos 0,8 s hasta 300 ms y unos 2,3 s con 1 s. El envío del registro de verificación sale después del veredicto y no lo retrasa.
+- El emulador suma la latencia a cada petición, pero no a cada conexión nueva (DNS, TLS). En una red móvil real los tiempos pueden ser peores que los de esta tabla. **No sustituye a la prueba con un teléfono real.**
+- El caso alterado hace una sola consulta (no pide el directorio de emisores): ≈0,3 s sin límite, ≈1,3 s con 1 s de latencia. A 3G rápido dio 0,81 s, igual que el válido; con el registro de peticiones, la respuesta del RPC llegó a los 0,5 s y el veredicto aparece a los 0,8 s. No se investigó por qué; no cambia la conclusión (menos de 1 s con latencias de hasta 300 ms).
+- Una página que tarda 4 s en cargar con 3G rápido y casi 10 s con la red lenta es el costo real en una conexión mala: conviene abrir `/verificar` antes de la entrevista, no durante.
+
+**Lo que esta prueba no cubre:** teléfono físico, navegador Safari (se emuló con Chromium), teclado y selector de archivos del sistema, Solana Explorer y la red real de Bolivia.
+
 ## 6. Capturas para el README
 
 Guardadas en [`capturas/`](capturas/) con estos nombres (las tres primeras salen de la prueba A):
@@ -135,6 +163,8 @@ Guardadas en [`capturas/`](capturas/) con estos nombres (las tres primeras salen
 | `verificar-valido-escritorio.png` | Caso 2 en escritorio (hecha) |
 | `verificar-alterado-escritorio.png` | Caso 3 en escritorio (hecha) |
 | `verificar-valido-movil.png` | Caso 2 en móvil emulado (hecha) |
+| `verificar-valido-android-simulado.png` | Caso 2 en Pixel 7 emulado, zona horaria de Bolivia (hecha) |
+| `verificar-inicio-iphonese-simulado.png` | Inicio en iPhone SE emulado: el veredicto queda bajo el borde (hecha) |
 | `explorer-credencial.png` | Caso 4 (pendiente, Marcelo) |
 
 Las capturas hechas muestran solo el PDF ficticio, el emisor demo y datos públicos de Devnet; en la esquina aparece la insignia "Powered by Netlify" del propio sitio. Usar PDFs ficticios solamente. Antes de subir una captura, comprobar que no se vea ninguna wallet conectada, correo ni otra pestaña.
@@ -151,6 +181,7 @@ Las capturas hechas muestran solo el PDF ficticio, el emisor demo y datos públi
 **Observaciones de la prueba A:**
 - En el móvil emulado el recuadro del veredicto empieza a unos 650 px del borde superior: el entrevistado tiene que bajar para ver la respuesta.
 - La insignia flotante "Powered by Netlify" tapa parte del contenido en el teléfono (en la captura cubre el final del primer bloque). Viene de Netlify, no del código.
-- La fecha de emisión se muestra en la hora del navegador: en la nube sale "6:28 p. m." (UTC); en Bolivia (UTC−4) debería verse "2:28 p. m.". Comprobarlo en la prueba B.
+- La fecha de emisión se muestra en la hora del navegador: en la nube sale "6:28 p. m." (UTC). Con la zona de Bolivia simulada sale "2:28 p. m." (5.1); falta verlo en un teléfono real.
+- Con la red lenta simulada (1 s de latencia) el veredicto válido tarda ≈2,3 s y la página casi 10 s en cargar (5.1).
 
 **Hallazgos ya conocidos de la demo v1** (de la prueba local del 21 dic, detalle en [`apoyo-entrevistas-m2-5.md`](apoyo-entrevistas-m2-5.md)): en el móvil el veredicto queda bajo la primera pantalla; el botón "Conectar wallet" se ve en `/verificar`; hay jerga en varios textos. Ninguno impide verificar. Confirmar si se repiten en Netlify.
