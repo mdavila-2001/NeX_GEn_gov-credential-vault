@@ -259,7 +259,7 @@ th{font-size:12px;color:var(--ink-3);font-weight:600}
 <!-- ============ C ============ -->
 <section>
   <div class="sec-head"><span class="eyebrow">Wireframe C · /verificar</span><h2>Insignias de confianza del emisor</h2>
-  <p class="lead">Debajo del veredicto VÁLIDO, la insignia dice qué tan comprobado está el emisor. Cada insignia lleva icono y texto, no solo color.</p></div>
+  <p class="lead">Con un emisor comprobado, la insignia aparece bajo el veredicto y dice cómo se comprobó. Con un emisor sin comprobar, el veredicto cambia a EMISOR NO VERIFICADO, como en v1. Cada insignia lleva icono y texto, no solo color.</p></div>
   <div class="grid">
     <figure class="wf"><figcaption>C1 · Dominio verificado<span class="tag">DomainVerified</span></figcaption>
       <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
@@ -285,13 +285,13 @@ th{font-size:12px;color:var(--ink-3);font-weight:600}
 
     <figure class="wf"><figcaption>C3 · Emisor no verificado<span class="tag">SelfClaimed</span></figcaption>
       <div class="screen"><div class="bar"><i></i><i></i><i></i><span>/verificar</span></div>
-      <div class="body"><div class="result ok">
-        <div class="title"><span class="ic">✓</span>VÁLIDO</div>
-        <span class="badge none"><span class="ic">!</span>Emisor no verificado</span>
-        <p class="t" style="color:var(--ink-2)">El documento está registrado, pero este emisor se inscribió por su cuenta y aún no comprobó su dominio institucional.</p>
+      <div class="body"><div class="result err">
+        <div class="title"><span class="ic">×</span>EMISOR NO VERIFICADO</div>
+        <span class="badge none"><span class="ic">!</span>Se inscribió por su cuenta</span>
+        <p class="t">La huella está registrada en Solana, pero el emisor aún no comprobó su dominio institucional. No aceptes este documento como válido.</p>
         <dl class="kv"><dt>Emisor</dt><dd>Instituto Ejemplo</dd><dt>Emitido</dt><dd>23 ene 2027</dd></dl>
       </div></div></div>
-      <p class="note"><b>CA:</b> un emisor sin verificar <b>nunca</b> muestra la insignia verde. Una wallet cualquiera no puede hacerse pasar por una universidad.</p>
+      <p class="note"><b>CA:</b> mantiene el veredicto de v1 (C-01): nunca se muestra VÁLIDO ni insignia verde. Una wallet cualquiera no puede hacerse pasar por una universidad.</p>
     </figure>
   </div>
 </section>
@@ -341,6 +341,7 @@ th{font-size:12px;color:var(--ink-3);font-weight:600}
       <tr><td><b>VÁLIDO</b></td><td>Verde</td><td>✓</td><td>Auténtico y vigente</td><td>“Vigente hasta” o “Sin vencimiento”</td></tr>
       <tr><td><b>EXPIRADO</b></td><td>Ámbar</td><td>⏱</td><td>Auténtico, pero venció</td><td>“Venció el”</td></tr>
       <tr><td><b>REVOCADO</b></td><td>Rojo</td><td>×</td><td>El emisor lo anuló</td><td>“Revocado el”</td></tr>
+      <tr><td><b>EMISOR NO VERIFICADO</b></td><td>Rojo</td><td>×</td><td>Registrado, pero el emisor no comprobó su dominio</td><td>—</td></tr>
       <tr><td><b>ALTERADO / NO REGISTRADO</b></td><td>Rojo</td><td>×</td><td>El archivo no coincide con ningún registro</td><td>—</td></tr>
     </tbody>
   </table></div>
@@ -381,7 +382,7 @@ th{font-size:12px;color:var(--ink-3);font-weight:600}
 <section>
   <div class="sec-head"><span class="eyebrow">Para decidir en el equipo</span><h2>Preguntas abiertas</h2></div>
   <ul class="rules">
-    <li><b>¿Qué gana si está revocado y vencido?</b>Propuesta: REVOCADO, porque es la acción deliberada del emisor.</li>
+    <li><b>¿Qué gana si coinciden varios estados?</b>Propuesta: EMISOR NO VERIFICADO, luego REVOCADO, luego EXPIRADO, luego VÁLIDO. Es el orden de v1 con EXPIRADO al final.</li>
     <li><b>¿Dónde se renueva una credencial?</b>La instrucción <span class="mono">renew_credential</span> existe en el contrato, pero el plan no define su pantalla. Propuesta: botón “Renovar” en el panel, solo si sobra tiempo.</li>
     <li><b>¿Cómo se llama el dispositivo?</b>Propuesta: el operador escribe una etiqueta libre, con aviso de no usar su nombre completo.</li>
     <li><b>¿Cuántas Passkeys por operador?</b>Propuesta: varias, para que perder un teléfono no bloquee la emisión.</li>

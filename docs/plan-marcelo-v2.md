@@ -148,6 +148,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general + enlace a los wireframes en este archivo.
 
 ### M1.2 · Esquemas Zod/TS del cliente v2 (en docs) — Must
+- **Estado:** `[~]` borrador listo en [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md). Los bloques TS compilan con el `tsconfig` actual. Falta cerrar el mapeo 1:1 cuando Fernando publique `contrato-onchain-v2.md`.
 - **Entregable:** `docs/esquemas-cliente-v2.md` con tipos TS y esquemas Zod **como documentación** (sin tocar `web/src` hasta el 22 ene).
 - **Contenido mínimo:**
   - Enums: `VerificationTier` (`SelfClaimed=0`, `DomainVerified=1`, `FederatedRoot=2`) y `CredentialStatus` / `VerificationResult` con `EXPIRADO`.
@@ -172,7 +173,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** comentarios resueltos y PR aprobado.
 
 ### M1.4 · Gherkin de las historias Must del cliente — Must
-- **Estado:** `[~]` borrador listo en [`gherkin-cliente-v2.md`](gherkin-cliente-v2.md): 35 escenarios (A5 × 8, B1 × 6, B2 × 9, C3 × 5, D1 × 7). Falta la revisión de Fernando y del equipo.
+- **Estado:** `[~]` borrador listo en [`gherkin-cliente-v2.md`](gherkin-cliente-v2.md): 36 escenarios (A5 × 9, B1 × 6, B2 × 9, C3 × 5, D1 × 7). Falta la revisión de Fernando y del equipo.
 - **Entregable:** `docs/gherkin-cliente-v2.md` con escenarios para **A5, B1 (cliente), B2 (cliente), C3 y D1 (cliente)**.
 - **CA:**
   - [ ] Al menos un escenario feliz y uno de error por historia.
@@ -352,7 +353,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M0.3 | Hoja de métricas + 5 entrevistas | PRE-03 | 0 | Must | 18 dic (atrasado) | — | [ ] |
 | M0.4 | Verificar tag `v1.0.0-baseline` | PRE-01 | 0 | Must | 18 dic (atrasado) | Fernando | [ ] |
 | M1.1 | Wireframes Passkey / insignias / EXPIRADO | PRE-06 | 1 | Must | 4 ene | — | [~] |
-| M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
+| M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [~] |
 | M1.3 | Revisión cliente del contrato v2 | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [ ] |
 | M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [~] |
 | M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
