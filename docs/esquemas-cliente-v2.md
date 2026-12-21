@@ -620,7 +620,7 @@ Qué se toca en `web/src` el 22 ene, en orden de dependencia. Es solo documentac
 | Riesgo | Error de offset (se mitiga con vectores de prueba) | Que lo generado no encaje con `@solana/kit` 8.x o con el modo mock; no lo probé |
 | Mantenimiento | Manual: cada cambio del programa se replica a mano | Se regenera |
 
-Contexto comprobado el 21 dic en npm: existen `codama` 1.11.1, `@codama/nodes-from-anchor` 1.5.7 y `@codama/renderers-js` 2.9.1. **No probé** que el código que generan funcione con la versión de `@solana/kit` del proyecto (`^8.6.0`).
+Contexto comprobado el 21 dic en npm: existen `codama` 1.11.1, `@codama/nodes-from-anchor` 1.5.7 y `@codama/renderers-js` 2.9.1. El 21 dic generé un cliente desde el IDL **v1** con esas versiones y pasa `tsc` en modo estricto con `@solana/kit` 8.7.0 (detalle en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md), sección 4.1). Falta probar con el IDL v2 y con los vectores de prueba (5.4).
 
 **Cuándo reconsiderar:** si el IDL v2 está listo antes de las 10:00 del 22 ene y una prueba de 30 minutos genera un cliente que pasa los mismos vectores de prueba (5.4), se adopta. Si no, se sigue a mano y Codama queda para después de la entrega.
 
