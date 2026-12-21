@@ -23,6 +23,7 @@ const publicEnvSchema = z.object({
   rpcUrl: optional(z.url()),
   programId: optional(z.string().trim()),
   useMocks: optional(z.enum(["true", "false"])),
+  requireApproval: optional(z.enum(["true", "false"])),
   deployEnv: optional(z.string()),
 });
 
@@ -32,6 +33,7 @@ export interface PublicEnv {
   rpcUrl?: string;
   programId?: string;
   useMocks?: string;
+  requireApproval?: string;
   deployEnv?: string;
 }
 
@@ -40,6 +42,8 @@ export interface SolanaConfig {
   rpcUrl: string;
   programId: Address;
   useMocks: boolean;
+  /** Exige una `IssuerApproval` vigente (programa v2) para considerar válido a un emisor. */
+  requireApproval: boolean;
 }
 
 /**
@@ -59,6 +63,7 @@ export function resolveSolanaConfig(env: PublicEnv): SolanaConfig {
     rpcUrl: parsed.rpcUrl ?? DEFAULT_RPC_BY_CLUSTER[cluster],
     programId: address(parsed.programId ?? DEPLOYED_PROGRAM_ID),
     useMocks,
+    requireApproval: parsed.requireApproval === "true",
   };
 }
 
@@ -79,6 +84,7 @@ const config = resolveSolanaConfig({
   rpcUrl: process.env.NEXT_PUBLIC_SOLANA_RPC_URL,
   programId: process.env.NEXT_PUBLIC_PROGRAM_ID,
   useMocks: process.env.NEXT_PUBLIC_USE_MOCKS,
+  requireApproval: process.env.NEXT_PUBLIC_REQUIRE_ISSUER_APPROVAL,
   deployEnv: detectDeployEnv(process.env),
 });
 
@@ -87,6 +93,12 @@ export const RPC_URL: string = config.rpcUrl;
 export const PROGRAM_ID: Address = config.programId;
 /** Modo mock (localStorage/IndexedDB). Sólo activo con `NEXT_PUBLIC_USE_MOCKS=true` fuera de producción. */
 export const USE_MOCKS: boolean = config.useMocks;
+/**
+ * Programa v2 (docs/diseno-aprobacion-emisores-onchain.md): sólo los emisores con `IssuerApproval` vigente
+ * se consideran válidos. Debe activarse DESPUÉS de desplegar el programa y aprobar a los emisores legítimos;
+ * contra el programa v1 (sin aprobaciones) dejaría todo como "no verificado". Apagado por defecto.
+ */
+export const REQUIRE_ISSUER_APPROVAL: boolean = config.requireApproval;
 
 /** Identificador de cadena Wallet Standard. */
 export const WALLET_CHAIN = `solana:${CLUSTER}` as const;

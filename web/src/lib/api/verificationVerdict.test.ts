@@ -21,10 +21,11 @@ function record(status: CredentialStatus, credentialType = CredentialType.SegipC
   };
 }
 
-const deps = (rec: CredentialRecord | null, verified = true, active = true) => ({
+const deps = (rec: CredentialRecord | null, verified = true, active = true, approved = true) => ({
   getCredential: vi.fn(async () => rec),
   isVerifiedIssuer: vi.fn(async () => verified),
   isIssuerActive: vi.fn(async () => active),
+  isIssuerApproved: vi.fn(async () => approved),
 });
 
 describe("resolveVerificationVerdict (M-03)", () => {
@@ -57,6 +58,14 @@ describe("resolveVerificationVerdict (M-03)", () => {
     const verdict = await resolveVerificationVerdict(
       new Uint8Array(32),
       deps(record(CredentialStatus.Active), true, false),
+    );
+    expect(verdict).toEqual({ result: "UNVERIFIED_ISSUER" });
+  });
+
+  it("Given emisor verificado y activo pero sin aprobación del admin (v2), Then UNVERIFIED_ISSUER", async () => {
+    const verdict = await resolveVerificationVerdict(
+      new Uint8Array(32),
+      deps(record(CredentialStatus.Active), true, true, false),
     );
     expect(verdict).toEqual({ result: "UNVERIFIED_ISSUER" });
   });

@@ -7,7 +7,7 @@ import { useVaultSigner } from "@/components/wallet/WalletProvider";
 import { MAX_ENCRYPTED_BLOB_BYTES } from "@/lib/api/schemas";
 import type { SignMessageFn } from "@/lib/api/uploadAuth";
 import { ENC_MIN_LENGTH } from "@/lib/crypto";
-import { getCredentialRepository } from "@/lib/solana";
+import { REQUIRE_ISSUER_APPROVAL, getCredentialRepository, isApprovalInForce } from "@/lib/solana";
 import {
   CREDENTIAL_TYPE_LABELS,
   CredentialType,
@@ -18,7 +18,7 @@ import { describeIssueError, runIssuance, STEP_LABELS, STEP_ORDER, type IssueRes
 import { IssueSuccess } from "./IssueSuccess";
 import styles from "./issuance.module.css";
 
-type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null };
+type IssuerState = { status: "loading" } | { status: "ready"; issuer: IssuerAccount | null; approved: boolean };
 
 /** El `.enc` añade cabecera 0x01 + IV + tag GCM al PDF y debe caber en el límite del servidor (4 MiB). */
 const MAX_PDF_BYTES = MAX_ENCRYPTED_BLOB_BYTES - ENC_MIN_LENGTH;
@@ -64,10 +64,14 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
   const address = signer.address;
   useEffect(() => {
     let cancelled = false;
-    getCredentialRepository()
-      .getIssuer(address)
-      .then((issuer) => !cancelled && setIssuerState({ status: "ready", issuer }))
-      .catch(() => !cancelled && setIssuerState({ status: "ready", issuer: null }));
+    const repo = getCredentialRepository();
+    Promise.all([repo.getIssuer(address), REQUIRE_ISSUER_APPROVAL ? repo.getApproval(address) : null])
+      .then(
+        ([issuer, approval]) =>
+          !cancelled &&
+          setIssuerState({ status: "ready", issuer, approved: isApprovalInForce(approval, REQUIRE_ISSUER_APPROVAL) }),
+      )
+      .catch(() => !cancelled && setIssuerState({ status: "ready", issuer: null, approved: false }));
     return () => {
       cancelled = true;
     };
@@ -83,7 +87,7 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
       </div>
     );
   }
-  const { issuer } = issuerState;
+  const { issuer, approved } = issuerState;
   if (!issuer) {
     return (
       <div className={`${styles.notice} ${styles.blocked}`} role="alert">
@@ -103,6 +107,21 @@ function IssuanceFlowInner({ signer, isMock, signMessage }: Readonly<InnerProps>
         </span>
         <h2>Institución suspendida</h2>
         <p>{issuer.name} está suspendida y no puede emitir credenciales mientras dure la suspensión.</p>
+      </div>
+    );
+  }
+
+  if (!approved) {
+    return (
+      <div className={`${styles.notice} ${styles.blocked}`} role="alert">
+        <span className={styles.blockedIcon} aria-hidden="true">
+          <XOctagonIcon width={20} height={20} />
+        </span>
+        <h2>Institución pendiente de aprobación</h2>
+        <p>
+          {issuer.name} está registrada, pero el administrador del programa aún no la aprobó (o retiró su aprobación),
+          por lo que no puede emitir credenciales.
+        </p>
       </div>
     );
   }

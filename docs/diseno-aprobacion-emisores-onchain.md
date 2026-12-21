@@ -5,8 +5,11 @@ Estado: **programa Rust implementado en esta rama; NO desplegado** y sin cliente
 - Hecho: cuentas, instrucciones, error 6005, eventos y cambio de `issue_credential` en `anchor/programs/gov_credential_vault/src`.
   Verificado con `cargo test --lib` (7 tests: espacios 74/57, discriminadores, layouts v1 intactos, roundtrip Borsh)
   y con `idl-build` (las 9 instrucciones generan discriminadores correctos y `issue_credential` lleva `issuer_approval` al final).
+- Cliente web (§4) **implementado** detrás de `NEXT_PUBLIC_REQUIRE_ISSUER_APPROVAL` (apagado por defecto, compatible con v1):
+  PDAs, codec, 5.ª cuenta de `issue_credential`, error 6005, `getApproval`, regla en verificador/bóveda/servidor/emisión y mock.
+  Política de credenciales ya emitidas: **A (falla cerrado)**, a la espera de que el equipo confirme (§3.5).
 - Pendiente: pruebas on-chain en localnet (no hay `solana-test-validator` en este entorno), regenerar `anchor/idl`,
-  cliente web (§4), pruebas TS (`anchor/tests` sigue apuntando al programa v1 desplegado) y el despliegue (§6).
+  pruebas TS (`anchor/tests` sigue apuntando al programa v1 desplegado) y el despliegue (§6).
 - Diferencias con el diseño original: `set_issuer_approval(approved)` deriva la PDA desde la propia cuenta de aprobación
   (no recibe `authority`); `approve_issuer(authority)` sí la recibe. Se añadió el evento `AdminProposed`.
 Contrato vigente: [`contrato-onchain.md`](./contrato-onchain.md).
@@ -118,8 +121,9 @@ añadir un modo **localnet** (`solana-test-validator`), hermético y sin fondos 
 2. `solana program deploy` como **upgrade** del mismo Program ID (sin `realloc`, sin migración de datos).
 3. `initialize_config(admin)` con la upgrade authority.
 4. `approve_issuer` para cada emisor legítimo ya registrado (p. ej. `J1yL8oK4…2x5hV`) **antes** de publicar el web.
-5. Publicar el web con la 5.ª cuenta. Entre el paso 2 y el 5 la emisión falla (el cliente viejo no envía la cuenta);
-   en Devnet es aceptable, en producción convendría una ventana corta o un flag de cliente.
+5. Publicar el web con la 5.ª cuenta y poner `NEXT_PUBLIC_REQUIRE_ISSUER_APPROVAL=true`. El web nuevo funciona contra v1 con la
+   bandera apagada (v1 ignora la cuenta extra), así que se puede publicar **antes** del upgrade y activar la bandera después del paso 4:
+   no hay ventana en la que falle la emisión. Entre el paso 2 y el 4, con el cliente viejo, la emisión falla.
 
 ## 7. Alternativas descartadas
 

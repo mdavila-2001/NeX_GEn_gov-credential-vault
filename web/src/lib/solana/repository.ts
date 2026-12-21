@@ -5,7 +5,7 @@
  * ⚠️ Archivo de contrato compartido entre sesiones: no modificar sin coordinar.
  */
 import type { Address, TransactionSendingSigner } from "@solana/kit";
-import type { CredentialRecord, CredentialType, IssuerAccount } from "@/types/credential";
+import type { CredentialRecord, CredentialType, IssuerAccount, IssuerApprovalAccount } from "@/types/credential";
 
 /** Códigos alineados con `#[error_code]` del programa (docs/contrato-onchain.md §1.5). */
 export type VaultErrorCode =
@@ -16,6 +16,7 @@ export type VaultErrorCode =
   | "UriTooLong"
   | "NameTooLong"
   | "Unauthorized"
+  | "IssuerNotApproved"
   | "NotFound"
   | "NotImplemented";
 
@@ -53,6 +54,8 @@ export interface CredentialRepository {
   getCredential(docHash: Uint8Array): Promise<CredentialRecord | null>;
   /** null si la institución no está registrada. */
   getIssuer(authority: Address): Promise<IssuerAccount | null>;
+  /** null si el administrador no aprobó al emisor (programa v2) o el programa aún es v1. */
+  getApproval(authority: Address): Promise<IssuerApprovalAccount | null>;
   listByIssuer(issuer: Address): Promise<CredentialRecord[]>;
   issueCredential(params: IssueCredentialParams): Promise<TxResult>;
   revokeCredential(params: RevokeCredentialParams): Promise<TxResult>;

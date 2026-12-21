@@ -40,13 +40,23 @@ const HEADINGS = {
 const SUSPENDED_ISSUER_TEXT =
   "La huella está registrada en Solana, pero la institución que la emitió está suspendida (o ya no figura registrada) en el programa. No aceptes este documento como válido sin confirmarlo con la institución.";
 
+function unverifiedText(outcome: VerificationOutcome): string | null {
+  if (outcome.status !== "UNVERIFIED_ISSUER") return null;
+  if (outcome.reason === "suspended") return SUSPENDED_ISSUER_TEXT;
+  if (outcome.reason === "not-approved") return NOT_APPROVED_ISSUER_TEXT;
+  return null;
+}
+
+const NOT_APPROVED_ISSUER_TEXT =
+  "La huella está registrada en Solana, pero la institución que la emitió no cuenta con una aprobación vigente del administrador del programa. No aceptes este documento como válido sin confirmarlo con la institución.";
+
 export function VerificationResultCard({
   outcome,
   fileName,
 }: Readonly<{ outcome: VerificationOutcome; fileName: string }>) {
   const h = HEADINGS[outcome.status];
   const StatusIcon = h.icon;
-  const text = outcome.status === "UNVERIFIED_ISSUER" && outcome.reason === "suspended" ? SUSPENDED_ISSUER_TEXT : h.text;
+  const text = unverifiedText(outcome) ?? h.text;
   return (
     <section
       className={`${styles.result} ${styles[h.cls]}`}

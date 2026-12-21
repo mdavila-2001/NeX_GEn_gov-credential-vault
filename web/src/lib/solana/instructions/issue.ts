@@ -1,6 +1,6 @@
 /**
  * Constructor de la instrucción `issue_credential`.
- * Contrato: docs/contrato-onchain.md §1.3.
+ * Contrato: docs/contrato-onchain.md §1.3 (y §1.7 para la cuenta `issuer_approval` del programa v2).
  */
 import {
   AccountRole,
@@ -21,7 +21,7 @@ import {
 import type { CredentialType } from "@/types/credential";
 import { ISSUE_CREDENTIAL_DISCRIMINATOR } from "../codecs";
 import { PROGRAM_ID } from "../config";
-import { deriveCredentialPda, deriveIssuerPda } from "../pda";
+import { deriveApprovalPda, deriveCredentialPda, deriveIssuerPda } from "../pda";
 
 const SYSTEM_PROGRAM = address("11111111111111111111111111111111");
 
@@ -44,9 +44,10 @@ export async function buildIssueCredentialInstruction(
   programId: Address = PROGRAM_ID,
 ): Promise<Instruction<string, readonly (AccountMeta | AccountSignerMeta)[]>> {
   const { authority, docHash, credentialType, encryptedUri } = input;
-  const [credential, issuer] = await Promise.all([
+  const [credential, issuer, approval] = await Promise.all([
     deriveCredentialPda(docHash, programId),
     deriveIssuerPda(authority.address, programId),
+    deriveApprovalPda(authority.address, programId),
   ]);
   const args = new Uint8Array(argsCodec.encode({ docHash, credentialType, encryptedUri }));
   const data = new Uint8Array(8 + args.length);
@@ -59,6 +60,8 @@ export async function buildIssueCredentialInstruction(
       { address: issuer.address, role: AccountRole.READONLY },
       { address: authority.address, role: AccountRole.WRITABLE_SIGNER, signer: authority },
       { address: SYSTEM_PROGRAM, role: AccountRole.READONLY },
+      // Programa v2: aprobación del admin. El programa v1 ignora cuentas extra, así que es seguro enviarla siempre.
+      { address: approval.address, role: AccountRole.READONLY },
     ],
     data,
   };

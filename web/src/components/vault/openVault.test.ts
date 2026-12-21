@@ -38,6 +38,8 @@ function deps(over: Partial<OpenVaultDeps> = {}): OpenVaultDeps {
       isActive: true,
       bump: 1,
     })),
+    getApproval: vi.fn(async () => ({ authority: "Issuer" as never, approvedAt: 1n, revokedAt: 0n, bump: 1 })),
+    requireApproval: false,
     downloadEncrypted: vi.fn(async () => new Uint8Array([9])),
     importKey: vi.fn(async () => ({}) as CryptoKey),
     decrypt: vi.fn(async () => pdf),
@@ -84,6 +86,24 @@ describe("openVault", () => {
       issuerVerified: false,
       issuerActive: null,
     });
+  });
+
+  it("v2: con aprobación obligatoria, sin aprobación o retirada → issuerVerified false; vigente → true", async () => {
+    const gone = { authority: "Issuer" as never, approvedAt: 1n, revokedAt: 7n, bump: 1 };
+    for (const getApproval of [async () => null, async () => gone]) {
+      expect(await openVault(link, deps({ requireApproval: true, getApproval }))).toMatchObject({
+        ok: true,
+        issuerVerified: false,
+        issuerApproved: false,
+      });
+    }
+    expect(await openVault(link, deps({ requireApproval: true }))).toMatchObject({ issuerVerified: true, issuerApproved: true });
+  });
+
+  it("v1: con la bandera apagada no consulta aprobaciones", async () => {
+    const d = deps({ requireApproval: false });
+    expect(await openVault(link, d)).toMatchObject({ issuerVerified: true, issuerApproved: true });
+    expect(d.getApproval).not.toHaveBeenCalled();
   });
 
   it("marca revocada pero entrega el PDF", async () => {

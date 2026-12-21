@@ -115,6 +115,7 @@ describe("runIssuance: llave nunca perdida tras enviar la tx (A-04)", () => {
 describe("describeIssueError", () => {
   it("traduce VaultError, ApiError y rechazos de wallet", () => {
     expect(describeIssueError(new VaultError("IssuerInactive"))).toMatch(/suspendida/);
+    expect(describeIssueError(new VaultError("IssuerNotApproved"))).toMatch(/aprobó/);
     expect(describeIssueError(new Error("User rejected the request"))).toMatch(/Cancelaste/);
     expect(describeIssueError(new ApiError(413, "413"))).toMatch(/4 MB/);
     expect(describeIssueError(new ApiError(401, "401"))).toMatch(/firma/);

@@ -49,6 +49,16 @@ export interface CredentialAccount {
   bump: number;
 }
 
+/** Aprobación de un emisor por el administrador del programa (PDA `["approval", authority]`, v2). */
+export interface IssuerApprovalAccount {
+  authority: Address;
+  /** Unix segundos de la primera aprobación. */
+  approvedAt: bigint;
+  /** Unix segundos en que se retiró la aprobación; 0n mientras está vigente. */
+  revokedAt: bigint;
+  bump: number;
+}
+
 /** Credencial junto con la dirección de su PDA. */
 export interface CredentialRecord {
   address: Address;

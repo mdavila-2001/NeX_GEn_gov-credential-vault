@@ -28,6 +28,8 @@ export interface VerdictDeps {
   isVerifiedIssuer(wallet: Address): Promise<boolean>;
   /** `IssuerAccount.is_active` on-chain: un emisor suspendido o sin cuenta no respalda credenciales. */
   isIssuerActive(wallet: Address): Promise<boolean>;
+  /** `IssuerApproval` vigente del administrador (programa v2). Con la regla apagada debe devolver true. */
+  isIssuerApproved(wallet: Address): Promise<boolean>;
 }
 
 export async function resolveVerificationVerdict(docHash: Uint8Array, deps: VerdictDeps): Promise<ServerVerdict> {
@@ -36,6 +38,7 @@ export async function resolveVerificationVerdict(docHash: Uint8Array, deps: Verd
   const { issuer } = record.account;
   if (!(await deps.isVerifiedIssuer(issuer))) return { result: "UNVERIFIED_ISSUER" };
   if (!(await deps.isIssuerActive(issuer))) return { result: "UNVERIFIED_ISSUER" };
+  if (!(await deps.isIssuerApproved(issuer))) return { result: "UNVERIFIED_ISSUER" };
 
   const credentialType = CREDENTIAL_TYPE_NAMES[record.account.credentialType];
   const result = record.account.status === CredentialStatus.Revoked ? "REVOKED" : "VALID";

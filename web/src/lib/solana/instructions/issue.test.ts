@@ -4,7 +4,7 @@ import { CredentialType } from "@/types/credential";
 import { ISSUE_CREDENTIAL_DISCRIMINATOR } from "../codecs";
 import { PROGRAM_ID } from "../config";
 import { MOCK_AUTHORITY } from "../mock";
-import { deriveCredentialPda, deriveIssuerPda } from "../pda";
+import { deriveApprovalPda, deriveCredentialPda, deriveIssuerPda } from "../pda";
 import { buildIssueCredentialInstruction } from "./issue";
 
 const authority = { address: MOCK_AUTHORITY, signAndSendTransactions: async () => [] };
@@ -42,7 +42,7 @@ describe("buildIssueCredentialInstruction", () => {
       encryptedUri: "x",
     });
     const accounts = ix.accounts!;
-    expect(accounts).toHaveLength(4);
+    expect(accounts).toHaveLength(5);
     expect(accounts[0]).toMatchObject({
       address: (await deriveCredentialPda(docHash)).address,
       role: AccountRole.WRITABLE,
@@ -53,6 +53,11 @@ describe("buildIssueCredentialInstruction", () => {
     });
     expect(accounts[2]).toMatchObject({ address: MOCK_AUTHORITY, role: AccountRole.WRITABLE_SIGNER });
     expect(accounts[3]).toMatchObject({ address: "11111111111111111111111111111111", role: AccountRole.READONLY });
+    // v2: aprobación del admin al final (el orden de las cuatro primeras no cambia).
+    expect(accounts[4]).toMatchObject({
+      address: (await deriveApprovalPda(MOCK_AUTHORITY)).address,
+      role: AccountRole.READONLY,
+    });
   });
 
   it("rechaza doc_hash de longitud inválida", async () => {

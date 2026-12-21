@@ -4,6 +4,8 @@
  */
 import { toHex } from "@/lib/crypto";
 import type { VaultApi } from "@/lib/api/client";
+import { REQUIRE_ISSUER_APPROVAL } from "@/lib/solana/config";
+import { isApprovalInForce } from "@/lib/solana/approval";
 import type { CredentialRepository } from "@/lib/solana/repository";
 import {
   CREDENTIAL_TYPE_LABELS,
@@ -20,9 +22,10 @@ interface OutcomeBase {
  * `UNVERIFIED_ISSUER`: la huella existe on-chain, pero quien la emitió no figura como institución
  * verificada en el directorio oficial (`issuers.is_verified`). El registro de emisores del programa
  * es abierto, así que una PDA por sí sola NO prueba autenticidad institucional (C-01). También se usa
- * cuando el emisor está suspendido on-chain (`IssuerAccount.is_active = false`) o no tiene cuenta.
+ * cuando el emisor está suspendido on-chain (`IssuerAccount.is_active = false`), no tiene cuenta o, con el
+ * programa v2, no cuenta con una `IssuerApproval` vigente del administrador.
  */
-export type UnverifiedReason = "not-in-directory" | "suspended";
+export type UnverifiedReason = "not-in-directory" | "suspended" | "not-approved";
 
 export type VerificationOutcome =
   | (OutcomeBase & { status: "TAMPERED" })
@@ -66,17 +69,19 @@ function typeLabel(record: CredentialRecord): string {
 /** Consulta Solana por el hash y decide el veredicto. Lanza si falla la consulta on-chain. */
 export async function verifyDocHash(
   docHash: Uint8Array,
-  deps: { repo: CredentialRepository; api: VaultApi },
+  deps: { repo: CredentialRepository; api: VaultApi; requireApproval?: boolean },
 ): Promise<VerificationOutcome> {
+  const requireApproval = deps.requireApproval ?? REQUIRE_ISSUER_APPROVAL;
   const docHashHex = toHex(docHash);
   const record = await deps.repo.getCredential(docHash);
   if (!record) return { status: "TAMPERED", docHashHex };
 
   const { account } = record;
   // El estado on-chain del emisor se consulta sin capturar errores: si la RPC falla, la verificación lanza.
-  const [trust, issuerAccount] = await Promise.all([
+  const [trust, issuerAccount, approval] = await Promise.all([
     resolveIssuerTrust(deps.api, account.issuer),
     deps.repo.getIssuer(account.issuer),
+    requireApproval ? deps.repo.getApproval(account.issuer) : null,
   ]);
   const details: CredentialDetails = {
     pda: record.address,
@@ -88,6 +93,9 @@ export async function verifyDocHash(
 
   if (!trust.verified) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER", reason: "not-in-directory" };
   if (!issuerAccount?.isActive) return { ...details, docHashHex, status: "UNVERIFIED_ISSUER", reason: "suspended" };
+  if (!isApprovalInForce(approval, requireApproval)) {
+    return { ...details, docHashHex, status: "UNVERIFIED_ISSUER", reason: "not-approved" };
+  }
   if (account.status === CredentialStatus.Revoked) {
     return { ...details, docHashHex, status: "REVOKED", revokedAt: fromUnixSeconds(account.revokedAt) };
   }

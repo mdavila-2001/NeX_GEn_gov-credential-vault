@@ -7,18 +7,19 @@ import {
   type Base58EncodedBytes,
   type Base64EncodedDataResponse,
 } from "@solana/kit";
-import type { CredentialRecord, IssuerAccount } from "@/types/credential";
+import type { CredentialRecord, IssuerAccount, IssuerApprovalAccount } from "@/types/credential";
 import {
   CREDENTIAL_ACCOUNT_DISCRIMINATOR,
   CREDENTIAL_ISSUER_OFFSET,
   decodeCredentialAccount,
   decodeIssuerAccount,
+  decodeIssuerApprovalAccount,
 } from "./codecs";
 import { PROGRAM_ID, RPC_URL } from "./config";
 import { buildIssueCredentialInstruction } from "./instructions/issue";
 import { buildRevokeCredentialInstruction } from "./instructions/revoke";
 import { compareByIssuedAtDesc } from "./ordering";
-import { deriveCredentialPda, deriveIssuerPda } from "./pda";
+import { deriveApprovalPda, deriveCredentialPda, deriveIssuerPda } from "./pda";
 import {
   VaultError,
   type CredentialRepository,
@@ -44,6 +45,7 @@ const ANCHOR_ERROR_BY_CODE: Record<number, VaultErrorCode> = {
   6002: "UriTooLong",
   6003: "NameTooLong",
   6004: "Unauthorized",
+  6005: "IssuerNotApproved",
 };
 
 /** `AccountNotInitialized` de Anchor (3012 = 0xbc4) con límites de palabra para no casar p. ej. "13012 compute units". */
@@ -135,6 +137,12 @@ export function createRpcRepository(options: RpcRepositoryOptions = {}): Credent
       const { address } = await deriveIssuerPda(authority, programId);
       const data = await fetchOwned(address);
       return data ? decodeIssuerAccount(data) : null;
+    },
+
+    async getApproval(authority): Promise<IssuerApprovalAccount | null> {
+      const { address } = await deriveApprovalPda(authority, programId);
+      const data = await fetchOwned(address);
+      return data ? decodeIssuerApprovalAccount(data) : null;
     },
 
     async listByIssuer(issuer): Promise<CredentialRecord[]> {

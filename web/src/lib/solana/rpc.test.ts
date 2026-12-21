@@ -1,8 +1,8 @@
 import { address, getBase64Decoder, type Address } from "@solana/kit";
 import { describe, expect, it, vi } from "vitest";
 import { CredentialStatus, CredentialType, type CredentialAccount } from "@/types/credential";
-import { encodeCredentialAccount } from "./codecs";
-import { deriveCredentialPda } from "./pda";
+import { encodeCredentialAccount, encodeIssuerApprovalAccount } from "./codecs";
+import { deriveApprovalPda, deriveCredentialPda } from "./pda";
 import { VaultError } from "./repository";
 import { CREDENTIAL_ACCOUNT_SIZE, createRpcRepository, mapRpcErrorToVaultError } from "./rpc";
 import { TransactionPendingError, waitForConfirmation } from "./transaction";
@@ -25,6 +25,12 @@ describe("mapRpcErrorToVaultError", () => {
       name: "VaultError",
       code: "Unauthorized",
     });
+  });
+
+  it("traduce IssuerNotApproved (6005 / 0x1775 / nombre)", () => {
+    for (const msg of ["custom program error: 0x1775", '{"InstructionError":[0,{"Custom":6005}]}', "Error Code: IssuerNotApproved."]) {
+      expect(mapRpcErrorToVaultError(new Error(msg))).toMatchObject({ name: "VaultError", code: "IssuerNotApproved" });
+    }
   });
 
   it("traduce colisión de PDA y cuenta de emisor no inicializada", () => {
@@ -115,6 +121,27 @@ describe("createRpcRepository", () => {
     const expected = (await deriveCredentialPda(docHash, OTHER_PROGRAM)).address;
     expect(rpc.getAccountInfo).toHaveBeenCalledWith(expected, { encoding: "base64", commitment: "confirmed" });
     expect(record?.address).toBe(expected);
+  });
+
+  it("Given getApproval, Then lee la PDA de aprobación; sin cuenta o de otro programa devuelve null", async () => {
+    const approvalB64 = getBase64Decoder().decode(
+      encodeIssuerApprovalAccount({ authority: ISSUER, approvedAt: 5n, revokedAt: 0n, bump: 254 }),
+    );
+    const getAccountInfo = vi.fn(() => response({ value: { owner: PROGRAM, data: [approvalB64, "base64"] } }));
+    const repo = createRpcRepository({ rpc: { getAccountInfo } as never, programId: PROGRAM });
+
+    expect(await repo.getApproval(ISSUER)).toEqual({ authority: ISSUER, approvedAt: 5n, revokedAt: 0n, bump: 254 });
+    expect(getAccountInfo).toHaveBeenCalledWith((await deriveApprovalPda(ISSUER, PROGRAM)).address, {
+      encoding: "base64",
+      commitment: "confirmed",
+    });
+
+    const empty = createRpcRepository({
+      rpc: { getAccountInfo: vi.fn(() => response({ value: null })) } as never,
+      programId: PROGRAM,
+    });
+    expect(await empty.getApproval(ISSUER)).toBeNull();
+    expect(await createRpcRepository({ rpc: fakeRpc(OTHER_PROGRAM) as never, programId: PROGRAM }).getApproval(ISSUER)).toBeNull();
   });
 
   it("Given una cuenta de otro programa, When getCredential, Then la ignora", async () => {

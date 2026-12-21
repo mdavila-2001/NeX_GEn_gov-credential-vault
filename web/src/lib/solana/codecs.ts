@@ -22,10 +22,12 @@ import {
   InstitutionCategory,
   type CredentialAccount,
   type IssuerAccount,
+  type IssuerApprovalAccount,
 } from "@/types/credential";
 
 export const ISSUER_ACCOUNT_DISCRIMINATOR = new Uint8Array([126, 234, 14, 239, 71, 204, 88, 61]);
 export const CREDENTIAL_ACCOUNT_DISCRIMINATOR = new Uint8Array([163, 33, 82, 244, 191, 35, 220, 78]);
+export const ISSUER_APPROVAL_DISCRIMINATOR = new Uint8Array([213, 122, 197, 171, 200, 192, 85, 127]);
 export const ISSUE_CREDENTIAL_DISCRIMINATOR = new Uint8Array([255, 193, 171, 224, 68, 171, 194, 87]);
 export const REVOKE_CREDENTIAL_DISCRIMINATOR = new Uint8Array([38, 123, 95, 95, 223, 158, 169, 87]);
 
@@ -53,6 +55,13 @@ const credentialBodyCodec = getStructCodec([
   ["revokedAt", getI64Codec()],
   ["bump", getU8Codec()],
 ]) as unknown as Codec<CredentialAccount>;
+
+const approvalBodyCodec = getStructCodec([
+  ["authority", getAddressCodec()],
+  ["approvedAt", getI64Codec()],
+  ["revokedAt", getI64Codec()],
+  ["bump", getU8Codec()],
+]) as unknown as Codec<IssuerApprovalAccount>;
 
 function hasDiscriminator(data: Uint8Array, disc: Uint8Array): boolean {
   if (data.length < 8) return false;
@@ -84,4 +93,13 @@ export function decodeCredentialAccount(data: Uint8Array): CredentialAccount {
 
 export function encodeCredentialAccount(account: CredentialAccount): Uint8Array {
   return withDiscriminator(CREDENTIAL_ACCOUNT_DISCRIMINATOR, new Uint8Array(credentialBodyCodec.encode(account)));
+}
+
+export function decodeIssuerApprovalAccount(data: Uint8Array): IssuerApprovalAccount {
+  if (!hasDiscriminator(data, ISSUER_APPROVAL_DISCRIMINATOR)) throw new Error("No es una IssuerApproval");
+  return approvalBodyCodec.decode(data.subarray(8));
+}
+
+export function encodeIssuerApprovalAccount(account: IssuerApprovalAccount): Uint8Array {
+  return withDiscriminator(ISSUER_APPROVAL_DISCRIMINATOR, new Uint8Array(approvalBodyCodec.encode(account)));
 }

@@ -11,7 +11,7 @@ import {
   toHex,
 } from "@/lib/crypto";
 import { getVaultApi } from "@/lib/api/client";
-import { getCredentialRepository } from "@/lib/solana";
+import { REQUIRE_ISSUER_APPROVAL, getCredentialRepository } from "@/lib/solana";
 import { PasteLinkForm } from "./PasteLinkForm";
 import { CredentialView } from "./CredentialView";
 import { openVault, type VaultLink, type VaultResult } from "./openVault";
@@ -96,6 +96,8 @@ export function VaultViewer() {
         getCredential: (h) => getCredentialRepository().getCredential(h),
         getIssuerProfile: (w) => getVaultApi().getIssuerProfile(w),
         getIssuer: (a) => getCredentialRepository().getIssuer(a),
+        getApproval: (a) => getCredentialRepository().getApproval(a),
+        requireApproval: REQUIRE_ISSUER_APPROVAL,
         downloadEncrypted: (h) => getVaultApi().downloadEncrypted(h),
         importKey: importKeyB64u,
         decrypt: decryptFile,

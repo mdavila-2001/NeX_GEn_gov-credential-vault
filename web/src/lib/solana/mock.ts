@@ -10,6 +10,7 @@ import {
   InstitutionCategory,
   type CredentialRecord,
   type IssuerAccount,
+  type IssuerApprovalAccount,
 } from "@/types/credential";
 import { readJson, writeJson } from "../mock-store";
 import { decodeCredentialAccount, encodeCredentialAccount } from "./codecs";
@@ -23,6 +24,12 @@ export const MOCK_AUTHORITY: Address = address("US517G5965aydkZ46HS38QLi7UQiSoju
 
 const CREDENTIALS_KEY = "credentials";
 const ISSUERS_KEY = "issuers";
+const APPROVALS_KEY = "approvals";
+
+type StoredApproval = Omit<IssuerApprovalAccount, "authority" | "approvedAt" | "revokedAt"> & {
+  approvedAt: string;
+  revokedAt: string;
+};
 
 type StoredIssuer = Omit<IssuerAccount, "authority">;
 
@@ -56,6 +63,19 @@ export function setMockIssuer(authority: Address, issuer: Partial<StoredIssuer> 
   writeJson(ISSUERS_KEY, all);
 }
 
+/**
+ * Por defecto TODA wallet tiene una aprobación vigente (como el emisor activo por defecto).
+ * `setMockApproval(wallet, null)` simula un emisor sin aprobar; `{ revoked: true }`, una aprobación retirada.
+ */
+export function setMockApproval(authority: Address, approval: null | { revoked: boolean }): void {
+  const all = readJson<Record<string, StoredApproval | null>>(APPROVALS_KEY, {});
+  all[authority] =
+    approval === null
+      ? null
+      : { approvedAt: "1", revokedAt: approval.revoked ? "2" : "0", bump: 255 };
+  writeJson(APPROVALS_KEY, all);
+}
+
 function defaultIssuer(): StoredIssuer {
   return { category: InstitutionCategory.University, name: "Institución Demo (mock)", isActive: true, bump: 255 };
 }
@@ -78,6 +98,18 @@ export function createMockRepository(): CredentialRepository {
       return issuer ? { authority, ...issuer } : null;
     },
 
+    async getApproval(authority) {
+      const all = readJson<Record<string, StoredApproval | null>>(APPROVALS_KEY, {});
+      const stored = authority in all ? all[authority] : { approvedAt: "1", revokedAt: "0", bump: 255 };
+      if (!stored) return null;
+      return {
+        authority,
+        approvedAt: BigInt(stored.approvedAt),
+        revokedAt: BigInt(stored.revokedAt),
+        bump: stored.bump,
+      };
+    },
+
     async listByIssuer(issuer): Promise<CredentialRecord[]> {
       return Object.entries(loadCredentials())
         .map(([pda, b64]) => ({ address: pda as Address, account: decodeStored(b64) }))
@@ -89,6 +121,10 @@ export function createMockRepository(): CredentialRepository {
       const issuer = await repo.getIssuer(signer.address);
       if (!issuer) throw new VaultError("IssuerNotRegistered", "La institución no está registrada");
       if (!issuer.isActive) throw new VaultError("IssuerInactive", "La institución está suspendida");
+      const approval = await repo.getApproval(signer.address);
+      if (!approval || approval.revokedAt !== 0n) {
+        throw new VaultError("IssuerNotApproved", "El administrador no aprobó a esta institución");
+      }
       if (new TextEncoder().encode(encryptedUri).length > MAX_ENCRYPTED_URI_LEN)
         throw new VaultError("UriTooLong", "encrypted_uri supera 128 bytes");
       const { address: pda, bump } = await deriveCredentialPda(docHash);

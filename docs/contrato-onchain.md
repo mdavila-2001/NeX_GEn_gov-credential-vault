@@ -89,6 +89,19 @@ Efecto: `status = Revoked`, `revoked_at = now`. Emite `CredentialRevoked`.
 > muestra `VALID` únicamente para emisores verificados y la subida del `.enc` exige firma de una wallet verificada.
 > Restringir ambas instrucciones a un admin on-chain requiere un `ConfigAccount` y un upgrade del programa (v2).
 
+### 1.7 Programa v2: aprobación de emisores (**no desplegado**)
+
+Diseño completo en [`diseno-aprobacion-emisores-onchain.md`](./diseno-aprobacion-emisores-onchain.md). Resumen para el cliente:
+
+- `issue_credential` recibe una **5.ª cuenta** al final: `issuer_approval`, PDA `["approval", authority]` (readonly). Sin aprobación
+  vigente el programa v2 responde `IssuerNotApproved` (**6005**). El programa v1 desplegado ignora cuentas extra, por lo que
+  el cliente la envía siempre.
+- `IssuerApproval` (57 B), discriminador `[213, 122, 197, 171, 200, 192, 85, 127]`: `authority` (32) · `approved_at` i64 · `revoked_at` i64 (0 = vigente) · `bump`.
+- `ConfigAccount` (74 B), PDA `["config"]`, discriminador `[189, 255, 97, 70, 186, 189, 24, 102]`: `admin` · `pending_admin: Option<Pubkey>` · `bump`.
+- Instrucciones de administración (no las usa el frontend): `initialize_config`, `approve_issuer`, `set_issuer_approval`, `propose_admin`, `accept_admin`.
+- Cliente: `NEXT_PUBLIC_REQUIRE_ISSUER_APPROVAL=true` hace que verificador, bóveda, auditoría del servidor y emisión exijan la aprobación
+  (falla cerrado). Apagado por defecto: activarlo contra el programa v1 dejaría a todos los emisores como "no verificados".
+
 ### 1.4 Eventos
 - `CredentialIssued { doc_hash: [u8;32], issuer: Pubkey, credential_type: CredentialType, issued_at: i64 }` — disc. `[194, 216, 28, 159, 89, 29, 72, 177]`
 - `CredentialRevoked { doc_hash: [u8;32], issuer: Pubkey, revoked_at: i64 }` — disc. `[127, 131, 241, 234, 50, 139, 145, 204]`

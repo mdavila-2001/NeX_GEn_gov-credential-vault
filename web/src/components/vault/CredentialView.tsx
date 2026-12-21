@@ -30,6 +30,8 @@ export function CredentialView({ docHashHex, result, pdfUrl, onForget }: Readonl
           <span>
             {result.issuerActive === false
               ? "El documento coincide con su huella en Solana, pero la institución que lo registró está suspendida en el programa. No lo presentes como credencial válida sin confirmarlo con la institución."
+              : !result.issuerApproved
+              ? "El documento coincide con su huella en Solana, pero la institución que lo registró no cuenta con una aprobación vigente del administrador del programa. No lo presentes como credencial válida sin confirmarlo con la institución."
               : "El documento coincide con su huella en Solana, pero la institución que lo registró no figura en el registro oficial de emisores verificados (o no se pudo confirmar). No lo presentes como credencial válida."}
           </span>
         </div>

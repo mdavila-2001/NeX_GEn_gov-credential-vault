@@ -110,6 +110,7 @@ const VAULT_MESSAGES: Partial<Record<string, string>> = {
   AlreadyIssued: "Este documento ya está registrado: no se puede registrar dos veces.",
   UriTooLong: "La referencia del archivo cifrado supera el máximo permitido (128 bytes).",
   Unauthorized: "Esta wallet no tiene autorización para emitir.",
+  IssuerNotApproved: "El administrador del programa aún no aprobó a esta institución para emitir credenciales.",
 };
 
 const API_MESSAGES: Partial<Record<number, string>> = {

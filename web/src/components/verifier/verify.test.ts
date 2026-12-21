@@ -127,6 +127,29 @@ describe("verifyDocHash", () => {
     expect(out).toMatchObject({ status: "UNVERIFIED_ISSUER", reason: "not-in-directory" });
   });
 
+  it("v2: con aprobación obligatoria, un emisor sin aprobación o con aprobación retirada → UNVERIFIED_ISSUER (not-approved)", async () => {
+    const { repo, docHash } = await seed();
+    const api = createMockApi();
+    const noApproval = { ...repo, getApproval: async () => null };
+    const revoked = { ...repo, getApproval: async () => ({ authority: MOCK_AUTHORITY, approvedAt: 1n, revokedAt: 9n, bump: 1 }) };
+    for (const r of [noApproval, revoked]) {
+      const out = await verifyDocHash(docHash, { repo: r, api, requireApproval: true });
+      expect(out).toMatchObject({ status: "UNVERIFIED_ISSUER", reason: "not-approved" });
+    }
+  });
+
+  it("v2: con aprobación vigente → VALID; con la bandera apagada no consulta aprobaciones (compatible con v1)", async () => {
+    const { repo, docHash } = await seed();
+    const api = createMockApi();
+    const approved = { ...repo, getApproval: async () => ({ authority: MOCK_AUTHORITY, approvedAt: 1n, revokedAt: 0n, bump: 1 }) };
+    expect((await verifyDocHash(docHash, { repo: approved, api, requireApproval: true })).status).toBe("VALID");
+
+    const getApproval = vi.fn(async () => null);
+    const v1 = { ...repo, getApproval };
+    expect((await verifyDocHash(docHash, { repo: v1, api, requireApproval: false })).status).toBe("VALID");
+    expect(getApproval).not.toHaveBeenCalled();
+  });
+
   it("propaga el error si falla la consulta a Solana", async () => {
     const repo = { ...createMockRepository(), getCredential: async () => Promise.reject(new Error("RPC caído")) };
     await expect(verifyDocHash(new Uint8Array(32), { repo, api: createMockApi() })).rejects.toThrow("RPC caído");

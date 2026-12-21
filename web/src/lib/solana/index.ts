@@ -12,6 +12,7 @@ export function getCredentialRepository(): CredentialRepository {
 }
 
 export * from "./config";
+export { isApprovalInForce } from "./approval";
 export * from "./pda";
 export * from "./repository";
 export { MOCK_AUTHORITY } from "./mock";

@@ -3,7 +3,14 @@
  * dependencias se inyectan para poder probarla con implementaciones falsas.
  * La llave `k` sólo se usa en memoria para descifrar; nunca se registra ni se envía.
  */
-import { CredentialStatus, type CredentialRecord, type IssuerAccount, type IssuerProfile } from "@/types/credential";
+import {
+  CredentialStatus,
+  type CredentialRecord,
+  type IssuerAccount,
+  type IssuerApprovalAccount,
+  type IssuerProfile,
+} from "@/types/credential";
+import { isApprovalInForce } from "@/lib/solana/approval";
 
 export interface VaultLink {
   docHashHex: string;
@@ -13,6 +20,10 @@ export interface VaultLink {
 export interface OpenVaultDeps {
   getCredential(docHash: Uint8Array): Promise<CredentialRecord | null>;
   getIssuerProfile(walletAddress: string): Promise<IssuerProfile | null>;
+  /** Aprobación del admin (programa v2); null si no existe. */
+  getApproval(authority: CredentialRecord["account"]["issuer"]): Promise<IssuerApprovalAccount | null>;
+  /** true cuando el programa es v2 y la aprobación es obligatoria. */
+  requireApproval: boolean;
   /** Cuenta del emisor on-chain (`is_active`); null si no está registrado. */
   getIssuer(authority: CredentialRecord["account"]["issuer"]): Promise<IssuerAccount | null>;
   downloadEncrypted(docHashHex: string): Promise<Uint8Array>;
@@ -40,6 +51,8 @@ export interface VaultSuccess {
   issuerVerified: boolean;
   /** Estado `is_active` on-chain del emisor; null si no se pudo consultar o no tiene cuenta. */
   issuerActive: boolean | null;
+  /** Aprobación del admin vigente (programa v2); true también cuando la regla no es obligatoria. */
+  issuerApproved: boolean;
   revoked: boolean;
 }
 
@@ -95,19 +108,22 @@ export async function openVault(link: VaultLink, deps: OpenVaultDeps): Promise<V
   if (!matchesHash) return fail("hash-mismatch");
 
   // Si el directorio no responde se muestra la dirección y el emisor queda como NO verificado.
-  const [profile, issuerAccount] = await Promise.all([
+  const [profile, issuerAccount, approval] = await Promise.all([
     deps.getIssuerProfile(record.account.issuer).catch(() => null),
     deps.getIssuer(record.account.issuer).catch(() => null),
+    deps.requireApproval ? deps.getApproval(record.account.issuer).catch(() => null) : null,
   ]);
   const issuerActive = issuerAccount ? issuerAccount.isActive : null;
+  const issuerApproved = isApprovalInForce(approval, deps.requireApproval);
 
   return {
     ok: true,
     pdf,
     record,
     issuerName: profile?.legal_name ?? null,
-    issuerVerified: profile?.is_verified === true && issuerActive === true,
+    issuerVerified: profile?.is_verified === true && issuerActive === true && issuerApproved,
     issuerActive,
+    issuerApproved,
     revoked: record.account.status === CredentialStatus.Revoked,
   };
 }

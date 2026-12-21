@@ -25,6 +25,13 @@ describe("resolveSolanaConfig (A-01: sin fallback silencioso a mock)", () => {
     expect(() => resolveSolanaConfig({ useMocks: "true", deployEnv: "production" })).toThrow(/prohibido en producción/);
   });
 
+  it("Given NEXT_PUBLIC_REQUIRE_ISSUER_APPROVAL, Then es opt-in (apagado por defecto)", () => {
+    expect(resolveSolanaConfig({}).requireApproval).toBe(false);
+    expect(resolveSolanaConfig({ requireApproval: "" }).requireApproval).toBe(false);
+    expect(resolveSolanaConfig({ requireApproval: "true" }).requireApproval).toBe(true);
+    expect(() => resolveSolanaConfig({ requireApproval: "si" })).toThrow();
+  });
+
   it("Given valores inválidos, When se resuelve, Then Zod los rechaza", () => {
     expect(() => resolveSolanaConfig({ cluster: "testnet" })).toThrow();
     expect(() => resolveSolanaConfig({ useMocks: "yes" })).toThrow();
