@@ -155,7 +155,7 @@ curl -s -o /dev/null -w "%{http_code}\n" "$SUPABASE_URL/rest/v1/issuers?select=w
 4. **Pausa por inactividad:** los proyectos del plan gratuito de Supabase pueden pausarse tras unos días sin uso. Revisar el estado del proyecto en el panel el 18 ene y de nuevo el 21 ene.
 5. **Respaldo si Supabase falla:** `NEXT_PUBLIC_USE_MOCKS=true` permite seguir con la interfaz en local, solo para desarrollo.
 
-**Decidido el 21 dic (Fernando):** proyecto de Supabase **separado para desarrollo**, para que las pruebas locales no ensucien `verification_logs` de la demo pública. Falta crearlo y aplicarle `001`, `seed.sql` y, cuando exista, `002`.
+**Decidido el 21 dic (Fernando):** proyecto de Supabase **separado para desarrollo**, para que las pruebas locales no ensucien `verification_logs` de la demo pública. **Lo crea Marcelo** en su cuenta gratuita de Supabase, para tener acceso directo al SQL Editor sin depender de Fernando. El Supabase de producción de Netlify queda intacto hasta el 22 ene. Falta crearlo y aplicarle `001`, `seed.sql` y, cuando exista, `002`.
 
 ## 6. Respuestas de Fernando (21 dic)
 
@@ -165,7 +165,7 @@ curl -s -o /dev/null -w "%{http_code}\n" "$SUPABASE_URL/rest/v1/issuers?select=w
 | 2 | Formato de la llave del verificador | Arreglo JSON de 64 bytes (`[12,34,...]`), el que exporta `solana-keygen new`; el servidor lo lee con `JSON.parse`. |
 | 3 | Dominio de la demo | `nex-gen-governance-credentials.netlify.app`, fijo desde ya (RP ID y origen en 2). |
 | 4 | Wallets y faucet | De acuerdo con los roles. Fernando custodia y fondea W1, W2 y la wallet de deploy (W0). Marcelo genera, custodia y fondea W3, W4, W5 y W6. |
-| 4b | W3 ("Universidad Ejemplo") | Se genera en local (Phantom, Solflare o CLI) y a Fernando solo le llega la dirección pública. Así Marcelo firma directo en el panel y Fernando publica la pubkey en `/.well-known/gov-vault.json` y en el `seed.sql` de desarrollo. |
+| 4b | W3 ("Universidad Ejemplo") | Se genera en local (Phantom, Solflare o CLI) y a Fernando solo le llega la dirección pública. Así Marcelo firma directo en el panel y Fernando publica la pubkey en `/.well-known/gov-vault.json` y en el `seed.sql` de desarrollo. La dirección se la pasa a Fernando **por WhatsApp** cuando la genere (18–21 ene); no hace falta dejarla escrita en el repo antes del 22 ene. |
 | 5 | Supabase | Proyecto separado para desarrollo. Corrección a la prueba de humo: la clave primaria de `issuers` es `wallet_address`. |
 | 6 | WSL (PRE-05) | Todo al día: `solana-cli` 2.1.0 (platform-tools v1.57 para `anchor build --no-idl -- --tools-version v1.57`), `anchor-cli` 0.31.1, `solana config get` apuntando a `https://api.devnet.solana.com` y las 7 pruebas pasando en `solana-test-validator`. |
 
@@ -181,4 +181,4 @@ También confirmado: el volcado hexadecimal (5.4) llega apenas corra `anchor tes
 - [x] WSL con `solana-cli` 2.1.0, `anchor-cli` 0.31.1, `solana config get` en Devnet y las 7 pruebas contra `solana-test-validator`: confirmado por Fernando el 21 dic.
 - [ ] Proyecto de Supabase de desarrollo creado y con `001` y `seed.sql` aplicados.
 - [ ] Wallets W0 a W6 con saldo (W0, W1 y W2 las fondea Fernando; W3 a W6, Marcelo).
-- [ ] La dirección pública de W3 entregada a Fernando (para `/.well-known/gov-vault.json` y `seed.sql`).
+- [ ] La dirección pública de W3 entregada a Fernando por WhatsApp (para `/.well-known/gov-vault.json` y `seed.sql`).
