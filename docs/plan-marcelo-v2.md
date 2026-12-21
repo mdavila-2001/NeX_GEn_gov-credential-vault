@@ -199,10 +199,45 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** checklist DoR en verde.
 
 ### M2.1 · Suite base rápida y en verde — Must
+- **Estado:** `[x]` medido el **21 dic 2026** sobre `main` en el commit `c144c58` (Node 22.23.5, Yarn 4.18.1, instalación con `--immutable`):
+
+  | Comando | Resultado |
+  |---|---|
+  | `yarn vitest run` | **149 tests en 17 archivos, todos en verde.** Tres corridas: 1,62 s, 1,73 s y 1,78 s de Vitest (2,3 a 2,6 s de reloj, con el arranque de Yarn). Límite: 10 s |
+  | `yarn lint` | Sin errores ni avisos |
+  | `yarn typecheck` | Sin errores |
+  | `yarn build` | Compila en unos 8 s; 12 rutas generadas |
+
+  Sobre la medida anterior (≈2,7 s): las corridas de hoy son algo más rápidas; la diferencia no cambia nada.
+- **Margen:** la suite usa menos de un quinto del límite. Cada archivo de test arranca su propio proceso (unos 130 ms por archivo); con los tests nuevos de v2 (unos 10 archivos más) se estima menos de 4 s. Si algún día se acerca a 10 s, Vitest sugiere `isolate: false`, que ahorraría unos 0,6 s; no se toca ahora porque no hace falta y puede esconder fugas de estado entre archivos.
+- **Avisos sin impacto:** `yarn install` avisa de peers opcionales no declarados (`supports-color`, `fastestsmallesttextencoderdecoder`) y de que `@next/eslint-plugin-next` no declara `eslint`; el lint pasa igual. La telemetría de Next.js no puede conectarse desde el entorno de pruebas de la sesión y no afecta al build.
+- **Checklist de pruebas base (para el freeze del 21 ene):** estos 149 tests deben seguir en verde mientras se hace v2. Los que **cambian** a propósito con el contrato v2 están en la sección 5.3 de [`esquemas-cliente-v2.md`](esquemas-cliente-v2.md) (p. ej. `rpc.test.ts` comprueba `223n`).
+
+  | Área | Archivo | Tests |
+  |---|---|---|
+  | API | `app/api/__tests__/routes.test.ts` | 16 |
+  | API | `app/api/voice/__tests__/voice.route.test.ts` | 9 |
+  | Emisión | `components/issuance/issueFlow.test.ts` | 8 |
+  | Panel | `components/panel/panelLogic.test.ts` | 6 |
+  | Bóveda | `components/vault/openVault.test.ts` | 12 |
+  | Verificador | `components/verifier/verify.test.ts` | 12 |
+  | API (límite de uso) | `lib/api/rateLimit.test.ts` | 2 |
+  | API (veredicto) | `lib/api/verificationVerdict.test.ts` | 5 |
+  | Criptografía | `lib/crypto/crypto.test.ts` | 33 |
+  | Criptografía (hash) | `lib/crypto/hash.test.ts` | 4 |
+  | Seguridad | `lib/security/headers.test.ts` | 6 |
+  | Solana | `lib/solana/config.test.ts` | 9 |
+  | Solana | `lib/solana/foundation.test.ts` | 7 |
+  | Solana | `lib/solana/instructions/issue.test.ts` | 3 |
+  | Solana | `lib/solana/instructions/revoke.test.ts` | 3 |
+  | Solana | `lib/solana/rpc.test.ts` | 11 |
+  | Configuración | `lib/zodConfig.test.ts` | 3 |
+
+  Vitest corre con `NEXT_PUBLIC_USE_MOCKS=true` (ver `web/vitest.config.mts`): los tests unitarios nunca tocan Devnet ni Supabase.
 - **CA:**
-  - [ ] `yarn vitest run` sobre `main` termina en **< 10 s**. Medido el 21 dic: ≈2,7 s, 149 tests.
-  - [ ] `yarn lint`, `yarn typecheck` y `yarn build` en verde sobre `main`.
-- **DoD:** resultado anotado aquí con fecha y commit.
+  - [x] `yarn vitest run` sobre `main` termina en **< 10 s** (≈1,7 s).
+  - [x] `yarn lint`, `yarn typecheck` y `yarn build` en verde sobre `main`.
+- **DoD:** resultado anotado arriba con fecha y commit. Hay que repetir la medida el 21 ene, antes del freeze, y anotarla de nuevo.
 
 ### M2.2 · PDFs ficticios institucionales para la demo final — Must
 - **Estado:** `[~]` set generado en [`docs/demo/pdfs/`](demo/pdfs/README.md): 18 PDF de una universidad ficticia (5 válidos con su copia alterada, 3 para revocar, 3 para expirar y 2 de un instituto sin dominio verificado). Generación reproducible con `generar.py` y huellas en `HUELLAS.json`. Falta emitirlos en Devnet (22 ene en adelante) y el visto bueno del equipo.
@@ -228,7 +263,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **DoD:** DoD general.
 
 ### M2.4 · Entorno cero fricción — Must
-- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo, generar y fondear W4, W5 y W6 (18–21 ene) y la prueba de humo del 21 ene.
+- **Estado:** `[~]` documento en [`entorno-v2-m2-4.md`](entorno-v2-m2-4.md) con las respuestas de Fernando del 21 dic: `.env.example` v2 con nombres y formatos confirmados, dominio fijo de la demo (`nex-gen-governance-credentials.netlify.app`), roles y custodia de las wallets de Devnet, dependencias revisadas (`@simplewebauthn/browser` 14.2.0 y `server` 14.2.1, MIT, `yarn npm audit` limpio) y WSL con Anchor 0.31.1 al día. Faltan: crear el proyecto de Supabase de desarrollo, generar y fondear W3, W4, W5 y W6 (18–21 ene), pasarle a Fernando la dirección pública de W3 y la prueba de humo del 21 ene.
 - **CA:**
   - [x] `.env.example` v2 redactado: nuevas variables (Program ID v2, RP ID/origin de WebAuthn), sin valores secretos. Nombres y formatos confirmados por Fernando (21 dic).
   - [ ] Wallets de prueba en Devnet con fondos, coordinadas con Fernando.
@@ -362,7 +397,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M1.3 | Revisión cliente del contrato v2 | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [~] |
 | M1.4 | Gherkin historias Must cliente | DoR | 1 | Must | 4 ene | M1.1 | [~] |
 | M1.5 | Registro de fricciones UX | Fernando Sem 2 | 1 | Should | 4 ene | Pruebas con usuarios | [ ] |
-| M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [ ] |
+| M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [x] |
 | M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [~] |
 | M2.3 | Mapa de impacto v2 en el cliente | DoR | 2 | Must | 21 ene | M1.2 | [~] |
 | M2.4 | Entorno cero fricción | DoR | 2 | Must | 21 ene | Fernando | [ ] |
