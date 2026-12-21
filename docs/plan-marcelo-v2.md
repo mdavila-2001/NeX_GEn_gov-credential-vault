@@ -112,10 +112,11 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Depende de:** M0.1.
 
 ### M0.3 · Hoja de métricas y agenda — Must
-- **Entregable:** hoja compartida (enlace anotado aquí) + 5 entrevistas agendadas.
+- **Estado:** `[~]` diseño listo en [`demo/hoja-metricas.md`](demo/hoja-metricas.md) (pestañas, columnas, listas desplegables, fórmulas de resumen y reglas de privacidad) con los encabezados en CSV. La hoja **ya existe** (creada el 21 dic en el Drive de Marcelo, sin compartir; el enlace no se anota en el repositorio). Falta revisar a mano sus listas desplegables, compartirla con el equipo y agendar las 5 entrevistas.
+- **Entregable:** hoja compartida con el equipo (enlace en las notas privadas, no en el repositorio) + 5 entrevistas agendadas.
 - **CA:**
-  - [ ] Columnas para las 4 métricas obligatorias: certificados por semestre, tiempo de respuesta a verificaciones externas, casos de alteración/reimpresión/reposición y número de personas que aprueban.
-  - [ ] Columnas de fecha, unidad/carrera, cargo y siguiente paso (¿LOI?), sin datos de contacto personales en la hoja pública.
+  - [x] Columnas para las 4 métricas obligatorias: certificados por semestre, tiempo de respuesta a verificaciones externas, casos de alteración/reimpresión/reposición y número de personas que aprueban. Creadas en las columnas H a K de `Entrevistas`.
+  - [x] Columnas de fecha, unidad/carrera, cargo y siguiente paso (¿LOI?), sin datos de contacto personales en la hoja pública. Hecho; la hoja usa códigos `E01…` y ningún dato de contacto.
   - [ ] 5 entrevistas con fecha (primera ola, o segunda ola del 5–16 ene si ya entró el receso).
 - **DoD:** DoD general.
 
