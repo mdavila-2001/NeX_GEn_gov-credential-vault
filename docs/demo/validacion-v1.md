@@ -1,6 +1,8 @@
 # Validación de la demo v1 en Netlify (M0.1)
 
-> **Estado:** plantilla del 21 dic 2026, **sin resultados todavía**. Marcelo la llena al probar la URL pública. No se anota ningún resultado que no se haya visto en pantalla.
+> **Estado (21 dic 2026):** **Prueba A hecha** en el navegador de la sesión de Claude Code (Chromium sin interfaz, contexto limpio, equivalente a incógnito), contra la URL pública y Devnet reales. **Prueba B pendiente:** un teléfono real y la red de Marcelo. Lo anotado abajo es lo que se vio y midió; nada está inventado.
+
+**Límites de la prueba A:** el navegador corre en la nube, así que los tiempos no representan los de una persona en Bolivia; el "móvil" es un iPhone 13 emulado (pantalla y agente de usuario, no un teléfono real); no se abrió la página de Solana Explorer (la sesión no llega a ese sitio): la credencial se comprobó consultando el RPC de Devnet.
 
 **Qué se valida:** que la demo v1 sirve para las entrevistas (plan M0.1): se abre `/verificar` sin cuenta ni wallet, el PDF válido da `VÁLIDO` y el PDF alterado en 1 carácter da `ALTERADO / NO REGISTRADO`.
 
@@ -8,13 +10,13 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha y hora | |
+| Fecha y hora | 21 dic 2026, después de las 18:28 UTC (la emisión es de ese minuto) |
 | URL | https://nex-gen-governance-credentials.netlify.app/verificar |
-| Navegador y versión (escritorio) | |
-| Navegador y versión (móvil) | |
-| Modo incógnito | Sí / No |
-| Commit desplegado (Netlify → Deploys) | |
-| Quién probó | Marcelo |
+| Navegador y versión (escritorio) | Chromium 158.0.8127.36 (Playwright), 1280 × 900 |
+| Navegador y versión (móvil) | Chromium 158 con el perfil de iPhone 13 (emulado) |
+| Modo incógnito | Equivalente: contexto nuevo sin cookies ni caché en cada corrida |
+| Commit desplegado (Netlify → Deploys) | No consultado (la sesión no tiene acceso al panel de Netlify). Marcelo: anotarlo desde Deploys |
+| Quién probó | Prueba A: Claude Code, por pedido de Marcelo. Prueba B: Marcelo |
 
 **Sobre el commit desplegado:** Netlify redespliega con cada cambio en `main`, aunque sea solo documentación, así que el commit desplegado será **más nuevo** que la etiqueta `v1.0.0-baseline` (`c2f5e09`, 21 dic). Lo que importa es que el código sea el mismo. Al 21 dic no hay ninguna diferencia entre la etiqueta y `main` en `web/`, `netlify.toml`, `anchor/` ni `supabase/` (`git diff --stat v1.0.0-baseline origin/main -- web netlify.toml anchor supabase` sale vacío). Repetirlo el día de la prueba.
 
@@ -69,22 +71,34 @@ Hacer cada caso en **escritorio** y en **móvil**, en incógnito.
 
 | # | Caso | Resultado esperado | Escritorio | Móvil |
 |---|---|---|---|---|
-| 1 | Abrir `/verificar` sin conectar wallet | La página carga y no pide wallet ni cuenta | | |
-| 2 | Arrastrar `titulo-valido-05.pdf` | `VÁLIDO`, nombre del emisor, fecha y enlace a Solana Explorer (Devnet) | | |
-| 3 | Arrastrar `titulo-alterado-05.pdf` | `ALTERADO / NO REGISTRADO` | | |
-| 4 | Pulsar "Ver en Solana Explorer" | Abre la cuenta del caso 2 en Devnet | | |
-| 5 | Arrastrar un archivo que no sea PDF | Aviso "no es un PDF" y no se hace ninguna consulta | | |
+| 1 | Abrir `/verificar` sin conectar wallet | La página carga y no pide wallet ni cuenta | OK. Carga sin pedir nada; el botón "Conectar wallet" está a la vista en el encabezado | OK, igual |
+| 2 | Arrastrar `titulo-valido-05.pdf` | `VÁLIDO`, nombre del emisor, fecha y enlace a Solana Explorer (Devnet) | OK: `VÁLIDO`, "Ministerio de Educación - Bolivia (Demo)", emisión 21 dic 2026, enlace a la cuenta `LJL7nv5J…BnQ` con `cluster=devnet` | OK, igual |
+| 3 | Arrastrar `titulo-alterado-05.pdf` | `ALTERADO / NO REGISTRADO` | OK | OK |
+| 4 | Pulsar "Ver en Solana Explorer" | Abre la cuenta del caso 2 en Devnet | No se abrió la página. El enlace apunta a la cuenta correcta; la cuenta se comprobó por RPC (ver sección 3.1) | Igual |
+| 5 | Arrastrar un archivo que no sea PDF | Aviso "no es un PDF" y no se hace ninguna consulta | OK: "«nota.txt» no es un PDF. Selecciona un archivo .pdf." y ninguna petición a Solana ni a la API | No probado |
 
 Marcar cada celda con `OK` o describir el fallo. Si algo falla, anotar la hora y repetir una vez antes de darlo por fallo.
 
+### 3.1 Comprobación de la credencial en Devnet (por RPC)
+
+Consulta a `api.devnet.solana.com` el 21 dic:
+
+| Comprobación | Resultado |
+|---|---|
+| Dueño de la cuenta `LJL7nv5J…BnQ` | `3Z5F3GtxhGVSNFvPJyWisd1aqYoLDaUBTtjKKsMqh4ko` (Program ID v1) |
+| Tamaño de la cuenta | 223 bytes (el tamaño v1) |
+| La cuenta contiene la huella SHA-256 del PDF | Sí |
+| Firma `4qbPNVit…ZBcFf` | Estado `finalized`, sin error, incluye la cuenta de la credencial |
+| Hora del bloque | 2026-12-21 18:28:27 UTC |
+
 ## 4. Criterios del plan
 
-- [ ] `/api/issuers` responde `200` (sección 2.1).
-- [ ] Funciona en escritorio y en móvil.
-- [ ] Sin errores en la consola del navegador (DevTools → Console, con el filtro en "Errors").
-- [ ] No pide conectar wallet en `/verificar` (el botón "Conectar wallet" del encabezado es visible pero no hace falta pulsarlo).
-- [ ] Tiempo hasta el resultado anotado (sección 5).
-- [ ] Capturas guardadas para el README (sección 6).
+- [x] `/api/issuers` responde `200` (sección 2.1). Tres consultas el 21 dic: 200 las tres; la primera tardó 3,7 s (arranque en frío) y las otras 0,5 y 0,3 s.
+- [x] Funciona en escritorio y en móvil emulado. **Falta un teléfono real** (prueba B).
+- [x] Sin errores en la consola del navegador ni peticiones fallidas, en las 12 corridas de la prueba A. Falta repetirlo en el navegador de Marcelo (prueba B).
+- [x] No pide conectar wallet en `/verificar` (el botón "Conectar wallet" del encabezado es visible pero no hace falta pulsarlo).
+- [x] Tiempo hasta el resultado anotado (sección 5).
+- [~] Capturas guardadas para el README (sección 6): faltan la de Solana Explorer y las que se tomen en un teléfono real.
 
 ## 5. Tiempo hasta el resultado
 
@@ -101,34 +115,42 @@ const t0=performance.now();new MutationObserver((_,o)=>{const el=document.queryS
 
 | Caso | Corrida 1 | Corrida 2 | Corrida 3 |
 |---|---|---|---|
-| Válido (escritorio) | | | |
-| Alterado (escritorio) | | | |
-| Válido (móvil) | | | |
+| Válido (escritorio) | 815 ms | 818 ms | 824 ms |
+| Alterado (escritorio) | 823 ms | 825 ms | 822 ms |
+| Válido (móvil emulado) | 809 ms | 822 ms | 825 ms |
+| Alterado (móvil emulado) | 314 ms | 320 ms | 317 ms |
 
-En móvil la consola no está a mano: cronometrar con el reloj del teléfono o con una grabación de pantalla.
+**Cómo se midió la prueba A:** desde que se entrega el archivo al campo de selección hasta que aparece el veredicto, con una página nueva en cada corrida (sin caché). No se usó el fragmento de la consola. Incluye el cálculo de la huella, la consulta al RPC de Devnet y, en el caso válido, la consulta al directorio de emisores. **Son medidas desde la nube, no desde Bolivia;** la prueba B las reemplaza o las contrasta. Con todo, el orden de magnitud es claro: **menos de un segundo** en todos los casos.
+
+En un teléfono real la consola no está a mano: cronometrar con el reloj del teléfono o con una grabación de pantalla (prueba B).
 
 El código se probó el 21 dic contra la demo local en modo mock y funciona (imprimió `TAMPERED 61 ms`). Ese tiempo no vale: en mock no se consulta Solana. Los tiempos reales dependen del RPC de Devnet.
 
 ## 6. Capturas para el README
 
-Guardar en `docs/demo/capturas/` (carpeta nueva) con estos nombres:
+Guardadas en [`capturas/`](capturas/) con estos nombres (las tres primeras salen de la prueba A):
 
 | Archivo | Qué muestra |
 |---|---|
-| `verificar-valido-escritorio.png` | Caso 2 en escritorio |
-| `verificar-alterado-escritorio.png` | Caso 3 en escritorio |
-| `verificar-valido-movil.png` | Caso 2 en móvil |
-| `explorer-credencial.png` | Caso 4 |
+| `verificar-valido-escritorio.png` | Caso 2 en escritorio (hecha) |
+| `verificar-alterado-escritorio.png` | Caso 3 en escritorio (hecha) |
+| `verificar-valido-movil.png` | Caso 2 en móvil emulado (hecha) |
+| `explorer-credencial.png` | Caso 4 (pendiente, Marcelo) |
 
-Usar PDFs ficticios solamente. Antes de subir una captura, comprobar que no se vea ninguna wallet conectada, correo ni otra pestaña.
+Las capturas hechas muestran solo el PDF ficticio, el emisor demo y datos públicos de Devnet; en la esquina aparece la insignia "Powered by Netlify" del propio sitio. Usar PDFs ficticios solamente. Antes de subir una captura, comprobar que no se vea ninguna wallet conectada, correo ni otra pestaña.
 
 ## 7. Resultado
 
 | Campo | Valor |
 |---|---|
-| Resultado general | Aprobada / Aprobada con observaciones / No aprobada |
-| Observaciones | |
-| Problemas encontrados (con hora y pasos) | |
-| ¿Se puede usar en las entrevistas del 5–16 ene? | Sí / No |
+| Resultado general | **Aprobada con observaciones** (prueba A). Falta la prueba B en un teléfono real |
+| Observaciones | Ver abajo |
+| Problemas encontrados (con hora y pasos) | Ninguno que impida verificar. La primera consulta a `/api/issuers` tardó 3,7 s (arranque en frío): en una entrevista, abrir la página unos minutos antes |
+| ¿Se puede usar en las entrevistas del 5–16 ene? | Sí, con la lista previa de [`apoyo-entrevistas-m2-5.md`](apoyo-entrevistas-m2-5.md) y la prueba B pendiente |
+
+**Observaciones de la prueba A:**
+- En el móvil emulado el recuadro del veredicto empieza a unos 650 px del borde superior: el entrevistado tiene que bajar para ver la respuesta.
+- La insignia flotante "Powered by Netlify" tapa parte del contenido en el teléfono (en la captura cubre el final del primer bloque). Viene de Netlify, no del código.
+- La fecha de emisión se muestra en la hora del navegador: en la nube sale "6:28 p. m." (UTC); en Bolivia (UTC−4) debería verse "2:28 p. m.". Comprobarlo en la prueba B.
 
 **Hallazgos ya conocidos de la demo v1** (de la prueba local del 21 dic, detalle en [`apoyo-entrevistas-m2-5.md`](apoyo-entrevistas-m2-5.md)): en el móvil el veredicto queda bajo la primera pantalla; el botón "Conectar wallet" se ve en `/verificar`; hay jerga en varios textos. Ninguno impide verificar. Confirmar si se repiten en Netlify.

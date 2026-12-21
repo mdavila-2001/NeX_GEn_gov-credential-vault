@@ -83,7 +83,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** demo validada + kit de entrevista + hoja de métricas.
 
 ### M0.1 · Validar la demo v1 en Netlify (PRE-02) — Must
-- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. El 21 dic `/api/issuers` respondía 500 (Supabase pausado); Fernando lo reactivó y emitió `titulo-valido-05` en v1 (datos en `validacion-v1.md`). Falta que Marcelo confirme que `/api/issuers` responde 200 y haga la prueba en la URL pública.
+- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. Prueba A hecha el 21 dic en la URL pública, en navegador de la sesión (escritorio y móvil emulado): `/api/issuers` responde 200, el PDF válido da `VÁLIDO` y el alterado `ALTERADO / NO REGISTRADO`, sin errores de consola y en menos de 1 s; la credencial se comprobó por RPC en Devnet. Resultados en `validacion-v1.md`. **Falta la prueba B** (teléfono real, red de Marcelo) y la captura de Solana Explorer.
 - **Entregable:** registro corto de la prueba en `docs/demo/validacion-v1.md` (fecha, URL, navegador, resultado, capturas).
 - **CA:**
   ```gherkin
