@@ -6,7 +6,7 @@ aliases:
 tags:
   - demo
   - pitch
-  - vercel
+  - netlify
   - runbook
   - bolivia
 date: 2026-11-28
@@ -19,10 +19,10 @@ date: 2026-11-28
 
 ---
 
-## 1. Environment Configuration (`web/.env.local` & Vercel)
+## 1. Environment Configuration (`web/.env.local` & Netlify)
 
-> [!WARNING] Vercel Deployment Settings
-> Set **Root Directory** to `web` in Vercel Project Settings, and configure **all** secrets below under Environment Variables without committing `.env.local`.
+> [!WARNING] Netlify Deployment Settings
+> The build is configured in `netlify.toml` (`base = "web"`, Next.js runtime plugin). Configure **all** secrets below under Site configuration → Environment variables without committing `.env.local`.
 
 ```env
 NEXT_PUBLIC_SOLANA_CLUSTER=devnet
@@ -67,8 +67,8 @@ NEXT_PUBLIC_ENABLE_VOICE=false
 ## 3. Remaining Pre-Freeze Checklist (`22:30 BOT`)
 
 - [ ] Merge **PR #14** (`feat/devnet-integration → dev`) and close PRs `#1` and `#2`.
-- [ ] Share `web/.env.local` securely with Marcelo and deploy to **Vercel** (`Root Directory: web`).
+- [ ] Share `web/.env.local` securely with Marcelo and deploy to **Netlify** (`base = web`, see `netlify.toml`).
 - [ ] Run one complete end-to-end live test in browser (`NEXT_PUBLIC_USE_MOCKS=false`).
 - [ ] *(Optional Bonus)* Supply `ELEVENLABS_API_KEY` + `NEXT_PUBLIC_ENABLE_VOICE=true` if wiring the accessibility TTS button in UI.
-- [ ] Fill `[TODO]` placeholders in `README.md` (Vercel live URL + 2–3 min Demo Video link).
+- [ ] Fill `[TODO]` placeholders in `README.md` (Netlify live URL + 2–3 min Demo Video link).
 - [ ] Final release merge **`dev → main`** at code freeze (`22:30 BOT`).

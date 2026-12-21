@@ -42,9 +42,27 @@ export interface SolanaConfig {
   useMocks: boolean;
 }
 
+/** Variables de la plataforma de despliegue que identifican el entorno (producción, preview…). */
+export interface DeployPlatformEnv {
+  NEXT_PUBLIC_VERCEL_ENV?: string;
+  VERCEL_ENV?: string;
+  NETLIFY?: string;
+  CONTEXT?: string;
+}
+
+/**
+ * Entorno de despliegue. Netlify (plataforma oficial, ver `netlify.toml`) expone `CONTEXT`
+ * (`production`, `deploy-preview`, `branch-deploy`), que sólo se considera con `NETLIFY=true` porque
+ * `CONTEXT` es un nombre genérico. Se mantiene `VERCEL_ENV` por si el proyecto se despliega allí.
+ */
+export function detectDeployEnv(env: DeployPlatformEnv): string | undefined {
+  if (env.NETLIFY === "true" && env.CONTEXT) return env.CONTEXT;
+  return env.NEXT_PUBLIC_VERCEL_ENV || env.VERCEL_ENV || undefined;
+}
+
 /**
  * Valida las variables públicas y resuelve la configuración. El modo mock es opt-in explícito
- * (`NEXT_PUBLIC_USE_MOCKS=true`) y queda prohibido en el despliegue de producción de Vercel:
+ * (`NEXT_PUBLIC_USE_MOCKS=true`) y queda prohibido en el despliegue de producción (Netlify; también se reconoce Vercel):
  * en ese caso el build falla en vez de servir datos simulados.
  */
 export function resolveSolanaConfig(env: PublicEnv): SolanaConfig {
@@ -68,7 +86,12 @@ const config = resolveSolanaConfig({
   rpcUrl: process.env.NEXT_PUBLIC_SOLANA_RPC_URL,
   programId: process.env.NEXT_PUBLIC_PROGRAM_ID,
   useMocks: process.env.NEXT_PUBLIC_USE_MOCKS,
-  deployEnv: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV,
+  deployEnv: detectDeployEnv({
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    NETLIFY: process.env.NETLIFY,
+    CONTEXT: process.env.CONTEXT,
+  }),
 });
 
 export const CLUSTER: Cluster = config.cluster;
