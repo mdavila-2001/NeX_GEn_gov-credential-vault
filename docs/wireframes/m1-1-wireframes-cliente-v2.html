@@ -52,6 +52,9 @@ a{text-decoration:none}
 .bd .inner{display:inline-block;vertical-align:top}
 .bd .nt2{max-width:72ch;margin-top:10px;color:#4A475C;font-size:13.5px}
 .mob{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.row{width:100%;box-sizing:border-box;padding:10px 0;border-top:1px solid #E4E2EC}
+.row b{display:block;font-size:12px;font-weight:400;color:#706C84}
 </style>
 </head>
 <body>
@@ -151,16 +154,17 @@ a{text-decoration:none}
     <header class="hd"><span class="crumb">Panel institucional / <b>Seguridad del operador</b></span><span style="display:flex;align-items:center;gap:12px"><span class="pill m" style="font-size:12.5px">J1yL…x5hV</span></span></header>
     <main class="ct"><div class="col"><h1 class="h1">Seguridad del operador</h1>
   <p class="lead">Para emitir y revocar credenciales confirmas con la huella, el rostro o el PIN de tu dispositivo.</p>
-  <span class="tag ok">Dispositivo registrado</span>
-  <div style="width:100%">
-    <div class="dev"><div><div style="font-weight:500">Laptop de Posgrado</div><div class="mut" style="font-size:13px">Registrado el 23 de enero de 2027</div></div><a href="#" class="lnk">Quitar</a></div>
-    <div class="dev" style="border-bottom:1px solid #E4E2EC"><div><div style="font-weight:500">Celular de Registros</div><div class="mut" style="font-size:13px">Registrado el 23 de enero de 2027</div></div><a href="#" class="lnk">Quitar</a></div>
+  <span class="tag ok">2 dispositivos registrados</span>
+  <dl class="dl l" style="width:100%;box-sizing:border-box"><dt>Dispositivos</dt><dd>2 registrados</dd></dl>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="btn">Ver mis dispositivos</button>
+    <button type="button" class="btn">Registrar otro dispositivo</button>
   </div>
-  <button type="button" class="btn">Registrar otro dispositivo</button>
+  <p class="mut" style="font-size:13px;max-width:52ch">Para ver los nombres de tus dispositivos, tu wallet te pedirá una firma. Contar cuántos tienes no la necesita.</p>
   <p class="mut" style="font-size:13px;max-width:52ch">Guardamos solo una llave pública y un contador. No guardamos tu huella ni tu rostro.</p></div></main>
   </div>
 </div>
-</div></div><p class="nt2">Solo se muestran la etiqueta y la fecha. El servidor guarda credential_id, public_key y counter; nunca datos biométricos. Varios dispositivos por operador es una propuesta. Hoy no existe un endpoint para listar los dispositivos (brecha H-1).</p></div>
+</div></div><p class="nt2">Se muestra el conteo de dispositivos sin pedir firma. Los nombres y fechas quedan detrás de “Ver mis dispositivos”, que pide una firma de la wallet (H-13, a confirmar con Fernando). El servidor guarda credential_id, public_key y counter; nunca datos biométricos. Varios dispositivos por operador es una propuesta.</p></div>
 <div class="bd"><div class="cap">A3 · Cancelado y sin soporte</div><div class="frame"><div class="inner">
 <div style="position:relative;width:1280px;height:760px;display:flex;background:#fff;overflow:hidden">
   <aside class="sb" aria-label="Navegación principal">
@@ -331,9 +335,9 @@ a{text-decoration:none}
 </div></main>
   </div>
 </div>
-</div></div><p class="nt2">Orden del veredicto: emisor no verificado, revocado, expirado, válido. El dominio verificado acompaña al emisor, no al veredicto.</p></div>
-<div class="bd"><div class="cap">C2 · Los cinco veredictos</div><div class="frame"><div class="inner">
-<div style="width: 1280px; height: 470px; box-sizing: border-box; padding: 40px 32px; background: #FFFFFF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+</div></div><p class="nt2">Orden del veredicto: emisor no verificado, revocado, expirado, emisor suspendido, válido. El dominio verificado acompaña al emisor, no al veredicto.</p></div>
+<div class="bd"><div class="cap">C2 · Los seis veredictos</div><div class="frame"><div class="inner">
+<div style="width: 1280px; height: 440px; box-sizing: border-box; padding: 40px 32px; background: #FFFFFF; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; align-items: start">
   <div class="col">
     <span class="tag ok">Válido</span>
     <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Auténtico y vigente</h2>
@@ -365,6 +369,16 @@ a{text-decoration:none}
     </div>
   </div>
   <div class="col">
+    <span class="tag wn">Emisor suspendido</span>
+    <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Emisor suspendido</h2>
+    <p style="color: #4A475C; font-size: 13.5px">La institución está verificada, pero hoy no puede respaldar documentos.</p>
+    <div style="width: 100%; margin-top: 8px">
+      <div class="row"><b>Emisor</b>Universidad Ejemplo</div>
+      <div class="row"><b>Estado del emisor</b>Suspendido</div>
+      <div class="row" style="border-bottom: 1px solid #E4E2EC"><b>Qué hacer</b>Confirma con la institución antes de aceptarlo.</div>
+    </div>
+  </div>
+  <div class="col">
     <span class="tag er">Emisor no verificado</span>
     <h2 style="font-size: 17px; line-height: 1.3; font-weight: 600">Emisor sin verificar</h2>
     <p style="color: #4A475C; font-size: 13.5px">La huella está registrada, pero el emisor aún no comprobó su dominio.</p>
@@ -385,7 +399,7 @@ a{text-decoration:none}
     </div>
   </div>
 </div>
-</div></div><p class="nt2">Comparación del bloque de resultado, no una pantalla completa. Cada estado se distingue por su palabra, no solo por el color, y dice qué hacer.</p></div>
+</div></div><p class="nt2">Comparación del bloque de resultado, no una pantalla completa. Cada estado se distingue por su palabra, no solo por el color, y dice qué hacer. Emisor suspendido (H-10) aparece cuando el emisor tiene verificación pero está inactivo; no se registra en el historial de verificaciones (H-12, a confirmar).</p></div>
 <div class="mob"><div class="bd"><div class="cap">C3 · Móvil: expirado</div><div class="frame"><div class="inner">
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column">
   <header style="height: 56px; box-sizing: border-box; padding: 0 20px; border-bottom: 1px solid #E4E2EC; display: flex; align-items: center; justify-content: space-between">

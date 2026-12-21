@@ -19,11 +19,11 @@
 
 | Historia | Escenarios | Tipo principal | Dónde vive el test (propuesta) |
 |---|---|---|---|
-| A5 · insignias | A5.1 – A5.9 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `web/src/components/vault/openVault.test.ts` |
-| B1 · registro de Passkey | B1.1 – B1.6 | `@unit` + `@api` | `web/src/lib/webauthn/*.test.ts` (nuevo), `web/src/app/api/__tests__/routes.test.ts` |
-| B2 · compuerta biométrica | B2.1 – B2.9 | `@unit` + `@api` + `@e2e` | `web/src/components/issuance/issueFlow.test.ts`, `web/src/components/panel/panelLogic.test.ts`, `routes.test.ts` |
+| A5 · insignias | A5.1 – A5.10 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `web/src/components/vault/openVault.test.ts` |
+| B1 · registro de Passkey | B1.1 – B1.7 | `@unit` + `@api` | `web/src/lib/webauthn/*.test.ts` (nuevo), `web/src/app/api/__tests__/routes.test.ts` |
+| B2 · compuerta biométrica | B2.1 – B2.10 | `@unit` + `@api` + `@e2e` | `web/src/components/issuance/issueFlow.test.ts`, `web/src/components/panel/panelLogic.test.ts`, `routes.test.ts` |
 | C3 · llave no extraíble | C3.1 – C3.5 | `@unit` | `web/src/lib/crypto/crypto.test.ts`, `web/src/components/vault/openVault.test.ts` |
-| D1 · expiración | D1.1 – D1.7 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `openVault.test.ts` |
+| D1 · expiración | D1.1 – D1.8 | `@unit` + `@e2e` | `web/src/components/verifier/verify.test.ts`, `openVault.test.ts` |
 
 ---
 
@@ -84,6 +84,14 @@ Característica: Insignia de confianza del emisor en /verificar
     Cuando la verifico
     Entonces veo "EMISOR NO VERIFICADO"
     Y no veo "REVOCADO" ni "EXPIRADO"
+
+  @unit @decision-H-10
+  Escenario: A5.10 Emisor verificado pero suspendido
+    Dado una credencial vigente de un emisor con dominio verificado cuyo is_active es falso
+    Cuando la verifico
+    Entonces veo "EMISOR SUSPENDIDO"
+    Y no veo "EMISOR NO VERIFICADO" ni "VÁLIDO"
+    Y veo la insignia del dominio verificado junto al nombre del emisor
 
   @unit
   Escenario: A5.6 Un documento alterado no muestra insignia
@@ -168,6 +176,14 @@ Característica: Registro de la Passkey del operador en /panel
     Cuando registra una segunda con la etiqueta "Celular de Registros"
     Entonces veo las dos en la lista de dispositivos
     Y cualquiera de las dos sirve para confirmar una emisión
+
+  @unit @api @seguridad @decision-H-9
+  Escenario: B1.7 Los nombres de los dispositivos piden firma
+    Dado un operador con dos Passkeys registradas
+    Cuando abro Seguridad del operador
+    Entonces veo "2 dispositivos registrados" sin firmar nada
+    Pero no veo las etiquetas de los dispositivos
+    Y al pulsar "Ver mis dispositivos" y firmar con mi wallet veo "Laptop de Posgrado" y "Celular de Registros"
 ```
 
 ---
@@ -237,6 +253,7 @@ Característica: Compuerta biométrica antes de emitir o revocar
   @unit
   Escenario: B2.8 Operador sin Passkey
     Dado un operador sin Passkey registrada
+    Y la consulta pública de la wallet responde solo si tiene Passkey y cuántas
     Cuando pulso "Emitir" o "Revocar"
     Entonces veo "Primero registra tu dispositivo"
     Y el botón "Ir al panel" me lleva al registro
@@ -247,6 +264,13 @@ Característica: Compuerta biométrica antes de emitir o revocar
     Dado una petición de subida con un token de confirmación válido pero sin la firma de la wallet
     Cuando llega al servidor
     Entonces el servidor la rechaza
+
+  @unit @api @decision-H-11
+  Escenario: B2.10 Revocar pide una sola firma de la wallet
+    Dado un operador con Passkey que confirmó la revocación con su dispositivo
+    Cuando firma la transacción de revocación en su wallet
+    Entonces no se le pide firmar ningún otro mensaje
+    Y el registro de auditoría se envía con la firma de la transacción y el token de un solo uso
 ```
 
 ---
@@ -331,12 +355,21 @@ Característica: Estado EXPIRADO en la verificación y en la bóveda
     Y veo "Sin vencimiento"
     Y nunca aparece "EXPIRADO"
 
-  @unit @propuesta
+  @unit @decision-H-10
   Escenario: D1.4 Revocado gana sobre vencido
     Dado una credencial revocada cuyo expires_at ya pasó
     Cuando la verifico
     Entonces veo "REVOCADO"
     Y no veo "EXPIRADO"
+
+  @unit @decision-H-10
+  Escenario: D1.8 Orden completo de los veredictos
+    Dado una credencial revocada, vencida, de un emisor suspendido
+    Cuando la verifico
+    Entonces veo "REVOCADO"
+    Pero si no estuviera revocada veo "EXPIRADO"
+    Y si tampoco estuviera vencida veo "EMISOR SUSPENDIDO"
+    Y el único que gana sobre todos es "EMISOR NO VERIFICADO"
 
   @unit
   Escenario: D1.5 En el límite exacto
@@ -362,9 +395,9 @@ Característica: Estado EXPIRADO en la verificación y en la bóveda
 
 > **Decisiones que cambian estos escenarios:**
 > - **B2.9:** depende de la decisión C-3 (el upload exige las dos autenticaciones).
-> - **D1.4:** que REVOCADO gane sobre EXPIRADO es una propuesta de los wireframes; falta la aprobación del equipo. El orden completo propuesto es EMISOR NO VERIFICADO > REVOCADO > EXPIRADO > VÁLIDO (A5.9), el mismo de v1 con EXPIRADO al final.
-> - **D1.5:** el plan maestro dice "expires_at **menor** al reloj", así que en el instante exacto sigue vigente. Hay que confirmar con Fernando que `renew_credential` y el programa usan la misma regla.
-> - **D1.6:** el reloj de Solana se obtiene del cluster (hora del bloque), no de `Date.now()`. Falta confirmar con Fernando cómo se expone en el contrato v2.
+> - **D1.4 y D1.8:** confirmados por Fernando (H-10). Orden final: EMISOR NO VERIFICADO > REVOCADO > EXPIRADO > EMISOR SUSPENDIDO > VÁLIDO (A5.9, A5.10).
+> - **D1.5:** vencida cuando `expires_at` es menor que el reloj; en el instante exacto sigue vigente. Confirmado por el contrato v2 (sección 1.4).
+> - **D1.6:** el reloj de Solana se obtiene del cluster: sysvar `Clock` (`unix_timestamp`, offset 32) o `getBlockTime`, nunca `Date.now()`. Confirmado por el contrato v2.
 > - **B1.6:** varias Passkeys por operador es propuesta de los wireframes.
 
 ---
