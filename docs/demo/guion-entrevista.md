@@ -48,7 +48,7 @@ Mientras la persona prueba, observar y anotar sin intervenir:
 
 ### Si algo falla durante la demo
 - Si sale "No pudimos consultar Solana": "Se le cayó la conexión al registro público. Le muestro cómo se ve el resultado" y usar las **capturas de respaldo**. No improvisar explicaciones técnicas.
-- Si el PDF válido sale como alterado o como "Emisor no verificado": no ocultarlo. Decir "Eso es justo lo que la herramienta hace cuando no puede confirmar al emisor", pasar al PDF alterado y anotar el fallo para corregirlo antes de la siguiente entrevista.
+- Si el PDF válido sale como alterado o como "Emisor no verificado" (lo más probable es que Supabase esté pausado: ver `validacion-v1.md`, sección 2.1): no ocultarlo. Decir "Eso es justo lo que la herramienta hace cuando no puede confirmar al emisor", pasar al PDF alterado y anotar el fallo para corregirlo antes de la siguiente entrevista.
 
 ## 3. Preguntas sobre su realidad (4 a 8 min)
 

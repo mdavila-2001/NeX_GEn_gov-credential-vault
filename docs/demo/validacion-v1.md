@@ -24,7 +24,8 @@ El PDF válido tiene que estar **emitido en Devnet con el Program ID v1** (`3Z5F
 
 - **PDFs:** [`pdfs/titulo-valido-05.pdf`](pdfs/titulo-valido-05.pdf) para emitir y [`pdfs/titulo-alterado-05.pdf`](pdfs/titulo-alterado-05.pdf) para el caso alterado (no se emite). Difieren en un carácter (nota 78 → 79).
 - **Emisión:** desde `/emitir`, con una wallet cuyo emisor esté registrado en v1 y figure como verificado en el directorio (tabla `issuers` de Supabase). La demo v1 tiene un emisor registrado (README del repo, "TX Registro Emisor Demo MinEdu", cuenta `632Tdefr7SPzHj4JbS9KQfL8hKbk3qbf5tYRa9vbLRHv`).
-- **Pregunta abierta para Fernando:** ¿quién controla la wallet de ese emisor? Si es suya, hay que coordinar la emisión; si no, se registra un emisor nuevo y se marca como verificado en el directorio.
+- **Quién emite (respuesta de Fernando, 21 dic):** la wallet del emisor demo MinEdu es de Fernando. La emisión de `titulo-valido-05` en v1 la hace él con su propia llave y le pasa la firma de la transacción a Marcelo. **Nadie comparte llaves privadas**; solo se comparte la firma, que es pública.
+- **Bloqueo actual:** hasta que se reactive Supabase (sección 2.1) la emisión no sirve de nada, porque `/verificar` mostraría el PDF válido como `EMISOR NO VERIFICADO`.
 - Al emitir, anotar la firma de la transacción y marcar el uso en la tabla "Control de uso" de [`pdfs/README.md`](pdfs/README.md).
 
 | Dato | Valor |
@@ -33,6 +34,32 @@ El PDF válido tiene que estar **emitido en Devnet con el Program ID v1** (`3Z5F
 | Firma de la transacción (Devnet) | |
 | Fecha de emisión | |
 | Verificada en Solana Explorer | Sí / No |
+
+### 2.1 Antes de emitir y de probar: Supabase tiene que responder
+
+El 21 dic Fernando comprobó que `https://nex-gen-governance-credentials.netlify.app/api/issuers` responde **500** con `{"error":"Error consultando emisores"}`. La causa más probable es que el proyecto de Supabase de producción esté **pausado por inactividad** (los proyectos del plan gratuito se pausan tras un tiempo sin uso).
+
+**Por qué importa:** `/verificar` consulta el directorio de emisores. Si esa consulta falla, la demo no muestra un error: trata al emisor como no confiable y muestra `EMISOR NO VERIFICADO` (el código usa `getIssuerProfile(...).catch(() => null)`). Es decir, **con Supabase caído ni un PDF válido da `VÁLIDO`**. El PDF alterado sí sigue dando `ALTERADO / NO REGISTRADO`, porque ese camino no consulta el directorio. Una prueba con solo el PDF alterado puede salir bien y ocultar el problema.
+
+**Qué hacer (lo hace Marcelo, solo él tiene la sesión del panel):**
+1. Entrar a supabase.com/dashboard e iniciar sesión.
+2. Abrir el proyecto de producción de la demo y, si aparece como pausado, usar "Restore project" (restaurar). Esperar a que termine.
+3. Avisar a Fernando para que emita `titulo-valido-05` en v1.
+4. Comprobar que el directorio responde, desde cualquier terminal:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://nex-gen-governance-credentials.netlify.app/api/issuers
+```
+
+Debe imprimir `200`. Si imprime `500`, el proyecto sigue pausado o las variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` de Netlify no coinciden con el proyecto.
+
+Los proyectos pausados se pueden restaurar desde el panel durante un tiempo limitado; conviene hacerlo ya. Para que no vuelva a pasar antes del 22 ene, entrar al proyecto cada pocos días o hacer una consulta periódica; anotar la fecha de cada visita aquí.
+
+| Fecha | Quién | Qué se hizo |
+|---|---|---|
+| 21 dic | Fernando | Detectó el 500 en `/api/issuers` |
+| | | Proyecto restaurado |
+| | | `/api/issuers` responde 200 |
 
 ## 3. Casos de la prueba
 
@@ -50,6 +77,7 @@ Marcar cada celda con `OK` o describir el fallo. Si algo falla, anotar la hora y
 
 ## 4. Criterios del plan
 
+- [ ] `/api/issuers` responde `200` (sección 2.1).
 - [ ] Funciona en escritorio y en móvil.
 - [ ] Sin errores en la consola del navegador (DevTools → Console, con el filtro en "Errors").
 - [ ] No pide conectar wallet en `/verificar` (el botón "Conectar wallet" del encabezado es visible pero no hace falta pulsarlo).
