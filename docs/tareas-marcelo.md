@@ -1,5 +1,7 @@
 # Capa 1 (cliente) — estado y desarrollo local
 
+> Planificación v2 (hitos, criterios de aceptación y DoD): [`plan-marcelo-v2.md`](plan-marcelo-v2.md). Plan maestro: [`plan-maestro-v2-sprints.md`](plan-maestro-v2-sprints.md). Plan técnico de Fernando: [`plan-v2-seguridad-y-cuentas.md`](plan-v2-seguridad-y-cuentas.md).
+
 ## Estado
 Las cinco tareas de la Capa 1 (cripto, verificador, emisión, panel con revocación y bóveda) están integradas en `main`
 junto con el programa Anchor desplegado en Devnet, las API Routes y el esquema de Supabase.
