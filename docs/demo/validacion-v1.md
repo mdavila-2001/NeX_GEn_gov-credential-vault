@@ -44,25 +44,24 @@ El 21 dic Fernando comprobó que `https://nex-gen-governance-credentials.netlify
 
 **Por qué importa:** `/verificar` consulta el directorio de emisores. Si esa consulta falla, la demo no muestra un error: trata al emisor como no confiable y muestra `EMISOR NO VERIFICADO` (el código usa `getIssuerProfile(...).catch(() => null)`). Es decir, **con Supabase caído ni un PDF válido da `VÁLIDO`**. El PDF alterado sí sigue dando `ALTERADO / NO REGISTRADO`, porque ese camino no consulta el directorio. Una prueba con solo el PDF alterado puede salir bien y ocultar el problema.
 
-**Qué hacer (lo hace Marcelo, solo él tiene la sesión del panel):**
-1. Entrar a supabase.com/dashboard e iniciar sesión.
-2. Abrir el proyecto de producción de la demo y, si aparece como pausado, usar "Restore project" (restaurar). Esperar a que termine.
-3. Avisar a Fernando para que emita `titulo-valido-05` en v1.
-4. Comprobar que el directorio responde, desde cualquier terminal:
+**De quién es el proyecto:** el Supabase de producción está en la cuenta de **Fernando**, no en la de Marcelo. Si vuelve a caer, quien lo restaura es él (panel de Supabase → proyecto → "Restore project"). Marcelo solo tiene su proyecto de desarrollo (M2.4). Esto es lo que pasó el 21 dic: Fernando lo restauró y lo confirmó.
+
+**Cómo comprobar que el directorio responde** (cualquier persona, desde cualquier terminal):
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://nex-gen-governance-credentials.netlify.app/api/issuers
 ```
 
-Debe imprimir `200`. Si imprime `500`, el proyecto sigue pausado o las variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` de Netlify no coinciden con el proyecto.
+Debe imprimir `200`. Si imprime `500`, el proyecto está pausado o las variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` de Netlify no coinciden con el proyecto: avisar a Fernando.
 
-Los proyectos pausados se pueden restaurar desde el panel durante un tiempo limitado; conviene hacerlo ya. Para que no vuelva a pasar antes del 22 ene, entrar al proyecto cada pocos días o hacer una consulta periódica; anotar la fecha de cada visita aquí.
+**Cómo evitar que se repita:** Fernando dejará un trabajo programado en GitHub Actions, sin secretos en el archivo, que consulta `GET /api/issuers` cada 3 días y falla si no responde `200`. Así la base gratuita no se pausa antes del 25 ene y el equipo se entera si cae. Mientras ese trabajo no exista en `main`, conviene repetir el `curl` antes de cada entrevista (está en la lista previa de [`apoyo-entrevistas-m2-5.md`](apoyo-entrevistas-m2-5.md)).
 
 | Fecha | Quién | Qué se hizo |
 |---|---|---|
 | 21 dic | Fernando | Detectó el 500 en `/api/issuers` |
 | 21 dic | Fernando | Proyecto de producción arriba; MinEdu Demo con `is_verified = true` |
-| | | `/api/issuers` responde 200 |
+| 21 dic | Fernando | Acordó dejar el trabajo programado de GitHub Actions (cada 3 días) |
+| | | `/api/issuers` responde 200 (comprobado por Marcelo) |
 
 ## 3. Casos de la prueba
 
