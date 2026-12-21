@@ -100,6 +100,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Depende de:** URL de Netlify desplegada con `NEXT_PUBLIC_USE_MOCKS=false`.
 
 ### M0.2 · Kit de demo para entrevistas — Must
+- **Estado:** `[~]` borrador del guion de 10 minutos en [`demo/guion-entrevista.md`](demo/guion-entrevista.md) (demo de 2 minutos, cuatro métricas y las dos preguntas del plan maestro). El set de PDFs está en [`demo/pdfs/`](demo/pdfs/README.md). Falta emitir el PDF válido en v1 (hay una pregunta abierta con Fernando sobre la wallet del emisor demo) y que el 3.er integrante revise el guion.
 - **Entregable:** 2 PDFs de prueba (válido y alterado en 1 carácter) y un guion de 2 min en `docs/demo/guion-entrevista.md`.
 - **CA:**
   - [ ] El PDF válido está emitido on-chain en Devnet y verifica VÁLIDO.
