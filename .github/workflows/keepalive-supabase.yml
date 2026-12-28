@@ -2,8 +2,8 @@ name: Keep Supabase Demo Alive
 
 on:
   schedule:
-    # Consulta cada 3 días a las 12:00 UTC para evitar la pausa automática de Supabase (7 días).
-    - cron: "0 12 */3 * *"
+    # Dos lecturas diarias (02:00 y 14:00 UTC) para evitar pausa automática de Supabase.
+    - cron: "0 2,14 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,12 +14,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Ping /api/issuers on production demo
+      - name: Read-only ping to PostgreSQL and Storage endpoints
         run: |
-          status=$(curl -sS --max-time 25 -o /tmp/issuers.json -w "%{http_code}" "https://nex-gen-governance-credentials.netlify.app/api/issuers")
-          echo "HTTP status: $status"
-          if [ "$status" -ne 200 ]; then
-            cat /tmp/issuers.json || true
-            exit 1
-          fi
-          echo "Supabase directory active and responding 200 OK."
+          BASE_URL="https://nex-gen-governance-credentials.netlify.app"
+          HASH="e5baf3dff0597d3f63408ba2a336c342c09f558aefb3eff6f16227e9ecad067b"
+          ENDPOINTS=(
+            "/api/issuers"
+            "/api/verification-logs?doc_hash_hex=${HASH}"
+            "/api/credentials/${HASH}/file"
+          )
+
+          for path in "${ENDPOINTS[@]}"; do
+            status=$(curl -sS --max-time 25 -H "Cache-Control: no-cache" -o /tmp/resp.out -w "%{http_code}" "${BASE_URL}${path}")
+            echo "GET ${path} -> HTTP ${status}"
+            if [ "$status" -ne 200 ]; then
+              cat /tmp/resp.out || true
+              exit 1
+            fi
+          done
+
+          echo "Supabase PostgreSQL & Storage active (all 3 read-only checks returned 200)."
