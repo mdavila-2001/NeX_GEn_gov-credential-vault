@@ -1,6 +1,6 @@
 # Guion de entrevista de 10 minutos (M0.2)
 
-> **Estado:** borrador del 21 dic 2026. Lo revisa Marcelo y el 3.er integrante antes de la primera entrevista de la segunda ola (5 ene). Sigue las reglas de entrevista del plan maestro (§6.2, estilo *The Mom Test*): se escucha más de lo que se habla, no se vende nada y la persona entrevistada **solo toca `/verificar`**, nunca `/emitir`.
+> **Estado:** borrador del 21 dic 2026. Lo revisa Marcelo (con una mirada de Fernando) antes de la primera entrevista de la segunda ola (5 ene). Sigue las reglas de entrevista del plan maestro (§6.2, estilo *The Mom Test*): se escucha más de lo que se habla, no se vende nada y la persona entrevistada **solo toca `/verificar`**, nunca `/emitir`.
 
 **Qué se necesita en la mesa:**
 - La demo v1 abierta en `/verificar`, en una ventana de incógnito (lista previa en [`apoyo-entrevistas-m2-5.md`](apoyo-entrevistas-m2-5.md), sección 4; ese archivo llega con el PR #28).

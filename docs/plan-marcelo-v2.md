@@ -24,6 +24,27 @@
 
 ---
 
+## Equipo provisional de dos personas (desde el 28 dic 2026)
+
+El 3.er integrante (Producto / Marketing / Storytelling) no va a participar. Hasta que se sume alguien para marketing, el equipo es **Fernando y Marcelo**, y esta sección **manda sobre lo que el plan maestro y el plan de Fernando asignan al 3.er integrante**. El reparto y las metas reducidas están **por confirmar con Fernando**.
+
+| Tarea que era del 3.er integrante | Responsable ahora | Cambio | Fecha límite |
+|---|---|---|---|
+| Inscripción en Luma (PRE-07) | Fernando y Marcelo, cada uno la suya | Dos inscripciones en vez de tres | Antes del 21 ene |
+| Entrevistas y cartas de intención (PRE-03) | Marcelo | Meta: **5 a 6 entrevistas y al menos 1 carta** (antes 10–15 y 1–2). Se cuentan las que ya se hayan hecho | 5–16 ene |
+| *Building in Public* (PRE-04) | Marcelo | **Una** publicación (antes tres). Es lo primero que se quita si falta tiempo | Antes del 21 ene |
+| Deck de 4 slides y guion del video de 4 min (PRE-07) | Marcelo; Fernando revisa la parte técnica | Cerrados **antes del 22** (no son código) | 21 ene |
+| Sección *Traction & Interviews* del README y textos de interfaz | Marcelo | Borrador antes del 22, se publica el día 1 | 22 ene |
+| Probar el flujo como usuario universitario | Fernando | Prueba cruzada: quien no hizo la interfaz la recorre | 23 ene |
+| Grabar las tomas de la demo | Marcelo | Todas el domingo | 24 ene |
+| Editar el video y enviar | Marcelo | El lunes solo edición y envío, mínimo 2 h antes de las 23:59 | 25 ene |
+
+**Riesgos de ser dos:**
+- Marcelo suma el video y el envío a sus tareas de los días 3 y 4. Si no alcanza, se recorta primero M3.9 (Could) y después M3.7 (Should).
+- Hay que confirmar en las reglas del evento que un equipo de dos puede participar y si se puede sumar alguien después.
+
+**Cuando entre la persona de marketing:** toma las filas de publicaciones, deck, guion y video, y se revisa si las metas de entrevistas vuelven a 10–15.
+
 ## Alineación con el plan técnico de Fernando
 
 El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–D4) que el plan maestro. Esta sección recoge qué le asigna a Marcelo, qué necesita Marcelo de él y dónde difieren los dos planes.
@@ -48,7 +69,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 |---|---|---|
 | `docs/contrato-onchain-v2.md` (cuentas, offsets, discriminadores, instrucciones) | antes del 4 ene | M1.2, M1.3, M2.3 |
 | Tag `v1.0.0-baseline` y README v1 con links reales (PRE-01 / D4) | esta semana | M0.4 |
-| Reglas del evento confirmadas (¿se permite evolucionar v1 → v2?, track, 3 miembros) | antes del 5 ene | todo el Hito 3 |
+| Reglas del evento confirmadas (¿se permite evolucionar v1 → v2?, track, equipo de 2 y si se puede sumar un 3.º) | antes del 5 ene | todo el Hito 3 |
 | SQL v2 (`operator_passkeys`, `domain_verifications`, `expires_at`) y spec de `/.well-known/gov-vault.json` | 4 ene | M1.2, M3.2 |
 | Program ID v2 desplegado en Devnet + IDL | 22 ene (Día 1) | M3.1 |
 | Endpoints `/api/webauthn/*`, `/api/auth/challenge`, `verify-domain` | 22–23 ene | M3.2, M3.3, M3.4 |
@@ -83,7 +104,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 **Salida del hito:** demo validada + kit de entrevista + hoja de métricas.
 
 ### M0.1 · Validar la demo v1 en Netlify (PRE-02) — Must
-- **Estado:** `[~]` plantilla lista en [`demo/validacion-v1.md`](demo/validacion-v1.md), sin resultados. Falta probar la URL pública y llenarla. Prueba A hecha el 21 dic en la URL pública, en navegador de la sesión (escritorio y móvil emulado): `/api/issuers` responde 200, el PDF válido da `VÁLIDO` y el alterado `ALTERADO / NO REGISTRADO`, sin errores de consola y en menos de 1 s; la credencial se comprobó por RPC en Devnet. Resultados en `validacion-v1.md`. Prueba B **simulada** el mismo día (Pixel 7 e iPhone SE emulados, zona horaria de Bolivia, red de 4G a 1 s de latencia): sin errores; veredicto en 0,8 s hasta 300 ms de latencia y ≈2,3 s con 1 s, página hasta ≈10 s de carga en la red más lenta. **Sigue faltando la prueba con un teléfono real y la red de Marcelo**, y la captura de Solana Explorer.
+- **Estado:** `[~]` resultados en [`demo/validacion-v1.md`](demo/validacion-v1.md). Prueba A hecha el 21 dic en la URL pública, en navegador de la sesión (escritorio y móvil emulado): `/api/issuers` responde 200, el PDF válido da `VÁLIDO` y el alterado `ALTERADO / NO REGISTRADO`, sin errores de consola y en menos de 1 s; la credencial se comprobó por RPC en Devnet. Resultados en `validacion-v1.md`. Prueba B **simulada** el mismo día (Pixel 7 e iPhone SE emulados, zona horaria de Bolivia, red de 4G a 1 s de latencia): sin errores; veredicto en 0,8 s hasta 300 ms de latencia y ≈2,3 s con 1 s, página hasta ≈10 s de carga en la red más lenta. **Sigue faltando la prueba con un teléfono real y la red de Marcelo**, y la captura de Solana Explorer.
 - **Entregable:** registro corto de la prueba en `docs/demo/validacion-v1.md` (fecha, URL, navegador, resultado, capturas).
 - **CA:**
   ```gherkin
@@ -101,7 +122,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Depende de:** URL de Netlify desplegada con `NEXT_PUBLIC_USE_MOCKS=false`.
 
 ### M0.2 · Kit de demo para entrevistas — Must
-- **Estado:** `[~]` borrador del guion de 10 minutos en [`demo/guion-entrevista.md`](demo/guion-entrevista.md) (demo de 2 minutos, cuatro métricas y las dos preguntas del plan maestro). El set de PDFs está en [`demo/pdfs/`](demo/pdfs/README.md). El PDF válido `titulo-valido-05` ya está emitido en v1 por Fernando desde la wallet del emisor demo (21 dic; datos en `validacion-v1.md`). Falta además que el 3.er integrante revise el guion.
+- **Estado:** `[~]` borrador del guion de 10 minutos en [`demo/guion-entrevista.md`](demo/guion-entrevista.md) (demo de 2 minutos, cuatro métricas y las dos preguntas del plan maestro). El set de PDFs está en [`demo/pdfs/`](demo/pdfs/README.md). El PDF válido `titulo-valido-05` ya está emitido en v1 por Fernando desde la wallet del emisor demo (21 dic; datos en `validacion-v1.md`). Falta que Marcelo lo revise y que Fernando le dé una mirada.
 - **Entregable:** 2 PDFs de prueba (válido y alterado en 1 carácter) y un guion de 2 min en `docs/demo/guion-entrevista.md`.
 - **CA:**
   - [ ] El PDF válido está emitido on-chain en Devnet y verifica VÁLIDO.
@@ -147,7 +168,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
   - [ ] Hay versión móvil de `/verificar`, que es lo que usan los entrevistados.
   - [ ] Los textos están en español, sin jerga técnica ("huella o reconocimiento facial", no "aserción FIDO2").
   - [ ] Se distingue a simple vista `EXPIRADO` (vencida) de `REVOCADO` (anulada por el emisor).
-  - [ ] Los aprobó el equipo (Fernando y el 3.er integrante).
+  - [ ] Los aprobó el equipo (Fernando).
 - **DoD:** DoD general + enlace a los wireframes en este archivo.
 
 ### M1.2 · Esquemas Zod/TS del cliente v2 (en docs) — Must
@@ -278,7 +299,7 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 - **Estado:** `[~]` borrador en [`demo/apoyo-entrevistas-m2-5.md`](demo/apoyo-entrevistas-m2-5.md): prueba local de `/verificar` (escritorio y móvil), hallazgos de la demo v1, lista previa a cada entrevista, revisión de textos con vocabulario para el guion y columnas de métricas. Depende de M0.1 a M0.3, que siguen abiertas. Faltan la fecha y el formato de cada entrevista y el borrador del guion del video.
 - **CA:**
   - [ ] La demo `/verificar` funciona en cada entrevista agendada (5–16 ene).
-  - [ ] Textos de interfaz revisados con el guion del video del 3.er integrante.
+  - [ ] Textos de interfaz revisados con el guion del video.
 - **DoD:** métricas cargadas en la hoja de M0.3.
 
 ### ✅ Checklist DoR (gate del 21 ene)
@@ -392,9 +413,9 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 
 | ID | Subtarea | Backlog | Hito | Prioridad | Fecha límite | Depende de | Estado |
 |---|---|---|---|:-:|---|---|:-:|
-| M0.1 | Validar demo v1 en Netlify | PRE-02 | 0 | Must | 18 dic (atrasado) | Deploy Netlify | [ ] |
-| M0.2 | Kit de demo (PDFs + guion) | PRE-02/03 | 0 | Must | 18 dic (atrasado) | M0.1 | [ ] |
-| M0.3 | Hoja de métricas + 5 entrevistas | PRE-03 | 0 | Must | 18 dic (atrasado) | — | [ ] |
+| M0.1 | Validar demo v1 en Netlify | PRE-02 | 0 | Must | 18 dic (atrasado) | Deploy Netlify | [~] |
+| M0.2 | Kit de demo (PDFs + guion) | PRE-02/03 | 0 | Must | 18 dic (atrasado) | M0.1 | [~] |
+| M0.3 | Hoja de métricas + 5 entrevistas | PRE-03 | 0 | Must | 18 dic (atrasado) | — | [~] |
 | M0.4 | Verificar tag `v1.0.0-baseline` | PRE-01 | 0 | Must | 18 dic (atrasado) | Fernando | [~] |
 | M1.1 | Wireframes Passkey / insignias / EXPIRADO | PRE-06 | 1 | Must | 4 ene | — | [~] |
 | M1.2 | Esquemas Zod/TS v2 en docs | PRE-06 | 1 | Must | 4 ene | Contrato v2 | [~] |
@@ -404,8 +425,8 @@ El plan de Fernando (`plan-v2-seguridad-y-cuentas.md`) usa los mismos IDs (A1–
 | M2.1 | Vitest < 10 s y suite en verde | Sprint 2 | 2 | Must | 21 ene | — | [x] |
 | M2.2 | PDFs ficticios institucionales | Sprint 2 | 2 | Must | 21 ene | — | [~] |
 | M2.3 | Mapa de impacto v2 en el cliente | DoR | 2 | Must | 21 ene | M1.2 | [~] |
-| M2.4 | Entorno cero fricción | DoR | 2 | Must | 21 ene | Fernando | [ ] |
-| M2.5 | Apoyo 2.ª ola + guion | PRE-03/07 | 2 | Should | 16 ene | M0.2 | [ ] |
+| M2.4 | Entorno cero fricción | DoR | 2 | Must | 21 ene | Fernando | [~] |
+| M2.5 | Apoyo 2.ª ola + guion | PRE-03/07 | 2 | Should | 16 ene | M0.2 | [~] |
 | M3.1 | `codecs/pda/rpc` v2 | Sprint 3 D1 | 3 | Must | 22 ene | A1/A2 | [ ] |
 | M3.2 | Registro Passkey (cliente) | B1 | 3 | Must | 22 ene | M1.1 | [ ] |
 | M3.3 | Compuerta biométrica | B2 | 3 | Must | 23 ene | M3.2 | [ ] |

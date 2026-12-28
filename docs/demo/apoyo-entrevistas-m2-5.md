@@ -4,7 +4,7 @@
 
 **Qué cubre M2.5 (plan, Should):**
 - La demo `/verificar` funciona en cada entrevista agendada (5–16 ene).
-- Los textos de la interfaz se revisan con el guion del video del 3.er integrante.
+- Los textos de la interfaz se revisan con el guion del video.
 - Las métricas de cada entrevista quedan en la hoja de M0.3.
 
 ## 1. Dependencias abiertas
@@ -59,7 +59,7 @@ Se levantó la demo v1 en local en **modo mock** (`NEXT_PUBLIC_USE_MOCKS=true`),
 
 ## 5. Revisión de textos de la interfaz
 
-Textos de `/verificar` en v1 y cómo decirlos, para el guion del 3.er integrante y para v2. La columna "En v2" sale de los wireframes y del Gherkin ya aprobados.
+Textos de `/verificar` en v1 y cómo decirlos, para el guion del video y para v2. La columna "En v2" sale de los wireframes y del Gherkin ya aprobados.
 
 | Dónde | Texto en v1 | Problema para una persona no técnica | En v2 / cómo decirlo en voz alta |
 |---|---|---|---|
@@ -107,5 +107,5 @@ Las cuatro métricas obligatorias del plan maestro (certificados por semestre, t
 ## 7. Preguntas
 
 1. ¿Cuántas entrevistas están agendadas para el 5–16 ene, y cuántas serán presenciales (celular) y cuántas por Zoom (escritorio)?
-2. ¿El 3.er integrante ya tiene un borrador del guion del video para contrastar los textos de la sección 5?
+2. ¿Hay ya un borrador del guion del video para contrastar los textos de la sección 5?
 3. ¿Se acepta la recomendación de no tocar el código de v1 antes de las entrevistas?

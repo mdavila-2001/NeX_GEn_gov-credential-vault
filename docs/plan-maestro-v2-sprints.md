@@ -1,6 +1,7 @@
 # Plan Maestro v2: NeX_GEn Gov-Credential Vault
 **Objetivo:** Evolucionar el MVP de Dev3pack (`v1.0.0`) a una plataforma GovTech institucional lista para pilotos reales (`v2.0.0`) rumbo a la **Solana Latam Hackathon (22–25 de enero de 2027)**.  
 **Equipo:** Fernando (Web3 / Rust / Backend), Marcelo (Frontend / Criptografía / QA) y 3.er Integrante (Producto / Marketing / Storytelling).  
+**Cambio del 28 dic 2026:** por ahora el equipo es de **dos** (Fernando y Marcelo). El reparto de las tareas del 3.er integrante y las metas provisionales de tracción están en [`plan-marcelo-v2.md`](plan-marcelo-v2.md#equipo-provisional-de-dos-personas-desde-el-28-dic-2026) y mandan sobre este documento.  
 **Base de partida (Evaluación Dev3pack):** Técnico **8.5/10** | Producto **6.6/10** (Demo & Pitch: 4.5/10).  
 **Meta Solana Latam Hackathon:** Técnico **9.3+/10** | Producto **9.0+/10** | Tracción verificable (10–15 entrevistas + 1–2 LOIs en Santa Cruz).
 

@@ -4,6 +4,8 @@
 >
 > **Pendiente de comprobar a mano en Google Sheets:** que las listas desplegables de la sección 4 y la validación numérica de `Entrevistas!H:K` hayan quedado aplicadas (la hoja se creó importando un libro de Excel; el conector usado no permite leer las validaciones), y el formato de fecha en `Agenda!C` y `Entrevistas!C`. Si falta alguna, aplicarla con la tabla de la sección 4. Las fórmulas de `Resumen` leen hasta la fila 1000 de cada pestaña.
 
+> **28 dic:** con el equipo de dos, la meta total pasa a 5–6 entrevistas y al menos 1 carta ([plan](../plan-marcelo-v2.md#equipo-provisional-de-dos-personas-desde-el-28-dic-2026)). La hoja ya creada todavía dice 10: cambiar a mano la etiqueta y la fórmula de esa fila en `Resumen` (sección 5).
+
 **Qué pide el plan (M0.3):** una hoja compartida con las cuatro métricas obligatorias, fecha, unidad o carrera, cargo y siguiente paso, **sin datos de contacto personales**, y cinco entrevistas con fecha. El plan maestro (§6) apunta a 10–15 entrevistas en total y 1–2 cartas de intención firmadas.
 
 ## 1. Cómo crearla
@@ -12,7 +14,7 @@
 2. En `Entrevistas` y en `Agenda`, importar la fila de encabezados desde [`hoja-metricas-entrevistas.csv`](hoja-metricas-entrevistas.csv) y [`hoja-metricas-agenda.csv`](hoja-metricas-agenda.csv) (Archivo → Importar → Subir → "Reemplazar hoja de cálculo actual"). Los archivos solo traen los títulos de columna.
 3. Aplicar las listas desplegables de la sección 4 (Datos → Validación de datos).
 4. Pegar las fórmulas de `Resumen` de la sección 5.
-5. Compartir: **edición** solo para los tres integrantes del equipo. Si se quiere un enlace para consulta, que sea de **solo lectura**, y solo después de revisar la sección 2.
+5. Compartir: **edición** solo para los integrantes del equipo (hoy dos). Si se quiere un enlace para consulta, que sea de **solo lectura**, y solo después de revisar la sección 2.
 6. Anotar el enlace en [`plan-marcelo-v2.md`](plan-marcelo-v2.md), sección M0.3.
 
 ## 2. Reglas de privacidad
@@ -37,7 +39,7 @@ La hoja puede terminar visible para más gente que el equipo, y en una ciudad me
 | D | Hora | Hora |
 | E | Formato | Presencial, Zoom |
 | F | Estado | Por agendar, Confirmada, Realizada, Cancelada |
-| G | Responsable | Marcelo, 3.er integrante |
+| G | Responsable | Marcelo, 3.er integrante (opción reservada para quien se sume) |
 | H | Lista previa hecha | Sí, No (la de [`guion-entrevista.md`](guion-entrevista.md), sección "Qué se necesita en la mesa") |
 | I | Notas (sin datos personales) | Texto |
 
@@ -109,7 +111,7 @@ Poner en la fila 1 los títulos "Indicador" y "Valor", y desde la fila 2 colocar
 | Entrevistas realizadas | `=COUNTIF(Agenda!F2:F,"Realizada")` |
 | Entrevistas con fecha (realizadas o confirmadas) | `=COUNTIF(Agenda!F2:F,"Realizada")+COUNTIF(Agenda!F2:F,"Confirmada")` |
 | Meta de M0.3 (5 con fecha) | `=IF(B3>=5,"Cumplida","Faltan "&(5-B3))` |
-| Meta total del plan (10 a 15 realizadas) | `=IF(B2>=10,"Cumplida","Faltan "&(10-B2))` |
+| Meta total provisional (5 realizadas) | `=IF(B2>=5,"Cumplida","Faltan "&(5-B2))` |
 | Cartas de intención firmadas (meta: 1 a 2) | `=COUNTIF(Entrevistas!S2:S,"Firmada")` |
 | M1 mediana de certificados por semestre | `=IFERROR(MEDIAN(Entrevistas!H2:H),"sin datos")` |
 | M2 mediana de días de respuesta | `=IFERROR(MEDIAN(Entrevistas!I2:I),"sin datos")` |
